@@ -18,14 +18,18 @@ const STATUS_LABEL = {
 
 /**
  * Small editorial catalogue card shown when a learner selects a spine.
+ * Locked volumes display a clear "TO BE UPDATED" notice.
  * Esc closes the card; clicking the backdrop closes it too.
  */
 export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
   const openBtnRef = useRef<HTMLAnchorElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!book) return;
-    openBtnRef.current?.focus();
+    if (book.locked) closeBtnRef.current?.focus();
+    else openBtnRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -37,7 +41,7 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/35 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center"
       onClick={onClose}
       role="presentation"
     >
@@ -60,6 +64,7 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
             </p>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close book details"
@@ -69,45 +74,69 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
           </button>
         </div>
 
-        <h2 id="book-card-title" className="mt-3 text-3xl leading-snug">
-          {book.title}
-        </h2>
+        {book.locked ? (
+          <>
+            <p className="label mt-4 text-accent-ink">Locked volume</p>
+            <h2 id="book-card-title" className="mt-1.5 text-3xl leading-snug">
+              TO BE UPDATED
+            </h2>
+            <p className="mt-3 text-sm text-muted">
+              This upcoming {themeTitle.toLowerCase()} lesson ({book.code}) is currently locked and
+              will be unlocked once new content is synced from the course sheet.
+            </p>
+            <div className="mt-6 flex items-center justify-end gap-3 border-t hairline pt-4">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-rule-strong bg-bg px-5 py-2 text-sm font-medium text-ink hover:border-ink"
+              >
+                Back to shelves
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id="book-card-title" className="mt-3 text-3xl leading-snug">
+              {book.title}
+            </h2>
 
-        <dl className="mt-5 grid grid-cols-3 gap-3 border-y hairline py-3.5">
-          <div>
-            <dt className="label">Scenes</dt>
-            <dd className="mt-0.5 font-mono text-sm">{book.sceneCount}</dd>
-          </div>
-          <div>
-            <dt className="label">Words</dt>
-            <dd className="mt-0.5 font-mono text-sm">{book.wordCount}</dd>
-          </div>
-          <div>
-            <dt className="label">Status</dt>
-            <dd className="mt-0.5 font-mono text-sm">
-              {STATUS_LABEL[book.status]}
-              {book.quizScore != null ? ` (${book.quizScore}%)` : ""}
-            </dd>
-          </div>
-        </dl>
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-y hairline py-3.5">
+              <div>
+                <dt className="label">Scenes</dt>
+                <dd className="mt-0.5 font-mono text-sm">{book.sceneCount}</dd>
+              </div>
+              <div>
+                <dt className="label">Words</dt>
+                <dd className="mt-0.5 font-mono text-sm">{book.wordCount}</dd>
+              </div>
+              <div>
+                <dt className="label">Status</dt>
+                <dd className="mt-0.5 font-mono text-sm">
+                  {STATUS_LABEL[book.status]}
+                  {book.quizScore != null ? ` (${book.quizScore}%)` : ""}
+                </dd>
+              </div>
+            </dl>
 
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="label rounded-full px-3 py-2 hover:text-ink"
-          >
-            Close
-          </button>
-          <Link
-            ref={openBtnRef}
-            href={`/read/${book.slug}`}
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
-          >
-            {book.status === "unread" ? "Open lesson" : "Continue lesson"}
-            <span aria-hidden="true">→</span>
-          </Link>
-        </div>
+            <div className="mt-5 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="label rounded-full px-3 py-2 hover:text-ink"
+              >
+                Close
+              </button>
+              <Link
+                ref={openBtnRef}
+                href={`/read/${book.slug}`}
+                className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+              >
+                {book.status === "unread" ? "Open lesson" : "Continue lesson"}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
