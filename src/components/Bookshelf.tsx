@@ -218,18 +218,19 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
 
   const showHoverFor = (el: HTMLElement, book: BookshelfItem, themeLabel: string) => {
     const rect = el.getBoundingClientRect();
-    const cardW = 310;
-    const cardH = 148;
+    const cardW = 300;
+    const cardH = 156;
     const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
     const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-    let left = rect.right + 12;
-    if (left + cardW > vw - 16) {
-      left = Math.max(16, rect.left - cardW - 12);
-    }
-    let top = rect.bottom - 52;
+    // Center horizontally right on the hovered book, clamped inside the viewport
+    const centeredLeft = rect.left + rect.width / 2 - cardW / 2;
+    const left = Math.max(16, Math.min(vw - cardW - 16, centeredLeft));
+
+    // Anchor right on the lower portion of the hovered book, flipping upward if near bottom
+    let top = rect.bottom - 64;
     if (top + cardH > vh - 16) {
-      top = Math.max(16, rect.top - cardH + 24);
+      top = Math.max(16, rect.top - cardH + 40);
     }
     setHovered({ book, themeLabel, left, top });
   };
@@ -639,7 +640,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             <div
               role="tooltip"
               style={{ left: `${hovered.left}px`, top: `${hovered.top}px` }}
-              className="pointer-events-none fixed z-50 w-[310px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
+              className="pointer-events-none fixed z-[9999] w-[300px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
             >
               <span className="inline-block rounded-full border border-rule-strong px-3 py-0.5 text-xs font-medium text-muted">
                 {hovered.book.locked
