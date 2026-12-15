@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "science",
+    "title": "Science",
+    "description": "How the natural world works, from rain clouds to atomic clocks.",
+    "sort_order": 1
+  },
+  {
+    "slug": "travel",
+    "title": "Travel",
+    "description": "Journeys, new places, and the small surprises of being away from home.",
+    "sort_order": 2
+  },
+  {
+    "slug": "daily-life",
+    "title": "Daily Life",
+    "description": "Mornings, markets, and the ordinary habits that shape our days.",
+    "sort_order": 3
+  }
+]
