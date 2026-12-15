@@ -1,0 +1,1625 @@
+{
+  "sheet_id": "1eVBGI3t1gC_7geR-IVIpLgpieZ1lA89dL5bBL6NuRYo",
+  "themes": [
+    {
+      "slug": "education",
+      "title": "Education",
+      "description": "How the human mind learns, remembers, and builds language.",
+      "sort_order": 1
+    },
+    {
+      "slug": "environment",
+      "title": "Environment",
+      "description": "Earth's carbon, freshwater, and the shared choices that shape them.",
+      "sort_order": 2
+    },
+    {
+      "slug": "history",
+      "title": "History",
+      "description": "Ingenuity, logistics, and turning points from the past.",
+      "sort_order": 3
+    },
+    {
+      "slug": "maths",
+      "title": "Maths",
+      "description": "Patterns, codes, and the logic powering the digital world.",
+      "sort_order": 4
+    },
+    {
+      "slug": "science",
+      "title": "Science",
+      "description": "Sound, motion, deep time, and the laws behind everyday phenomena.",
+      "sort_order": 5
+    },
+    {
+      "slug": "society",
+      "title": "Society",
+      "description": "Materials, trade, and forces that shaped human civilisation.",
+      "sort_order": 6
+    }
+  ],
+  "lessons": [
+    {
+      "passage_code": "EDU01",
+      "slug": "edu01-discover-the-secrets-of-learning",
+      "theme_slug": "education",
+      "title": "Discover the secrets of learning. Why does getting better sometimes mean failing first?",
+      "short_title": "Discover the secrets of learning",
+      "author": "English Across Subjects",
+      "word_count": 225,
+      "body_markdown": "Scene 1: Two Groups of Surgeons, One Brain Secret\nIn a 2006 study, two groups of trainee surgeons spent the exact same total hours learning to stitch arteries—yet a month later, one group performed far better. To see why, look inside your brain. New facts first fire temporary neuron networks in the hippocampus, then gradually move into long-term storage in the neocortex, especially between study sessions and during sleep.\n\nScene 2: Why Failing a Quiz Beats Rereading\nMany students reread textbooks or highlight notes, which creates a false sense of mastery because the answers sit right in front of them. Quizzing yourself forces active retrieval, updating and strengthening memory pathways. Even guessing wrong helps: struggling for an answer activates related knowledge, preparing your brain to wire in the correct answer once it appears.\n\nScene 3: Mix Up Your Practice\nWhen reviewing flashcards or problem sets, mix multiple topics together instead of drilling just one—a habit called interleaving. Switching topics makes you briefly forget and retrieve each idea again while sharpening your eye for how similar concepts differ.\n\nScene 4: Space It Out, Don't Cram\nCramming the night before an exam keeps facts fresh only briefly. The winning surgical trainees simply spread their practice across four weeks instead of one single day, giving their sleeping brains offline time to lock the skill in.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Two Groups of Surgeons, One Brain Secret",
+          "text": "In a 2006 study, two groups of trainee surgeons spent the exact same total hours learning to stitch arteries—yet a month later, one group performed far better. To see why, look inside your brain. New facts first fire temporary neuron networks in the hippocampus, then gradually move into long-term storage in the neocortex, especially between study sessions and during sleep.",
+          "diagram_ref": "A brain diagram highlighting the hippocampus and neocortex."
+        },
+        {
+          "index": 2,
+          "title": "Why Failing a Quiz Beats Rereading",
+          "text": "Many students reread textbooks or highlight notes, which creates a false sense of mastery because the answers sit right in front of them. Quizzing yourself forces active retrieval, updating and strengthening memory pathways. Even guessing wrong helps: struggling for an answer activates related knowledge, preparing your brain to wire in the correct answer once it appears.",
+          "diagram_ref": "A student answering a quiz from memory versus rereading a textbook."
+        },
+        {
+          "index": 3,
+          "title": "Mix Up Your Practice",
+          "text": "When reviewing flashcards or problem sets, mix multiple topics together instead of drilling just one—a habit called interleaving. Switching topics makes you briefly forget and retrieve each idea again while sharpening your eye for how similar concepts differ.",
+          "diagram_ref": "Visual placeholder for Mix Up Your Practice"
+        },
+        {
+          "index": 4,
+          "title": "Space It Out, Don't Cram",
+          "text": "Cramming the night before an exam keeps facts fresh only briefly. The winning surgical trainees simply spread their practice across four weeks instead of one single day, giving their sleeping brains offline time to lock the skill in.",
+          "diagram_ref": "Visual placeholder for Space It Out, Don't Cram"
+        }
+      ],
+      "cover_style": {
+        "color": "#1f3550",
+        "ink": "#eef0ea",
+        "font": "serif",
+        "ornament": "bands"
+      },
+      "media_url": "https://www.youtube.com/watch?v=TjPFZaMe2yw",
+      "media_caption": "(213) 3 tips on how to study effectively - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (EDU01). Reference video: https://www.youtube.com/watch?v=TjPFZaMe2yw",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "EDU01-1",
+          "headword": "Hippocampus",
+          "part_of_speech": "noun",
+          "definition_en": "A brain structure important for forming and organizing new memories.",
+          "definition_vi": "Hồi hải mã, cấu trúc não quan trọng trong việc hình thành và tổ chức ký ức mới.",
+          "diagram_ref": "1. A brain diagram highlighting the hippocampus and neocortex.",
+          "example_en": "New facts first fire temporary neuron networks in the hippocampus."
+        },
+        {
+          "concept_id": "EDU01-2",
+          "headword": "Neocortex",
+          "part_of_speech": "noun",
+          "definition_en": "The outer part of the brain involved in higher-level functions, including memory and thinking.",
+          "definition_vi": "Vỏ não mới, vùng não tham gia vào các chức năng nhận thức cấp cao, bao gồm trí nhớ và tư duy.",
+          "diagram_ref": "1. A brain diagram highlighting the hippocampus and neocortex.",
+          "example_en": "Gradually move into long-term storage in the neocortex."
+        },
+        {
+          "concept_id": "EDU01-3",
+          "headword": "Active retrieval",
+          "part_of_speech": "noun",
+          "definition_en": "The process of deliberately recalling information from memory without immediately looking at the answer.",
+          "definition_vi": "Chủ động truy xuất thông tin, quá trình tự nhớ lại kiến thức mà không nhìn ngay vào đáp án.",
+          "diagram_ref": "2. A student answering a quiz from memory versus rereading a textbook.",
+          "example_en": "Quizzing yourself forces active retrieval."
+        },
+        {
+          "concept_id": "EDU01-4",
+          "headword": "False sense of mastery",
+          "part_of_speech": "noun",
+          "definition_en": "The mistaken belief that one understands or remembers something well because it looks familiar.",
+          "definition_vi": "Cảm giác hiểu biết hoặc thành thạo giả tạo do nội dung trở nên quen thuộc khi đọc lại.",
+          "diagram_ref": "2. A student answering a quiz from memory versus rereading a textbook.",
+          "example_en": "Which creates a false sense of mastery because the answers sit right in front of them."
+        },
+        {
+          "concept_id": "EDU01-5",
+          "headword": "Interleaving",
+          "part_of_speech": "noun",
+          "definition_en": "A learning strategy that mixes different topics or types of problems during practice.",
+          "definition_vi": "Học xen kẽ, chiến lược kết hợp nhiều chủ đề hoặc dạng bài trong cùng quá trình luyện tập.",
+          "diagram_ref": "2. A student answering a quiz from memory versus rereading a textbook.",
+          "example_en": "Mix multiple topics together instead of drilling just one."
+        },
+        {
+          "concept_id": "EDU01-6",
+          "headword": "Spaced practice",
+          "part_of_speech": "noun",
+          "definition_en": "A learning strategy that distributes practice over time instead of concentrating it in one session.",
+          "definition_vi": "Luyện tập giãn cách, chiến lược phân bổ thời gian ôn tập thành nhiều buổi thay vì học dồn.",
+          "diagram_ref": "2. A student answering a quiz from memory versus rereading a textbook.",
+          "example_en": "Spread their practice across four weeks instead of one single day."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "When does the brain transfer much of our new learning from temporary storage into long-term neocortex memory?",
+          "options": [
+            "Only while highlighting a textbook",
+            "Between study sessions, especially during rest and sleep",
+            "Exclusively during the first five minutes of class",
+            "Only when studying for eight hours nonstop"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Between study sessions, especially during rest and sleep"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "Why can rereading and highlighting mislead students before a test?",
+          "options": [
+            "They erase neurons in the hippocampus",
+            "Seeing answers right on the page creates a false feeling of competence without testing recall",
+            "They prevent students from reading key definitions",
+            "They take longer than spacing study across four weeks"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Seeing answers right on the page creates a false feeling of competence without testing recall"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "What single change made one group of surgical trainees outperform the other a month later?",
+          "options": [
+            "Studying twice as many total hours",
+            "Watching videos without touching surgical tools",
+            "Spreading the same training time over four weeks instead of cramming it into one day",
+            "Memorizing only one topic for an entire month"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Spreading the same training time over four weeks instead of cramming it into one day"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Why does getting better sometimes mean failing first?—how does missing a self-quiz question strengthen long-term learning?",
+          "options": [
+            "Mistakes prove a topic isn't worth storing in the neocortex",
+            "Struggling to recall activates related knowledge networks, helping the brain integrate the right answer more deeply when revealed",
+            "Wrong answers let you return to passive rereading right away",
+            "Failing works only if you cram everything the night before an exam"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Struggling to recall activates related knowledge networks, helping the brain integrate the right answer more deeply when revealed"
+        }
+      ]
+    },
+    {
+      "passage_code": "EDU02",
+      "slug": "edu02-explore-the-secrets-behind-human-languages",
+      "theme_slug": "education",
+      "title": "Explore the secrets behind human languages. What if every language shared one mysterious secret?",
+      "short_title": "Explore the secrets behind human languages",
+      "author": "English Across Subjects",
+      "word_count": 235,
+      "body_markdown": "Scene 1: Infinite Sentences From Early Childhood\nAlmost as soon as young children start speaking in sentences, they can invent brand-new sentences they have never heard before. In the early 1950s, linguist Noam Chomsky proposed a bold explanation called *Universal Grammar*: every human language shares core grammatical rules, and our brains come biologically hardwired to use them.\n\nScene 2: World Languages Challenge the Rules\nChomsky mapped sentence structures using branching diagrams called syntax trees. However, as researchers gathered data from more languages worldwide, huge differences emerged. In the 1980s, Chomsky revised his idea into *principles and parameters*: all languages might share broad principles—such as every sentence needing a subject—while varying on whether speakers must state that subject aloud.\n\nScene 3: The Final Candidate—Recursion\nStill searching for one rule shared by every language, Chomsky proposed *recursion* in the early 2000s: nesting one phrase or sentence inside another, like a story inside a story. Yet in 2005, linguists studying Pirahã, an Amazonian language, reported that it appeared to contain no recursive structures at all.\n\nScene 4: A Challenged Theory That Changed Brain Science\nEven where Chomsky's rules faced pushback, his theory overturned *behaviorism*—the old belief that human minds start as blank slates. Scientists now agree our genes build brain machinery for language, though many think that same biology powers general human thinking too, while thousands of newly documented languages continue reshaping linguistics.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Infinite Sentences From Early Childhood",
+          "text": "Almost as soon as young children start speaking in sentences, they can invent brand-new sentences they have never heard before. In the early 1950s, linguist Noam Chomsky proposed a bold explanation called *Universal Grammar*: every human language shares core grammatical rules, and our brains come biologically hardwired to use them.",
+          "diagram_ref": "A branching diagram illustrating how different languages may share underlying grammatical principles."
+        },
+        {
+          "index": 2,
+          "title": "World Languages Challenge the Rules",
+          "text": "Chomsky mapped sentence structures using branching diagrams called syntax trees. However, as researchers gathered data from more languages worldwide, huge differences emerged. In the 1980s, Chomsky revised his idea into *principles and parameters*: all languages might share broad principles—such as every sentence needing a subject—while varying on whether speakers must state that subject aloud.",
+          "diagram_ref": "A sentence broken into a visual tree of subjects, verbs, and phrases."
+        },
+        {
+          "index": 3,
+          "title": "The Final Candidate—Recursion",
+          "text": "Still searching for one rule shared by every language, Chomsky proposed *recursion* in the early 2000s: nesting one phrase or sentence inside another, like a story inside a story. Yet in 2005, linguists studying Pirahã, an Amazonian language, reported that it appeared to contain no recursive structures at all.",
+          "diagram_ref": "Visual placeholder for The Final Candidate—Recursion"
+        },
+        {
+          "index": 4,
+          "title": "A Challenged Theory That Changed Brain Science",
+          "text": "Even where Chomsky's rules faced pushback, his theory overturned *behaviorism*—the old belief that human minds start as blank slates. Scientists now agree our genes build brain machinery for language, though many think that same biology powers general human thinking too, while thousands of newly documented languages continue reshaping linguistics.",
+          "diagram_ref": "Visual placeholder for A Challenged Theory That Changed Brain Science"
+        }
+      ],
+      "cover_style": {
+        "color": "#7a2e22",
+        "ink": "#f6e7d6",
+        "font": "serif",
+        "ornament": "rule"
+      },
+      "media_url": "https://www.youtube.com/watch?v=RQW3zC5QaY4",
+      "media_caption": "What do all languages have in common? - Cameron Morin - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (EDU02). Reference video: https://www.youtube.com/watch?v=RQW3zC5QaY4",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "EDU02-1",
+          "headword": "Universal Grammar",
+          "part_of_speech": "noun",
+          "definition_en": "Chomsky's theory that humans are born with an innate capacity for acquiring shared grammatical principles.",
+          "definition_vi": "Ngữ pháp phổ quát, lý thuyết của Chomsky cho rằng con người có năng lực bẩm sinh để tiếp thu những nguyên tắc ngữ pháp chung.",
+          "diagram_ref": "1. A branching diagram illustrating how different languages may share underlying grammatical principles.",
+          "example_en": "Every human language shares core grammatical rules."
+        },
+        {
+          "concept_id": "EDU02-2",
+          "headword": "Syntax tree",
+          "part_of_speech": "noun",
+          "definition_en": "A branching diagram that represents the grammatical structure of a sentence.",
+          "definition_vi": "Cây cú pháp, sơ đồ phân nhánh thể hiện cấu trúc ngữ pháp của một câu.",
+          "diagram_ref": "2. A sentence broken into a visual tree of subjects, verbs, and phrases.",
+          "example_en": "Chomsky mapped sentence structures using branching diagrams called syntax trees."
+        },
+        {
+          "concept_id": "EDU02-3",
+          "headword": "Principles and parameters",
+          "part_of_speech": "noun",
+          "definition_en": "A theory suggesting that languages share basic principles but differ in certain grammatical settings or parameters.",
+          "definition_vi": "Nguyên lý và tham số, lý thuyết cho rằng các ngôn ngữ chia sẻ nguyên lý cơ bản nhưng khác nhau ở một số thiết lập ngữ pháp.",
+          "diagram_ref": "2. A sentence broken into a visual tree of subjects, verbs, and phrases.",
+          "example_en": "All languages might share broad principles ... while varying on whether speakers must state that subject aloud."
+        },
+        {
+          "concept_id": "EDU02-4",
+          "headword": "Recursion",
+          "part_of_speech": "noun",
+          "definition_en": "The process of placing one phrase or sentence inside another structure of the same type.",
+          "definition_vi": "Tính đệ quy, quá trình lồng một cụm từ hoặc câu bên trong một cấu trúc cùng loại khác.",
+          "diagram_ref": "2. A sentence broken into a visual tree of subjects, verbs, and phrases.",
+          "example_en": "Nesting one phrase or sentence inside another, like a story inside a story."
+        },
+        {
+          "concept_id": "EDU02-5",
+          "headword": "Behaviorism",
+          "part_of_speech": "noun",
+          "definition_en": "A psychological approach that explains learning and behavior mainly through environmental stimuli and observable responses.",
+          "definition_vi": "Thuyết hành vi, trường phái tâm lý học giải thích việc học và hành vi chủ yếu thông qua kích thích môi trường và phản ứng có thể quan sát được.",
+          "diagram_ref": "2. A sentence broken into a visual tree of subjects, verbs, and phrases.",
+          "example_en": "The old belief that human minds start as blank slates."
+        },
+        {
+          "concept_id": "EDU02-6",
+          "headword": "Hardwired",
+          "part_of_speech": "adjective",
+          "definition_en": "Naturally built into the brain or biological system rather than learned entirely through experience.",
+          "definition_vi": "Được lập trình sẵn về mặt sinh học, có sẵn trong não hoặc hệ thống sinh học thay vì hoàn toàn hình thành qua trải nghiệm.",
+          "diagram_ref": "2. A sentence broken into a visual tree of subjects, verbs, and phrases.",
+          "example_en": "Our brains come biologically hardwired to use them."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "What everyday human ability inspired Chomsky to propose Universal Grammar in the 1950s?",
+          "options": [
+            "Adults memorizing foreign dictionaries overnight",
+            "Young children effortlessly creating endless new grammatical sentences",
+            "All world languages sharing the exact same vocabulary words",
+            "Computers translating speech without rules"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Young children effortlessly creating endless new grammatical sentences"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "Why did Chomsky introduce principles and parameters in the 1980s?",
+          "options": [
+            "To prove every language uses identical word order",
+            "To explain how languages might share a broad rule (like needing a subject) while differing in how they apply it",
+            "To replace grammar study with behaviorism",
+            "Because English grammar had already been completely solved"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: To explain how languages might share a broad rule (like needing a subject) while differing in how they apply it"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "What happened when Chomsky proposed recursion as the single shared rule, and what lasting shift did his work still achieve?",
+          "options": [
+            "Every Amazonian language confirmed recursion, proving blank-slate behaviorism right",
+            "Data from Pirahã challenged recursion, yet his work overturned blank-slate behaviorism and showed language has biological roots",
+            "Linguists stopped documenting unfamiliar world languages",
+            "Scientists proved one isolated brain cell holds all grammar rules"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Data from Pirahã challenged recursion, yet his work overturned blank-slate behaviorism and showed language has biological roots"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "What if every language shared one mysterious secret?—what did seven decades of hunting for that secret reveal?",
+          "options": [
+            "Scientists proved all languages follow identical word-order trees",
+            "No single universal grammar rule—not even recursion—went unchallenged across diverse languages, yet the search proved our brains are biologically equipped for language rather than blank slates",
+            "Pirahã turned out to be the ancestor of every modern language",
+            "Studying unfamiliar languages is unnecessary once one language is analyzed"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: No single universal grammar rule—not even recursion—went unchallenged across diverse languages, yet the search proved our brains are biologically equipped for language rather than blank slates"
+        }
+      ]
+    },
+    {
+      "passage_code": "ENV01",
+      "slug": "env01-follow-the-carbon-how-can-small-everyday-choices",
+      "theme_slug": "environment",
+      "title": "Follow the Carbon: How can small everyday choices change the carbon footprint of a whole community?",
+      "short_title": "Follow the Carbon: How can small everyday choices change the carbon footprint of a whole community?",
+      "author": "English Across Subjects",
+      "word_count": 225,
+      "body_markdown": "Scene 1: The planet's blanket\nEveryday actions leave an invisible mark on our environment. Greenhouse gases like carbon dioxide and methane naturally trap heat, keeping Earth warm enough for life. However, human activities release extra gases, causing the planet to warm unnaturally.\n\nScene 2: The carbon cycle\nPlants absorb carbon dioxide via photosynthesis, and animals absorb carbon by eating plants. When organisms die, decomposers release carbon back into the air, keeping nature balanced. However, burning fossil fuels releases ancient stored carbon rapidly, while deforestation reduces the plants that absorb it. This overflows the atmosphere like a filling bathtub.\n\nScene 3: Counting the footprint\nA carbon footprint measures the total greenhouse gas emissions of an individual, group, or product. Since different gases trap varying amounts of heat, emissions are measured in tonnes of carbon dioxide equivalent (CO₂e) to compare them fairly.\n\nScene 4: One day, three sources\nEmissions come from daily activities. Electricity from fossil fuels powers homes, so turning off unused appliances saves energy. Transportation contributes significantly, but public transit, walking, or cycling reduce per-person emissions compared to individual cars. Food choices also matter: producing and transporting food requires energy, while wasted food in landfills generates methane.\n\nScene 5: Rebalancing\nSustainable technology, like wind, solar, and biogas, helps cut emissions. While no single solution exists, small, collective choices significantly lower a community's carbon footprint.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "The planet's blanket",
+          "text": "Everyday actions leave an invisible mark on our environment. Greenhouse gases like carbon dioxide and methane naturally trap heat, keeping Earth warm enough for life. However, human activities release extra gases, causing the planet to warm unnaturally.",
+          "diagram_ref": "Earth surrounded by a blanket of greenhouse gases."
+        },
+        {
+          "index": 2,
+          "title": "The carbon cycle",
+          "text": "Plants absorb carbon dioxide via photosynthesis, and animals absorb carbon by eating plants. When organisms die, decomposers release carbon back into the air, keeping nature balanced. However, burning fossil fuels releases ancient stored carbon rapidly, while deforestation reduces the plants that absorb it. This overflows the atmosphere like a filling bathtub.",
+          "diagram_ref": "A comparison of the carbon footprints of a car, a bicycle, and a meal."
+        },
+        {
+          "index": 3,
+          "title": "Counting the footprint",
+          "text": "A carbon footprint measures the total greenhouse gas emissions of an individual, group, or product. Since different gases trap varying amounts of heat, emissions are measured in tonnes of carbon dioxide equivalent (CO₂e) to compare them fairly.",
+          "diagram_ref": "Visual placeholder for Counting the footprint"
+        },
+        {
+          "index": 4,
+          "title": "One day, three sources",
+          "text": "Emissions come from daily activities. Electricity from fossil fuels powers homes, so turning off unused appliances saves energy. Transportation contributes significantly, but public transit, walking, or cycling reduce per-person emissions compared to individual cars. Food choices also matter: producing and transporting food requires energy, while wasted food in landfills generates methane.",
+          "diagram_ref": "Visual placeholder for One day, three sources"
+        },
+        {
+          "index": 5,
+          "title": "Rebalancing",
+          "text": "Sustainable technology, like wind, solar, and biogas, helps cut emissions. While no single solution exists, small, collective choices significantly lower a community's carbon footprint.",
+          "diagram_ref": "Visual placeholder for Rebalancing"
+        }
+      ],
+      "cover_style": {
+        "color": "#2f4a3a",
+        "ink": "#f3ead8",
+        "font": "sans",
+        "ornament": "bands"
+      },
+      "media_url": "https://www.youtube.com/watch?v=A4cPmHGegKI",
+      "media_caption": "MediaCaption 1: \"How greenhouse gases trap heat\": Mặt Trời → Trái Đất → nhiệt bức xạ lên → lớp khí nhà kính giữ lại một phần, một phần thoát ra ngoài. Tôi sẽ vẽ SVG khi sang bước media.\nMediaCaption 2: \"Where a carbon footprint comes from\": ba nguồn (điện, giao thông, thức ăn và rác) dẫn vào một ô \"carbon footprint\".",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (ENV01). Reference video: https://www.youtube.com/watch?v=A4cPmHGegKI",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "ENV01-1",
+          "headword": "Greenhouse gases",
+          "part_of_speech": "noun",
+          "definition_en": "Gases that trap heat in Earth's atmosphere.",
+          "definition_vi": "Khí nhà kính giữ nhiệt trong khí quyển Trái Đất.",
+          "diagram_ref": "1. Earth surrounded by a blanket of greenhouse gases.",
+          "example_en": "Greenhouse gases like carbon dioxide and methane naturally trap heat."
+        },
+        {
+          "concept_id": "ENV01-2",
+          "headword": "Photosynthesis",
+          "part_of_speech": "noun",
+          "definition_en": "The process by which plants use sunlight to convert carbon dioxide and water into food.",
+          "definition_vi": "Quá trình quang hợp, trong đó thực vật sử dụng ánh sáng để chuyển hóa CO₂ và nước thành chất dinh dưỡng.",
+          "diagram_ref": "1. Earth surrounded by a blanket of greenhouse gases.",
+          "example_en": "Plants absorb carbon dioxide via photosynthesis."
+        },
+        {
+          "concept_id": "ENV01-3",
+          "headword": "Carbon footprint",
+          "part_of_speech": "noun",
+          "definition_en": "The total greenhouse gas emissions caused by an individual, group, or product.",
+          "definition_vi": "Tổng lượng khí nhà kính phát thải bởi một cá nhân, nhóm hoặc sản phẩm.",
+          "diagram_ref": "2. A comparison of the carbon footprints of a car, a bicycle, and a meal.",
+          "example_en": "A carbon footprint measures the total greenhouse gas emissions of an individual, group, or product."
+        },
+        {
+          "concept_id": "ENV01-4",
+          "headword": "Carbon dioxide equivalent (CO₂e)",
+          "part_of_speech": "noun",
+          "definition_en": "A common unit used to compare the warming effects of different greenhouse gases.",
+          "definition_vi": "Đơn vị quy đổi lượng phát thải của các khí nhà kính về mức tương đương CO₂.",
+          "diagram_ref": "2. A comparison of the carbon footprints of a car, a bicycle, and a meal.",
+          "example_en": "Emissions are measured in tonnes of carbon dioxide equivalent (CO₂e)."
+        },
+        {
+          "concept_id": "ENV01-5",
+          "headword": "Deforestation",
+          "part_of_speech": "noun",
+          "definition_en": "The large-scale removal of trees and forests.",
+          "definition_vi": "Nạn phá rừng, việc chặt phá hoặc loại bỏ diện tích rừng trên quy mô lớn.",
+          "diagram_ref": "2. A comparison of the carbon footprints of a car, a bicycle, and a meal.",
+          "example_en": "Deforestation reduces the plants that absorb it."
+        },
+        {
+          "concept_id": "ENV01-6",
+          "headword": "Sustainable technology",
+          "part_of_speech": "noun",
+          "definition_en": "Technology designed to meet human needs while reducing environmental harm.",
+          "definition_vi": "Công nghệ bền vững, hướng đến đáp ứng nhu cầu con người đồng thời giảm tác động môi trường.",
+          "diagram_ref": "2. A comparison of the carbon footprints of a car, a bicycle, and a meal.",
+          "example_en": "Sustainable technology, like wind, solar, and biogas, helps cut emissions."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "Which statement is correct?",
+          "options": [
+            "Greenhouse gases are harmful in any amount",
+            "A natural amount of greenhouse gases keeps the Earth warm enough for life",
+            "Greenhouse gases only come from factories",
+            "Greenhouse gases cool the atmosphere"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: A natural amount of greenhouse gases keeps the Earth warm enough for life"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "A tonne of methane and a tonne of carbon dioxide are released. Why is the footprint not simply \"2 tonnes of CO₂\"?",
+          "options": [
+            "Methane is not a greenhouse gas",
+            "The two gases trap different amounts of heat",
+            "Carbon dioxide cannot be measured",
+            "Methane is always released in smaller amounts"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: The two gases trap different amounts of heat"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "Switching off an unused fan will cut emissions the most when the local electricity comes mainly from...",
+          "options": [
+            "Coal and gas",
+            "Wind",
+            "Solar panels",
+            "It makes no difference anywhere"
+          ],
+          "correct_index": 0,
+          "explanation": "Correct answer: Coal and gas"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Which sentence best answers the driving question?",
+          "options": [
+            "One person's choice is enough to stop climate change",
+            "Many small choices add up because footprints are shared across a community",
+            "Only technology can change a footprint",
+            "Footprints depend only on transport"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Many small choices add up because footprints are shared across a community"
+        }
+      ]
+    },
+    {
+      "passage_code": "ENV02",
+      "slug": "env02-trace-the-journey-of-freshwater",
+      "theme_slug": "environment",
+      "title": "Trace the journey of freshwater. What if the world ran out of drinkable water tomorrow?",
+      "short_title": "Trace the journey of freshwater",
+      "author": "English Across Subjects",
+      "word_count": 220,
+      "body_markdown": "Scene 1: Surrounded by Water We Cannot Drink\nAt birth, our bodies are roughly 75% water, and no human can survive even a week without fresh water. Yet on our blue planet, 97.5% of all water is salty ocean. Every forest, farm, and city depends on the remaining 2.5%—and even most of that tiny slice cannot simply be scooped up.\n\nScene 2: Frozen Giants and Hidden Underground Stores\nUp to 70% of Earth's fresh water is locked away in polar ice caps and glaciers. All visible rivers, streams, and great lakes on Earth combined make up just 0.3% of fresh water! Fortunately, nearly 30% of fresh water rests underground in rock crevices and deep caverns—making invisible groundwater civilization's quiet lifeline.\n\nScene 3: A Global Issue That Lives Locally\nPopulation growth and industrialization sent freshwater demand soaring over the last century, though water stress is always local: Seattle is not the Sahara. Surprisingly, everyday household habits—drinking, cooking, bathing, and cleaning—account for only 8% of global freshwater use.\n\nScene 4: The Hidden Water Behind Food and Goods\nWhere does the other 92% go? Industry uses 22% to generate power and manufacture goods from paper to microchips. Agriculture consumes roughly 70%—especially where rising wealth increases meat-heavy diets that require far more water to produce.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Surrounded by Water We Cannot Drink",
+          "text": "At birth, our bodies are roughly 75% water, and no human can survive even a week without fresh water. Yet on our blue planet, 97.5% of all water is salty ocean. Every forest, farm, and city depends on the remaining 2.5%—and even most of that tiny slice cannot simply be scooped up.",
+          "diagram_ref": "A global water distribution infographic comparing saltwater and freshwater."
+        },
+        {
+          "index": 2,
+          "title": "Frozen Giants and Hidden Underground Stores",
+          "text": "Up to 70% of Earth's fresh water is locked away in polar ice caps and glaciers. All visible rivers, streams, and great lakes on Earth combined make up just 0.3% of fresh water! Fortunately, nearly 30% of fresh water rests underground in rock crevices and deep caverns—making invisible groundwater civilization's quiet lifeline.",
+          "diagram_ref": "A cross-section of Earth showing glaciers, rivers, and underground groundwater stores."
+        },
+        {
+          "index": 3,
+          "title": "A Global Issue That Lives Locally",
+          "text": "Population growth and industrialization sent freshwater demand soaring over the last century, though water stress is always local: Seattle is not the Sahara. Surprisingly, everyday household habits—drinking, cooking, bathing, and cleaning—account for only 8% of global freshwater use.",
+          "diagram_ref": "Visual placeholder for A Global Issue That Lives Locally"
+        },
+        {
+          "index": 4,
+          "title": "The Hidden Water Behind Food and Goods",
+          "text": "Where does the other 92% go? Industry uses 22% to generate power and manufacture goods from paper to microchips. Agriculture consumes roughly 70%—especially where rising wealth increases meat-heavy diets that require far more water to produce.",
+          "diagram_ref": "Visual placeholder for The Hidden Water Behind Food and Goods"
+        }
+      ],
+      "cover_style": {
+        "color": "#3d3a5c",
+        "ink": "#efe9dc",
+        "font": "serif",
+        "ornament": "dot"
+      },
+      "media_url": "https://www.youtube.com/watch?v=Pz6AQXQGupQ",
+      "media_caption": "(213) Where we get our fresh water - Christiana Z. Peppard - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (ENV02). Reference video: https://www.youtube.com/watch?v=Pz6AQXQGupQ",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "ENV02-1",
+          "headword": "Freshwater",
+          "part_of_speech": "noun",
+          "definition_en": "Water containing very little dissolved salt, suitable for many human and ecological uses.",
+          "definition_vi": "Nước ngọt, loại nước có hàm lượng muối hòa tan thấp, phục vụ nhiều nhu cầu của con người và hệ sinh thái.",
+          "diagram_ref": "1. A global water distribution infographic comparing saltwater and freshwater.",
+          "example_en": "97.5% of all water is salty ocean."
+        },
+        {
+          "concept_id": "ENV02-2",
+          "headword": "Ice cap",
+          "part_of_speech": "noun",
+          "definition_en": "A large permanent layer of ice covering an extensive area of land.",
+          "definition_vi": "Chỏm băng, lớp băng lớn tồn tại lâu dài bao phủ một vùng đất rộng.",
+          "diagram_ref": "1. A global water distribution infographic comparing saltwater and freshwater.",
+          "example_en": "Up to 70% of Earth's fresh water is locked away in polar ice caps and glaciers."
+        },
+        {
+          "concept_id": "ENV02-3",
+          "headword": "Groundwater",
+          "part_of_speech": "noun",
+          "definition_en": "Water stored beneath Earth's surface in soil and rock formations.",
+          "definition_vi": "Nước ngầm, nước được lưu trữ dưới bề mặt Trái Đất trong đất và các cấu trúc đá.",
+          "diagram_ref": "2. A cross-section of Earth showing glaciers, rivers, and underground groundwater stores.",
+          "example_en": "Nearly 30% of fresh water rests underground in rock crevices and deep caverns."
+        },
+        {
+          "concept_id": "ENV02-4",
+          "headword": "Water stress",
+          "part_of_speech": "noun",
+          "definition_en": "A condition in which water demand is high relative to the available freshwater resources.",
+          "definition_vi": "Căng thẳng nguồn nước, tình trạng nhu cầu sử dụng nước cao so với lượng nước ngọt sẵn có.",
+          "diagram_ref": "2. A cross-section of Earth showing glaciers, rivers, and underground groundwater stores.",
+          "example_en": "Water stress is always local: Seattle is not the Sahara."
+        },
+        {
+          "concept_id": "ENV02-5",
+          "headword": "Industrialization",
+          "part_of_speech": "noun",
+          "definition_en": "The development and expansion of industries within an economy or region.",
+          "definition_vi": "Công nghiệp hóa, quá trình phát triển và mở rộng các ngành công nghiệp trong nền kinh tế hoặc khu vực.",
+          "diagram_ref": "2. A cross-section of Earth showing glaciers, rivers, and underground groundwater stores.",
+          "example_en": "Population growth and industrialization sent freshwater demand soaring."
+        },
+        {
+          "concept_id": "ENV02-6",
+          "headword": "Meat-heavy diet",
+          "part_of_speech": "n. phrase",
+          "definition_en": "A diet in which meat makes up a large proportion of the food consumed.",
+          "definition_vi": "Chế độ ăn nhiều thịt, chế độ ăn có tỷ trọng thịt cao trong tổng lượng thực phẩm tiêu thụ.",
+          "diagram_ref": "2. A cross-section of Earth showing glaciers, rivers, and underground groundwater stores.",
+          "example_en": "Rising wealth increases meat-heavy diets that require far more water to produce."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "Out of all water on Earth, how much is fresh water rather than salty ocean?",
+          "options": [
+            "About 70%",
+            "About 30%",
+            "Only 2.5%",
+            "Just 0.3%"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Only 2.5%"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "Which source holds far more accessible liquid fresh water for human societies: visible rivers and lakes, or underground groundwater?",
+          "options": [
+            "Rivers and lakes (70% of fresh water)",
+            "Groundwater (nearly 30% of fresh water, versus just 0.3% in rivers and lakes)",
+            "Both hold equal 50% shares",
+            "Polar ice caps supply most daily tap water"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Groundwater (nearly 30% of fresh water, versus just 0.3% in rivers and lakes)"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "Which sector consumes roughly 70% of global fresh water?",
+          "options": [
+            "Household cooking, bathing, and drinking",
+            "Microchip and paper factories",
+            "Agriculture and food production",
+            "Ocean desalination plants"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Agriculture and food production"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "What if the world ran out of drinkable water tomorrow?—what does freshwater's journey teach us about preventing a crisis?",
+          "options": [
+            "Turning off bathroom taps alone saves 70% of global water",
+            "Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial, and local groundwater management",
+            "Rivers hold nearly all of Earth's fresh water, so underground rock doesn't matter",
+            "Every region on Earth has the exact same local water supply"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial, and local groundwater management"
+        }
+      ]
+    },
+    {
+      "passage_code": "HIS01",
+      "slug": "his01-discover-an-extraordinary-wartime-supply-route",
+      "theme_slug": "history",
+      "title": "Discover an extraordinary wartime supply route. How could an army move tons of supplies through a jungle undetected?",
+      "short_title": "Discover an extraordinary wartime supply route",
+      "author": "English Across Subjects",
+      "word_count": 225,
+      "body_markdown": "Scene 1: Not One Road, But a Jungle Maze\nDuring nearly twenty years of conflict, one decisive factor in Vietnam's war effort was not a weapon, but a supply network: the Ho Chi Minh Trail. Started in 1959 along the Truong Son Mountain Range through Vietnam, Laos, and Cambodia, it was never a single exposed highway, but a branching web of jungle footpaths, dirt roads, and river crossings.\n\nScene 2: Six Months Under the Canopy\nAt first, soldiers marched single-file down local mountain tracks where broken branches marked hidden turns. Wearing peasant clothes and sandals cut from old truck tires, they carried rice rations for an exhausting six-month trek while enduring malaria, hunger, and dense rainforest terrain.\n\nScene 3: Night Convoys Cut Months to One Week\nBy 1965, engineers widened routes for thousands of supply trucks. As heavy bombing intensified, drivers rolled mainly at night or early dawn while lookouts scanned the sky for aircraft. Continuous expansion and detours eventually shrank that six-month journey to just one week.\n\nScene 4: Ingenuity After Every Air Strike\nWhenever bombs tore up roads, nearby village teams rushed out to keep traffic flowing—sometimes laying down their own wooden doors and beds to bridge craters. Forces even used deception to lure aircraft into bombing rocky mountainsides, creating instant crushed gravel to surface and repair the trail.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Not One Road, But a Jungle Maze",
+          "text": "During nearly twenty years of conflict, one decisive factor in Vietnam's war effort was not a weapon, but a supply network: the Ho Chi Minh Trail. Started in 1959 along the Truong Son Mountain Range through Vietnam, Laos, and Cambodia, it was never a single exposed highway, but a branching web of jungle footpaths, dirt roads, and river crossings.",
+          "diagram_ref": "A map illustrating the Ho Chi Minh Trail's branching routes through Vietnam, Laos, and Cambodia."
+        },
+        {
+          "index": 2,
+          "title": "Six Months Under the Canopy",
+          "text": "At first, soldiers marched single-file down local mountain tracks where broken branches marked hidden turns. Wearing peasant clothes and sandals cut from old truck tires, they carried rice rations for an exhausting six-month trek while enduring malaria, hunger, and dense rainforest terrain.",
+          "diagram_ref": "A soldier's supply pack showing rice rations and essential equipment."
+        },
+        {
+          "index": 3,
+          "title": "Night Convoys Cut Months to One Week",
+          "text": "By 1965, engineers widened routes for thousands of supply trucks. As heavy bombing intensified, drivers rolled mainly at night or early dawn while lookouts scanned the sky for aircraft. Continuous expansion and detours eventually shrank that six-month journey to just one week.",
+          "diagram_ref": "Visual placeholder for Night Convoys Cut Months to One Week"
+        },
+        {
+          "index": 4,
+          "title": "Ingenuity After Every Air Strike",
+          "text": "Whenever bombs tore up roads, nearby village teams rushed out to keep traffic flowing—sometimes laying down their own wooden doors and beds to bridge craters. Forces even used deception to lure aircraft into bombing rocky mountainsides, creating instant crushed gravel to surface and repair the trail.",
+          "diagram_ref": "Visual placeholder for Ingenuity After Every Air Strike"
+        }
+      ],
+      "cover_style": {
+        "color": "#4c5b2e",
+        "ink": "#f1ecd8",
+        "font": "serif",
+        "ornament": "rule"
+      },
+      "media_url": "https://www.youtube.com/watch?v=poE_nNW9-yk",
+      "media_caption": "(213) The infamous and ingenious Ho Chi Minh Trail - Cameron Paterson - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (HIS01). Reference video: https://www.youtube.com/watch?v=poE_nNW9-yk",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "HIS01-1",
+          "headword": "Supply network",
+          "part_of_speech": "noun",
+          "definition_en": "A connected system of routes and resources used to transport necessary goods.",
+          "definition_vi": "Mạng lưới tiếp tế, hệ thống các tuyến đường và nguồn lực kết nối để vận chuyển hàng hóa cần thiết.",
+          "diagram_ref": "1. A map illustrating the Ho Chi Minh Trail's branching routes through Vietnam, Laos, and Cambodia.",
+          "example_en": "One decisive factor in Vietnam's war effort was ... a supply network: the Ho Chi Minh Trail."
+        },
+        {
+          "concept_id": "HIS01-2",
+          "headword": "Branching web",
+          "part_of_speech": "n. phrase",
+          "definition_en": "A network that spreads into many connected paths rather than following one main route.",
+          "definition_vi": "Mạng lưới phân nhánh, hệ thống gồm nhiều tuyến đường kết nối thay vì chỉ một tuyến chính.",
+          "diagram_ref": "1. A map illustrating the Ho Chi Minh Trail's branching routes through Vietnam, Laos, and Cambodia.",
+          "example_en": "A branching web of jungle footpaths, dirt roads, and river crossings."
+        },
+        {
+          "concept_id": "HIS01-3",
+          "headword": "Single-file",
+          "part_of_speech": "adv./adj",
+          "definition_en": "In a line with one person or vehicle directly behind another.",
+          "definition_vi": "Theo hàng một, từng người hoặc phương tiện nối tiếp nhau thành một hàng.",
+          "diagram_ref": "1. A map illustrating the Ho Chi Minh Trail's branching routes through Vietnam, Laos, and Cambodia.",
+          "example_en": "Soldiers marched single-file down local mountain tracks."
+        },
+        {
+          "concept_id": "HIS01-4",
+          "headword": "Ration",
+          "part_of_speech": "noun",
+          "definition_en": "A limited amount of food or supplies given to someone for a particular period.",
+          "definition_vi": "Khẩu phần, lượng thức ăn hoặc vật tư được phân chia có giới hạn cho một khoảng thời gian nhất định.",
+          "diagram_ref": "2. A soldier's supply pack showing rice rations and essential equipment.",
+          "example_en": "They carried rice rations for an exhausting six-month trek."
+        },
+        {
+          "concept_id": "HIS01-5",
+          "headword": "Detour",
+          "part_of_speech": "noun",
+          "definition_en": "A different or indirect route taken to avoid an obstacle or blocked road.",
+          "definition_vi": "Tuyến đường vòng, lộ trình thay thế để tránh chướng ngại vật hoặc đường bị chặn.",
+          "diagram_ref": "2. A soldier's supply pack showing rice rations and essential equipment.",
+          "example_en": "Continuous expansion and detours eventually shrank that six-month journey to just one week."
+        },
+        {
+          "concept_id": "HIS01-6",
+          "headword": "Deception",
+          "part_of_speech": "noun",
+          "definition_en": "The act of making someone believe something that is not true, often to gain an advantage.",
+          "definition_vi": "Sự đánh lừa, hành động khiến đối phương tin vào điều không đúng nhằm đạt lợi thế.",
+          "diagram_ref": "2. A soldier's supply pack showing rice rations and essential equipment.",
+          "example_en": "Forces even used deception to lure aircraft into bombing rocky mountainsides."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "Why was the Ho Chi Minh Trail so hard to shut down from the air?",
+          "options": [
+            "It was a single underground concrete tunnel",
+            "It formed a shifting network of jungle tracks, detours, and river crossings rather than one road",
+            "No aircraft ever flew over the Truong Son mountains",
+            "Supplies moved only by ocean ships"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: It formed a shifting network of jungle tracks, detours, and river crossings rather than one road"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "How did the earliest troops travel and blend in during their six-month trek down the trail?",
+          "options": [
+            "Driving armored convoys along paved highways at noon",
+            "Marching single-file on local mountain paths in peasant clothes and tire sandals, guided by broken branches",
+            "Riding trains through concrete tunnels",
+            "Navigating by radio towers placed at every crossroad"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Marching single-file on local mountain paths in peasant clothes and tire sandals, guided by broken branches"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "How did trail teams turn enemy bombing raids on mountainsides to their own advantage?",
+          "options": [
+            "Bombs shattered rock slopes into loose gravel used to build and repair road surfaces",
+            "Craters filled with river water for supply boats",
+            "Smoke permanently hid trucks at midday",
+            "Aircraft dropped spare truck tires onto crossroads"
+          ],
+          "correct_index": 0,
+          "explanation": "Correct answer: Bombs shattered rock slopes into loose gravel used to build and repair road surfaces"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "How could an army move tons of supplies through a jungle undetected?—which combination best explains how the trail succeeded?",
+          "options": [
+            "High-speed daytime highways protected by radar domes",
+            "Forest-canopy routes, dispersed detours, night driving with lookouts, and rapid community road repairs",
+            "Carrying every ton of cargo exclusively on foot until the final year",
+            "Avoiding Laos and mountain terrain altogether"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Forest-canopy routes, dispersed detours, night driving with lookouts, and rapid community road repairs"
+        }
+      ]
+    },
+    {
+      "passage_code": "MAT01",
+      "slug": "mat01-understand-the-language-of-computers",
+      "theme_slug": "maths",
+      "title": "Understand the language of computers. Can just TWO numbers control the entire digital world?",
+      "short_title": "Understand the language of computers",
+      "author": "English Across Subjects",
+      "word_count": 226,
+      "body_markdown": "Scene 1: Why Computers Love Two Choices\nImagine describing every movie scene, song note, and street map using only `1` and `0`. Inside your device, millions of microscopic switches called transistors flip between high voltage (such as 5 volts) and low voltage (0 volts). Even when electrical voltage wobbles slightly, having only two states keeps data storage rock-solid.\n\nScene 2: One String, Many Meanings\nA binary sequence has no fixed meaning on its own—rules supply the context. Using base-2 place values (powers of 2 instead of 10), `01010100` equals the number `84`. Under the UTF-8 text rule, that identical string represents the capital letter `T`—much like the spoken syllable *\"da\"* changes meaning across Russian, Spanish, and English.\n\nScene 3: Turning Bits Into Color and Sound\nComplex media follows its own rules. Each color pixel on your screen uses three binary numbers to set the brightness of primary colors across millions of liquid crystals. For sound, pulse-code modulation takes up to 44,000 amplitude \"snapshots\" per second as binary strings that guide speaker vibrations.\n\nScene 4: Shrinking Billions of Bits\nBecause video and audio generate billions of bits, clever compression trims repetition. If thirty green pixels sit side by side, run-length encoding records \"30 green\" once instead of thirty separate pixels—all still written in `1`s and `0`s.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Why Computers Love Two Choices",
+          "text": "Imagine describing every movie scene, song note, and street map using only `1` and `0`. Inside your device, millions of microscopic switches called transistors flip between high voltage (such as 5 volts) and low voltage (0 volts). Even when electrical voltage wobbles slightly, having only two states keeps data storage rock-solid.",
+          "diagram_ref": "An enlarged transistor illustration showing its two switching states."
+        },
+        {
+          "index": 2,
+          "title": "One String, Many Meanings",
+          "text": "A binary sequence has no fixed meaning on its own—rules supply the context. Using base-2 place values (powers of 2 instead of 10), `01010100` equals the number `84`. Under the UTF-8 text rule, that identical string represents the capital letter `T`—much like the spoken syllable *\"da\"* changes meaning across Russian, Spanish, and English.",
+          "diagram_ref": "An interactive conversion showing 01010100 becoming the number 84 and the letter T under the passage's stated encoding."
+        },
+        {
+          "index": 3,
+          "title": "Turning Bits Into Color and Sound",
+          "text": "Complex media follows its own rules. Each color pixel on your screen uses three binary numbers to set the brightness of primary colors across millions of liquid crystals. For sound, pulse-code modulation takes up to 44,000 amplitude \"snapshots\" per second as binary strings that guide speaker vibrations.",
+          "diagram_ref": "Visual placeholder for Turning Bits Into Color and Sound"
+        },
+        {
+          "index": 4,
+          "title": "Shrinking Billions of Bits",
+          "text": "Because video and audio generate billions of bits, clever compression trims repetition. If thirty green pixels sit side by side, run-length encoding records \"30 green\" once instead of thirty separate pixels—all still written in `1`s and `0`s.",
+          "diagram_ref": "Visual placeholder for Shrinking Billions of Bits"
+        }
+      ],
+      "cover_style": {
+        "color": "#232325",
+        "ink": "#e8c37a",
+        "font": "mono",
+        "ornament": "dot"
+      },
+      "media_url": "https://www.youtube.com/watch?v=wgbV6DLVezo",
+      "media_caption": "(213) How exactly does binary code work? - José Américo N L F de Freitas - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (MAT01). Reference video: https://www.youtube.com/watch?v=wgbV6DLVezo",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "MAT01-1",
+          "headword": "Transistor",
+          "part_of_speech": "noun",
+          "definition_en": "A tiny electronic component that controls or switches electrical signals in a circuit.",
+          "definition_vi": "Bóng bán dẫn, linh kiện điện tử nhỏ có chức năng điều khiển hoặc đóng ngắt tín hiệu điện trong mạch.",
+          "diagram_ref": "1. An enlarged transistor illustration showing its two switching states.",
+          "example_en": "Millions of microscopic switches called transistors flip between high voltage and low voltage."
+        },
+        {
+          "concept_id": "MAT01-2",
+          "headword": "Binary sequence",
+          "part_of_speech": "noun",
+          "definition_en": "A series of digits consisting only of 0s and 1s.",
+          "definition_vi": "Chuỗi nhị phân, dãy ký tự chỉ bao gồm hai chữ số 0 và 1.",
+          "diagram_ref": "1. An enlarged transistor illustration showing its two switching states.",
+          "example_en": "A binary sequence has no fixed meaning on its own."
+        },
+        {
+          "concept_id": "MAT01-3",
+          "headword": "Base-2",
+          "part_of_speech": "noun",
+          "definition_en": "A number system that uses two digits, 0 and 1, with place values based on powers of two.",
+          "definition_vi": "Hệ cơ số 2, hệ thống số sử dụng hai chữ số 0 và 1 với giá trị hàng dựa trên lũy thừa của 2.",
+          "diagram_ref": "1. An enlarged transistor illustration showing its two switching states.",
+          "example_en": "Using base-2 place values (powers of 2 instead of 10)."
+        },
+        {
+          "concept_id": "MAT01-4",
+          "headword": "UTF-8",
+          "part_of_speech": "noun",
+          "definition_en": "A character encoding standard that represents text using bytes.",
+          "definition_vi": "UTF-8, tiêu chuẩn mã hóa ký tự dùng byte để biểu diễn văn bản.",
+          "diagram_ref": "2. An interactive conversion showing 01010100 becoming the number 84 and the letter T under the passage's stated encoding.",
+          "example_en": "Under the UTF-8 text rule, that identical string represents the capital letter T."
+        },
+        {
+          "concept_id": "MAT01-5",
+          "headword": "Pixel",
+          "part_of_speech": "noun",
+          "definition_en": "The smallest controllable unit of a digital image displayed on a screen.",
+          "definition_vi": "Điểm ảnh, đơn vị nhỏ nhất có thể điều khiển của hình ảnh kỹ thuật số trên màn hình.",
+          "diagram_ref": "2. An interactive conversion showing 01010100 becoming the number 84 and the letter T under the passage's stated encoding.",
+          "example_en": "Each color pixel on your screen uses three binary numbers."
+        },
+        {
+          "concept_id": "MAT01-6",
+          "headword": "Compression",
+          "part_of_speech": "noun",
+          "definition_en": "The process of reducing the amount of data needed to store or transmit information.",
+          "definition_vi": "Nén dữ liệu, quá trình giảm dung lượng dữ liệu cần thiết để lưu trữ hoặc truyền tải thông tin.",
+          "diagram_ref": "2. An interactive conversion showing 01010100 becoming the number 84 and the letter T under the passage's stated encoding.",
+          "example_en": "Clever compression trims repetition."
+        },
+        {
+          "concept_id": "MAT01-7",
+          "headword": "Run-length encoding",
+          "part_of_speech": "noun",
+          "definition_en": "A compression method that stores repeated values as one value and the number of times it occurs.",
+          "definition_vi": "Mã hóa độ dài chuỗi, phương pháp nén dữ liệu ghi lại một giá trị cùng số lần giá trị đó lặp lại liên tiếp.",
+          "diagram_ref": "2. An interactive conversion showing 01010100 becoming the number 84 and the letter T under the passage's stated encoding.",
+          "example_en": "Run-length encoding records '30 green' once instead of thirty separate pixels."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "Why do modern computers rely on two voltage states (`1` and `0`) rather than many voltage levels?",
+          "options": [
+            "Electricity can only travel at 0 volts",
+            "Two clearly separated states remain reliable even when voltages fluctuate slightly",
+            "Human eyes can only read two digits at a time",
+            "Transistors cannot switch faster than once per second"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Two clearly separated states remain reliable even when voltages fluctuate slightly"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "How does a computer tell whether `01010100` means the number `84` or the letter `T`?",
+          "options": [
+            "Letters use `2`s while numbers use `1`s and `0`s",
+            "Software applies context rules—such as base-2 math versus UTF-8 text encoding",
+            "The processor guesses randomly and asks the user",
+            "Capital letters always require sixteen digits"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Software applies context rules—such as base-2 math versus UTF-8 text encoding"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "How does run-length encoding reduce file sizes?",
+          "options": [
+            "By deleting all green pixels from photos",
+            "By lowering audio snapshots to two per minute",
+            "By grouping repeated identical values—like thirty adjacent green pixels—into one compact count",
+            "By replacing binary code with decimal digits inside transistors"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: By grouping repeated identical values—like thirty adjacent green pixels—into one compact count"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Can just TWO numbers control the entire digital world?—why are `1` and `0` enough to run everything on your screen?",
+          "options": [
+            "Because screens only display two colors and two musical notes",
+            "Because billions of reliable on/off switches can encode numbers, text, color intensities, and sound snapshots whenever paired with clear rulebooks",
+            "Because binary automatically converts itself into spoken English without software",
+            "Because quantum circuits already power every smartphone today"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Because billions of reliable on/off switches can encode numbers, text, color intensities, and sound snapshots whenever paired with clear rulebooks"
+        }
+      ]
+    },
+    {
+      "passage_code": "SCI01",
+      "slug": "sci01-the-secret-inside-the-trumpet-how-does-it-make-s",
+      "theme_slug": "science",
+      "title": "The Secret Inside the Trumpet: How does it make sounds?",
+      "short_title": "The Secret Inside the Trumpet: How does it make sounds?",
+      "author": "English Across Subjects",
+      "word_count": 334,
+      "body_markdown": "Scene 1: Before a school concert, a shiny trumpet rests on a chair. Many people think that its special sound comes from the metal. However, the metal does not start the sound. In fact, if a beginner simply blows into this musical instrument, there may be only a rush of air. So where does the sound start?\n\nScene 2: The answer is the lips. First, a trumpet player presses them together and pushes air through. As a result, the air forces the lips open, and then they close again. This happens so quickly that the muscles cannot be moving them each time. Instead, the lips keep swinging because of their own stretch and the moving air. The small puffs of air then pass through the cup-shaped mouthpiece.\n\nScene 3: Once the buzz enters the trumpet, the air inside the tube starts to vibrate and creates a pitch. Some of the sound leaves the instrument, but some travels back towards the lips. This returning wave helps the lips vibrate at certain speeds. Therefore, the tube prefers certain notes, called the harmonic series. By tightening the lips, a player can jump to a higher note without changing the length of the tube.\n\nScene 4: Even so, some notes are still missing. This is where the three valves help. When a valve is pressed, the air takes a longer road through extra tubing, so the note becomes lower. Pressing more than one valve can make the road even longer. A trombone has the same need, but it usually solves it with a slide instead.\n\nScene 5: All these parts come together on stage, where the bell helps the souand reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Scene 1",
+          "text": "Before a school concert, a shiny trumpet rests on a chair. Many people think that its special sound comes from the metal. However, the metal does not start the sound. In fact, if a beginner simply blows into this musical instrument, there may be only a rush of air. So where does the sound start?",
+          "diagram_ref": "An exploded diagram showing the trumpet's mouthpiece, tube, valves, and bell."
+        },
+        {
+          "index": 2,
+          "title": "Scene 2",
+          "text": "The answer is the lips. First, a trumpet player presses them together and pushes air through. As a result, the air forces the lips open, and then they close again. This happens so quickly that the muscles cannot be moving them each time. Instead, the lips keep swinging because of their own stretch and the moving air. The small puffs of air then pass through the cup-shaped mouthpiece.",
+          "diagram_ref": "A frequency diagram showing a fundamental note and its higher harmonics."
+        },
+        {
+          "index": 3,
+          "title": "Scene 3",
+          "text": "Once the buzz enters the trumpet, the air inside the tube starts to vibrate and creates a pitch. Some of the sound leaves the instrument, but some travels back towards the lips. This returning wave helps the lips vibrate at certain speeds. Therefore, the tube prefers certain notes, called the harmonic series. By tightening the lips, a player can jump to a higher note without changing the length of the tube.",
+          "diagram_ref": "Visual placeholder for Scene 3"
+        },
+        {
+          "index": 4,
+          "title": "Scene 4",
+          "text": "Even so, some notes are still missing. This is where the three valves help. When a valve is pressed, the air takes a longer road through extra tubing, so the note becomes lower. Pressing more than one valve can make the road even longer. A trombone has the same need, but it usually solves it with a slide instead.",
+          "diagram_ref": "Visual placeholder for Scene 4"
+        },
+        {
+          "index": 5,
+          "title": "Scene 5",
+          "text": "All these parts come together on stage, where the bell helps the souand reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
+          "diagram_ref": "Visual placeholder for Scene 5"
+        }
+      ],
+      "cover_style": {
+        "color": "#a8432a",
+        "ink": "#fff6ec",
+        "font": "sans",
+        "ornament": "rule"
+      },
+      "media_url": "https://www.youtube.com/watch?v=IYHfiQ4R7Bs&list=PLtx-qUNKJwDzLj4inj3BaYgT_iY5tOqg3&index=9",
+      "media_caption": "Pitch and vibration: faster vibration gives a higher note; a longer trumpet tube gives a lower note.",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI01). Reference video: https://www.youtube.com/watch?v=IYHfiQ4R7Bs&list=PLtx-qUNKJwDzLj4inj3BaYgT_iY5tOqg3&index=9",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "SCI01-1",
+          "headword": "Mouthpiece",
+          "part_of_speech": "noun",
+          "definition_en": "The part of a wind instrument that a player blows into.",
+          "definition_vi": "Miệng thổi, bộ phận của nhạc cụ hơi mà người chơi đặt môi và thổi vào.",
+          "diagram_ref": "1. An exploded diagram showing the trumpet's mouthpiece, tube, valves, and bell.",
+          "example_en": "The small puffs of air then pass through the cup-shaped mouthpiece."
+        },
+        {
+          "concept_id": "SCI01-2",
+          "headword": "Vibrate",
+          "part_of_speech": "verb",
+          "definition_en": "To move rapidly back and forth, producing sound or other waves.",
+          "definition_vi": "Dao động, rung động nhanh qua lại, tạo ra âm thanh hoặc sóng.",
+          "diagram_ref": "1. An exploded diagram showing the trumpet's mouthpiece, tube, valves, and bell.",
+          "example_en": "The air inside the tube starts to vibrate and creates a pitch."
+        },
+        {
+          "concept_id": "SCI01-3",
+          "headword": "Pitch",
+          "part_of_speech": "noun",
+          "definition_en": "How high or low a sound is perceived to be.",
+          "definition_vi": "Cao độ, mức độ cao hoặc thấp của âm thanh.",
+          "diagram_ref": "1. An exploded diagram showing the trumpet's mouthpiece, tube, valves, and bell.",
+          "example_en": "The air inside the tube starts to vibrate and creates a pitch."
+        },
+        {
+          "concept_id": "SCI01-4",
+          "headword": "Harmonic series",
+          "part_of_speech": "noun",
+          "definition_en": "A sequence of related frequencies that determines the notes a vibrating air column naturally produces.",
+          "definition_vi": "Dãy họa âm, tập hợp các tần số liên quan quyết định những nốt mà cột không khí dao động có thể tạo ra.",
+          "diagram_ref": "2. A frequency diagram showing a fundamental note and its higher harmonics.",
+          "example_en": "The tube prefers certain notes, called the harmonic series."
+        },
+        {
+          "concept_id": "SCI01-5",
+          "headword": "Valve",
+          "part_of_speech": "noun",
+          "definition_en": "A mechanism that changes the path of air through a brass instrument.",
+          "definition_vi": "Van, bộ phận điều chỉnh đường đi của luồng khí bên trong nhạc cụ đồng.",
+          "diagram_ref": "2. A frequency diagram showing a fundamental note and its higher harmonics.",
+          "example_en": "When a valve is pressed, the air takes a longer road through extra tubing."
+        },
+        {
+          "concept_id": "SCI01-6",
+          "headword": "Airflow",
+          "part_of_speech": "noun",
+          "definition_en": "The movement of air through or around something.",
+          "definition_vi": "Luồng khí, sự chuyển động của không khí qua hoặc xung quanh một vật thể.",
+          "diagram_ref": "2. A frequency diagram showing a fundamental note and its higher harmonics.",
+          "example_en": "The answer is that the buttons do not work alone."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "A beginner blows into a trumpet and hears only air. What is the most likely reason?",
+          "options": [
+            "The metal is too thin",
+            "The lips are not buzzing",
+            "No valve is pressed",
+            "The bell is too wide"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: The lips are not buzzing"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 3,
+          "prompt": "What does the returning wave do?",
+          "options": [
+            "Makes the tube longer",
+            "Stops the air",
+            "Helps the lips vibrate at certain speeds",
+            "Presses the valves"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Helps the lips vibrate at certain speeds"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 5,
+          "prompt": "Which statement best answers the driving question?",
+          "options": [
+            "Each valve produces one note",
+            "The bell creates all the notes",
+            "Lip changes and tube length work together",
+            "Blowing harder is enough"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Lip changes and tube length work together"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Put the path of the sound in order: bell, lips, tubing, mouthpiece.",
+          "options": [
+            "Lips → mouthpiece → tubing → bell",
+            "Mouthpiece → lips → bell → tubing",
+            "Bell → tubing → mouthpiece → lips",
+            "Lips → tubing → mouthpiece → bell"
+          ],
+          "correct_index": 0,
+          "explanation": "Correct answer: Lips → mouthpiece → tubing → bell"
+        }
+      ]
+    },
+    {
+      "passage_code": "SCI02",
+      "slug": "sci02-explore-the-physics-of-football",
+      "theme_slug": "science",
+      "title": "Explore the physics of football. Can a football defy the laws of physics?",
+      "short_title": "Explore the physics of football",
+      "author": "English Across Subjects",
+      "word_count": 254,
+      "body_markdown": "Scene 1: The \"Impossible\" Goal\nIn a 1997 match between Brazil and France, Roberto Carlos lined up for a 35-meter free kick with defenders blocking the goal. He struck the ball wide to the right, seemingly out of bounds—yet mid-flight, it hooked sharply left into the net. Newton's first law states that an object travels in a straight line unless a force acts on it. What invisible force bent that ball?\n\nScene 2: Spin and Uneven Air\nThe secret was spin. By striking the ball's lower-right corner, Carlos sent it rotating rapidly as air rushed past both sides. On one side, spinning surface dragged against oncoming air, creating higher air pressure. On the opposite side, the spin moved with the airflow, creating lower pressure. Pushed from high to low pressure, the ball curved sideways—a phenomenon called the Magnus effect.\n\nScene 3: A Razor-Thin Balance\nPlayers attempt this \"banana kick\" often, and the same physics first noted by Isaac Newton in a 1670 tennis match also curves baseballs, frisbees, and unassisted corner kicks. Still, perfection is rare: kick too slowly and the ball hooks too early; kick too fast and it curves too late.\n\nScene 4: Could It Boomerang Back?\nCould an ultra-powerful kick curve a football all the way back to your feet? Sadly, no. As air resistance slows the ball, its curve tightens into smaller and smaller spirals until it stops—and even that would require spinning it over fifteen times faster than Carlos's famous kick.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "The \"Impossible\" Goal",
+          "text": "In a 1997 match between Brazil and France, Roberto Carlos lined up for a 35-meter free kick with defenders blocking the goal. He struck the ball wide to the right, seemingly out of bounds—yet mid-flight, it hooked sharply left into the net. Newton's first law states that an object travels in a straight line unless a force acts on it. What invisible force bent that ball?",
+          "diagram_ref": "A football travelling straight versus one changing direction under an external force."
+        },
+        {
+          "index": 2,
+          "title": "Spin and Uneven Air",
+          "text": "The secret was spin. By striking the ball's lower-right corner, Carlos sent it rotating rapidly as air rushed past both sides. On one side, spinning surface dragged against oncoming air, creating higher air pressure. On the opposite side, the spin moved with the airflow, creating lower pressure. Pushed from high to low pressure, the ball curved sideways—a phenomenon called the Magnus effect.",
+          "diagram_ref": "A frequency diagram showing a fundamental note and its higher harmonics. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory."
+        },
+        {
+          "index": 3,
+          "title": "A Razor-Thin Balance",
+          "text": "Players attempt this \"banana kick\" often, and the same physics first noted by Isaac Newton in a 1670 tennis match also curves baseballs, frisbees, and unassisted corner kicks. Still, perfection is rare: kick too slowly and the ball hooks too early; kick too fast and it curves too late.",
+          "diagram_ref": "Visual placeholder for A Razor-Thin Balance"
+        },
+        {
+          "index": 4,
+          "title": "Could It Boomerang Back?",
+          "text": "Could an ultra-powerful kick curve a football all the way back to your feet? Sadly, no. As air resistance slows the ball, its curve tightens into smaller and smaller spirals until it stops—and even that would require spinning it over fifteen times faster than Carlos's famous kick.",
+          "diagram_ref": "Visual placeholder for Could It Boomerang Back?"
+        }
+      ],
+      "cover_style": {
+        "color": "#e9dfc9",
+        "ink": "#3a2f25",
+        "font": "serif",
+        "ornament": "none"
+      },
+      "media_url": "https://www.youtube.com/watch?v=m57cimnJ7fc",
+      "media_caption": "(213) Football physics: The \"impossible\" free kick - Erez Garty - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI02). Reference video: https://www.youtube.com/watch?v=m57cimnJ7fc",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "SCI02-1",
+          "headword": "Free kick",
+          "part_of_speech": "noun",
+          "definition_en": "A kick taken after an opposing team commits a foul.",
+          "definition_vi": "Quả đá phạt trực tiếp hoặc gián tiếp sau khi đội đối phương phạm lỗi.",
+          "diagram_ref": "2. A frequency diagram showing a fundamental note and its higher harmonics.",
+          "example_en": "Roberto Carlos lined up for a 35-meter free kick."
+        },
+        {
+          "concept_id": "SCI02-2",
+          "headword": "Newton's first law",
+          "part_of_speech": "noun",
+          "definition_en": "An object remains at rest or moves in a straight line at constant speed unless acted upon by an external force.",
+          "definition_vi": "Định luật I Newton: vật giữ trạng thái đứng yên hoặc chuyển động thẳng đều nếu không chịu tác dụng của hợp lực bên ngoài.",
+          "diagram_ref": "1. A football travelling straight versus one changing direction under an external force.",
+          "example_en": "An object travels in a straight line unless a force acts on it."
+        },
+        {
+          "concept_id": "SCI02-3",
+          "headword": "Spin",
+          "part_of_speech": "noun / verb",
+          "definition_en": "The rotation of an object around its own axis.",
+          "definition_vi": "Sự xoáy hoặc chuyển động quay của một vật quanh trục của nó.",
+          "diagram_ref": "1. A football travelling straight versus one changing direction under an external force.",
+          "example_en": "The secret was spin."
+        },
+        {
+          "concept_id": "SCI02-4",
+          "headword": "Magnus effect",
+          "part_of_speech": "noun",
+          "definition_en": "The sideways force experienced by a spinning object moving through a fluid, such as air.",
+          "definition_vi": "Hiệu ứng Magnus: lực làm vật đang xoáy chuyển hướng khi chuyển động trong môi trường chất lưu như không khí.",
+          "diagram_ref": "2. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory.",
+          "example_en": "A phenomenon called the Magnus effect."
+        },
+        {
+          "concept_id": "SCI02-5",
+          "headword": "Air resistance",
+          "part_of_speech": "noun",
+          "definition_en": "A force that opposes an object's movement through air.",
+          "definition_vi": "Lực cản không khí, lực chống lại chuyển động của vật thể trong không khí.",
+          "diagram_ref": "2. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory.",
+          "example_en": "As air resistance slows the ball, its curve tightens."
+        },
+        {
+          "concept_id": "SCI02-6",
+          "headword": "Trajectory",
+          "part_of_speech": "noun",
+          "definition_en": "The curved or straight path followed by a moving object.",
+          "definition_vi": "Quỹ đạo, đường đi của một vật thể đang chuyển động.",
+          "diagram_ref": "2. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory.",
+          "example_en": "It hooked sharply left into the net."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "According to Newton's first law, what does the sudden curve of Carlos's free kick prove?",
+          "options": [
+            "Heavy objects naturally travel in circles",
+            "An external force acted on the ball during its flight",
+            "Gravity stopped pulling on the ball",
+            "The ball sped up after leaving his foot"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: An external force acted on the ball during its flight"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "In the Magnus effect, which way does a spinning ball curve?",
+          "options": [
+            "Toward the side with higher air pressure",
+            "Straight upward against gravity",
+            "Toward the side with lower air pressure, where spin moves with the airflow",
+            "Opposite to the direction of its spin"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Toward the side with lower air pressure, where spin moves with the airflow"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "Why can a kicked football never boomerang right back to the kicker?",
+          "options": [
+            "Air drag slows it down, tightening its path into a shrinking spiral until it stops",
+            "Spin disappears the instant the ball rises",
+            "Air pressure becomes equal on both sides at low speed",
+            "Newton's first law prevents spinning outdoors"
+          ],
+          "correct_index": 0,
+          "explanation": "Correct answer: Air drag slows it down, tightening its path into a shrinking spiral until it stops"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Can a football defy the laws of physics?—which statement best answers the question?",
+          "options": [
+            "Yes; extreme kicks temporarily break Newton's first law",
+            "No; the ball obeys physics because spin creates an air-pressure force (the Magnus effect) that bends its path",
+            "Yes; only hollow balls ignore air resistance",
+            "No; wind gusts inside stadiums push the ball into the net"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: No; the ball obeys physics because spin creates an air-pressure force (the Magnus effect) that bends its path"
+        }
+      ]
+    },
+    {
+      "passage_code": "SCI03",
+      "slug": "sci03-uncover-the-age-of-our-planet",
+      "theme_slug": "science",
+      "title": "Uncover the age of our planet. What if Earth is 4.5 billion years old?",
+      "short_title": "Uncover the age of our planet",
+      "author": "English Across Subjects",
+      "word_count": 248,
+      "body_markdown": "Scene 1: Shrinking Billions into One Year\nBy measuring radioactive decay in ancient rock isotopes, geologists estimate Earth formed roughly 4.5 to 4.6 billion years ago. Because billions are hard to picture, imagine Earth's entire story squeezed into one calendar year. Earth forms on January 1. Single-celled bacteria appear by March 3—and remarkably, life stays single-celled all spring, summer, and autumn until November 11.\n\nScene 2: Late Arrivals on the Calendar\nComplex multicellular life finally bursts forth in mid-November during the Cambrian Explosion. Dinosaurs do not arrive until December 10, only to be wiped out by an asteroid two weeks later. On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.\n\nScene 3: A Book Stretching Toward Space\nTry printing Earth's history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old hominid fossil named Lucy appears near mile 144, while modern history occupies less than the final half-inch.\n\nScene 4: Your First Day of High School\nNow scale Earth's age to your own life, from birth until the opening bell on your first day of high school. Multicellular organisms evolve in seventh grade; dinosaurs appear and vanish in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "Shrinking Billions into One Year",
+          "text": "By measuring radioactive decay in ancient rock isotopes, geologists estimate Earth formed roughly 4.5 to 4.6 billion years ago. Because billions are hard to picture, imagine Earth's entire story squeezed into one calendar year. Earth forms on January 1. Single-celled bacteria appear by March 3—and remarkably, life stays single-celled all spring, summer, and autumn until November 11.",
+          "diagram_ref": "Earth's 4.5-billion-year history represented as a calendar year."
+        },
+        {
+          "index": 2,
+          "title": "Late Arrivals on the Calendar",
+          "text": "Complex multicellular life finally bursts forth in mid-November during the Cambrian Explosion. Dinosaurs do not arrive until December 10, only to be wiped out by an asteroid two weeks later. On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.",
+          "diagram_ref": "A spinning football with arrows showing airflow, pressure differences, and its curved trajectory. A scale illustration comparing the timeline of dinosaurs, Lucy, and modern humans."
+        },
+        {
+          "index": 3,
+          "title": "A Book Stretching Toward Space",
+          "text": "Try printing Earth's history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old hominid fossil named Lucy appears near mile 144, while modern history occupies less than the final half-inch.",
+          "diagram_ref": "Visual placeholder for A Book Stretching Toward Space"
+        },
+        {
+          "index": 4,
+          "title": "Your First Day of High School",
+          "text": "Now scale Earth's age to your own life, from birth until the opening bell on your first day of high school. Multicellular organisms evolve in seventh grade; dinosaurs appear and vanish in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.",
+          "diagram_ref": "Visual placeholder for Your First Day of High School"
+        }
+      ],
+      "cover_style": {
+        "color": "#d9c7a3",
+        "ink": "#2a2420",
+        "font": "sans",
+        "ornament": "dot"
+      },
+      "media_url": "https://www.youtube.com/watch?v=tkxWmh-tFGs",
+      "media_caption": "(213) Four ways to understand the Earth's age - Joshua M. Sneideman - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI03). Reference video: https://www.youtube.com/watch?v=tkxWmh-tFGs",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "SCI03-1",
+          "headword": "Radioactive decay",
+          "part_of_speech": "noun",
+          "definition_en": "The process in which unstable atomic nuclei release energy and particles over time.",
+          "definition_vi": "Sự phân rã phóng xạ, quá trình hạt nhân nguyên tử không ổn định giải phóng năng lượng và hạt theo thời gian.",
+          "diagram_ref": "2. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory.",
+          "example_en": "By measuring radioactive decay in ancient rock isotopes."
+        },
+        {
+          "concept_id": "SCI03-2",
+          "headword": "Isotope",
+          "part_of_speech": "noun",
+          "definition_en": "One of two or more forms of an element with the same number of protons but different numbers of neutrons.",
+          "definition_vi": "Đồng vị, các dạng nguyên tử của cùng một nguyên tố có số proton giống nhau nhưng số neutron khác nhau.",
+          "diagram_ref": "2. A spinning football with arrows showing airflow, pressure differences, and its curved trajectory.",
+          "example_en": "Ancient rock isotopes."
+        },
+        {
+          "concept_id": "SCI03-3",
+          "headword": "Cambrian Explosion",
+          "part_of_speech": "noun",
+          "definition_en": "A period when many major groups of complex animal life appeared in the fossil record over a relatively short geological interval.",
+          "definition_vi": "Bùng nổ kỷ Cambri, giai đoạn nhiều nhóm động vật phức tạp xuất hiện trong hồ sơ hóa thạch trong một khoảng thời gian địa chất tương đối ngắn.",
+          "diagram_ref": "1. Earth's 4.5-billion-year history represented as a calendar year.",
+          "example_en": "Complex multicellular life finally bursts forth in mid-November during the Cambrian Explosion."
+        },
+        {
+          "concept_id": "SCI03-4",
+          "headword": "Multicellular organism",
+          "part_of_speech": "noun",
+          "definition_en": "A living thing made up of more than one cell.",
+          "definition_vi": "Sinh vật đa bào, sinh vật được cấu tạo từ nhiều tế bào.",
+          "diagram_ref": "1. Earth's 4.5-billion-year history represented as a calendar year.",
+          "example_en": "Multicellular organisms evolve in seventh grade."
+        },
+        {
+          "concept_id": "SCI03-5",
+          "headword": "Hominid fossil",
+          "part_of_speech": "noun",
+          "definition_en": "Preserved remains or traces of an ancient human or human-relative species.",
+          "definition_vi": "Hóa thạch thuộc nhóm người và các loài có quan hệ tiến hóa gần với con người.",
+          "diagram_ref": "2. A scale illustration comparing the timeline of dinosaurs, Lucy, and modern humans.",
+          "example_en": "The 3.2-million-year-old hominid fossil named Lucy appears near mile 144."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "On the single-year Earth calendar, what kind of life dominates from March until early November?",
+          "options": [
+            "Dinosaurs and early reptiles",
+            "Single-celled organisms only",
+            "Forests and flowering plants",
+            "Early human ancestors"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Single-celled organisms only"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?",
+          "options": [
+            "Six months, from June to December",
+            "About two weeks in mid-December",
+            "Four seconds on New Year's Eve",
+            "From March 3 until November 16"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: About two weeks in mid-December"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?",
+          "options": [
+            "Halfway through the timeline",
+            "Right after multicellular life begins",
+            "Only in the tiniest fraction at the very end",
+            "Spread evenly across the last quarter"
+          ],
+          "correct_index": 2,
+          "explanation": "Correct answer: Only in the tiniest fraction at the very end"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "What if Earth is 4.5 billion years old?—what big idea do these analogies reveal?",
+          "options": [
+            "Human civilization has existed for nearly a third of Earth's history",
+            "Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life",
+            "Dinosaurs lived alongside early humans just before the last ice age",
+            "Rock isotopes can only measure the past few thousand years"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life"
+        }
+      ]
+    },
+    {
+      "passage_code": "SOC01",
+      "slug": "soc01-explore-salt-s-surprising-historical-power",
+      "theme_slug": "society",
+      "title": "Explore salt's surprising historical power. Could salt once have been more valuable than gold?",
+      "short_title": "Explore salt's surprising historical power",
+      "author": "English Across Subjects",
+      "word_count": 231,
+      "body_markdown": "Scene 1: A Craving Built Into Our Cells\nIn 2018, rangers in Olympic National Park had to airlift hundreds of mountain goats that were chasing hikers for salty sweat. That craving isn't weird—every animal depends on salt, or sodium chloride. Sodium triggers nerve cells to fire messages, while chloride forms stomach acid to digest food.\n\nScene 2: Surviving Without Refrigerators\nHunter-gatherers got salt mostly from meat, but when farming spread around 11,000 years ago, plant-heavy diets fell short. Civilizations began evaporating seawater in sunny basins, boiling salty river water in China, and mining underground rock salt in Austria. Crucially, salt preserved food by drawing water out of bacteria cells before they could spoil meat or fish.\n\nScene 3: Traded Ounce for Ounce With Gold\nBecause life and food supplies depended on it, salt-poor regions paid extraordinary prices. Camel caravans hauled slabs of Saharan rock salt into West Africa, where traders exchanged them for equal weights of gold dust. In ancient Rome, soldiers' salt allowances likely inspired our word *salary*, from *sal*, Latin for salt.\n\nScene 4: Revolutions to Table Shakers\nSalt also divided rich from poor. Medieval nobles sat \"above the salt\" at banquets, unfair French salt taxes fueled the French Revolution, and Gandhi's 1930 Salt March challenged British rule in India—until industrial mining made this once-precious treasure cheap enough for every kitchen shaker.",
+      "scenes": [
+        {
+          "index": 1,
+          "title": "A Craving Built Into Our Cells",
+          "text": "In 2018, rangers in Olympic National Park had to airlift hundreds of mountain goats that were chasing hikers for salty sweat. That craving isn't weird—every animal depends on salt, or sodium chloride. Sodium triggers nerve cells to fire messages, while chloride forms stomach acid to digest food.",
+          "diagram_ref": "A salt-production diagram showing seawater evaporating and salt crystals forming."
+        },
+        {
+          "index": 2,
+          "title": "Surviving Without Refrigerators",
+          "text": "Hunter-gatherers got salt mostly from meat, but when farming spread around 11,000 years ago, plant-heavy diets fell short. Civilizations began evaporating seawater in sunny basins, boiling salty river water in China, and mining underground rock salt in Austria. Crucially, salt preserved food by drawing water out of bacteria cells before they could spoil meat or fish.",
+          "diagram_ref": "A scale illustration comparing the timeline of dinosaurs, Lucy, and modern humans. A historical illustration of camel caravans transporting Saharan salt to West Africa."
+        },
+        {
+          "index": 3,
+          "title": "Traded Ounce for Ounce With Gold",
+          "text": "Because life and food supplies depended on it, salt-poor regions paid extraordinary prices. Camel caravans hauled slabs of Saharan rock salt into West Africa, where traders exchanged them for equal weights of gold dust. In ancient Rome, soldiers' salt allowances likely inspired our word *salary*, from *sal*, Latin for salt.",
+          "diagram_ref": "Visual placeholder for Traded Ounce for Ounce With Gold"
+        },
+        {
+          "index": 4,
+          "title": "Revolutions to Table Shakers",
+          "text": "Salt also divided rich from poor. Medieval nobles sat \"above the salt\" at banquets, unfair French salt taxes fueled the French Revolution, and Gandhi's 1930 Salt March challenged British rule in India—until industrial mining made this once-precious treasure cheap enough for every kitchen shaker.",
+          "diagram_ref": "Visual placeholder for Revolutions to Table Shakers"
+        }
+      ],
+      "cover_style": {
+        "color": "#2b3d4f",
+        "ink": "#f2eadf",
+        "font": "serif",
+        "ornament": "bands"
+      },
+      "media_url": "https://www.youtube.com/watch?v=nBVuemyrMgE",
+      "media_caption": "(213) Is salt the most important ingredient in history? - Carolyn Beans - YouTube",
+      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SOC01). Reference video: https://www.youtube.com/watch?v=nBVuemyrMgE",
+      "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
+      "published": true,
+      "vocab": [
+        {
+          "concept_id": "SOC01-1",
+          "headword": "Sodium chloride",
+          "part_of_speech": "noun",
+          "definition_en": "A chemical compound commonly known as table salt.",
+          "definition_vi": "Natri clorua, hợp chất hóa học thường được gọi là muối ăn.",
+          "diagram_ref": "2. A scale illustration comparing the timeline of dinosaurs, Lucy, and modern humans.",
+          "example_en": "Every animal depends on salt, or sodium chloride."
+        },
+        {
+          "concept_id": "SOC01-2",
+          "headword": "Evaporate",
+          "part_of_speech": "verb",
+          "definition_en": "To change from a liquid into a gas, often leaving dissolved substances behind.",
+          "definition_vi": "Bay hơi, quá trình chất lỏng chuyển thành khí, có thể để lại các chất hòa tan.",
+          "diagram_ref": "1. A salt-production diagram showing seawater evaporating and salt crystals forming.",
+          "example_en": "Civilizations began evaporating seawater in sunny basins."
+        },
+        {
+          "concept_id": "SOC01-3",
+          "headword": "Preserve food",
+          "part_of_speech": "v. phrase",
+          "definition_en": "To prevent food from spoiling so that it can be stored for longer.",
+          "definition_vi": "Bảo quản thực phẩm, ngăn thực phẩm hư hỏng để kéo dài thời gian sử dụng.",
+          "diagram_ref": "1. A salt-production diagram showing seawater evaporating and salt crystals forming.",
+          "example_en": "Salt preserved food by drawing water out of bacteria cells."
+        },
+        {
+          "concept_id": "SOC01-4",
+          "headword": "Caravan",
+          "part_of_speech": "noun",
+          "definition_en": "A group of people or vehicles travelling together, especially across a desert.",
+          "definition_vi": "Đoàn lữ hành, đoàn người hoặc phương tiện di chuyển cùng nhau, đặc biệt qua sa mạc.",
+          "diagram_ref": "2. A historical illustration of camel caravans transporting Saharan salt to West Africa.",
+          "example_en": "Camel caravans hauled slabs of Saharan rock salt into West Africa."
+        },
+        {
+          "concept_id": "SOC01-5",
+          "headword": "Salary",
+          "part_of_speech": "noun",
+          "definition_en": "Regular payment received for work; the passage connects the word's origin to the Latin word sal.",
+          "definition_vi": "Tiền lương; bài đọc liên hệ nguồn gốc từ này với từ Latin sal, nghĩa là muối.",
+          "diagram_ref": "2. A historical illustration of camel caravans transporting Saharan salt to West Africa.",
+          "example_en": "Likely inspired our word salary, from sal, Latin for salt."
+        },
+        {
+          "concept_id": "SOC01-6",
+          "headword": "Tax",
+          "part_of_speech": "noun",
+          "definition_en": "Money that people or businesses must pay to the government.",
+          "definition_vi": "Thuế, khoản tiền cá nhân hoặc doanh nghiệp phải nộp cho nhà nước.",
+          "diagram_ref": "2. A historical illustration of camel caravans transporting Saharan salt to West Africa.",
+          "example_en": "Unfair French salt taxes fueled the French Revolution."
+        }
+      ],
+      "questions": [
+        {
+          "kind": "checkpoint",
+          "after_scene": 1,
+          "prompt": "Why do human and animal bodies biologically require sodium chloride?",
+          "options": [
+            "It replaces water inside muscle cells",
+            "Sodium helps nerve cells fire signals and chloride builds stomach acid for digestion",
+            "Humans can only absorb energy from salty plants",
+            "It keeps body temperature below freezing"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Sodium helps nerve cells fire signals and chloride builds stomach acid for digestion"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 2,
+          "prompt": "How did salt keep meat, fish, and produce safe before refrigeration?",
+          "options": [
+            "It pulled water out of bacterial cells, killing microbes that cause spoilage",
+            "It froze food solid inside underground caves",
+            "It blocked oxygen from touching dinner plates",
+            "It turned bitter flavours into sugar"
+          ],
+          "correct_index": 0,
+          "explanation": "Correct answer: It pulled water out of bacterial cells, killing microbes that cause spoilage"
+        },
+        {
+          "kind": "checkpoint",
+          "after_scene": 4,
+          "prompt": "What caused salt to shift from a luxury and political flashpoint into an inexpensive everyday seasoning?",
+          "options": [
+            "Humans evolved to stop needing sodium",
+            "Twentieth-century industrial mining and newly discovered deposits massively boosted global supply",
+            "Governments banned camel caravans across Europe",
+            "Anti-clumping additives made salt rarer than gold"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Twentieth-century industrial mining and newly discovered deposits massively boosted global supply"
+        },
+        {
+          "kind": "hook",
+          "after_scene": null,
+          "prompt": "Returning to our hook—Could salt once have been more valuable than gold?—what made people in places like West Africa trade gold dust for equal weights of salt?",
+          "options": [
+            "Salt sparkled more brightly than gold in royal jewelry",
+            "Unlike gold, salt was essential for nerve and digestive survival as well as preserving food in regions where natural salt was scarce",
+            "Gold had no value anywhere before the twentieth century",
+            "Only Roman soldiers were legally allowed to own salt"
+          ],
+          "correct_index": 1,
+          "explanation": "Correct answer: Unlike gold, salt was essential for nerve and digestive survival as well as preserving food in regions where natural salt was scarce"
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,5 @@
 /** Shared domain types. Mirrors the Postgres schema in supabase/migrations. */
 
-export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-export type CefrLevel = (typeof CEFR_LEVELS)[number];
-
-export function isCefrLevel(v: unknown): v is CefrLevel {
-  return typeof v === "string" && (CEFR_LEVELS as readonly string[]).includes(v);
-}
-
 export type ProgressStatus = "unread" | "reading" | "done";
 
 /** Visual description of a book spine; stored in passages.cover_style_json. */
@@ -44,6 +37,13 @@ export function parseCoverStyle(raw: unknown): CoverStyle {
   };
 }
 
+export interface Scene {
+  index: number;
+  title: string;
+  text: string;
+  diagram_ref: string;
+}
+
 export interface Theme {
   id: string;
   slug: string;
@@ -55,16 +55,20 @@ export interface Theme {
 export interface PassageSummary {
   id: string;
   theme_id: string;
+  passage_code: string | null;
   slug: string;
   title: string;
   author: string;
-  level_cefr: CefrLevel;
   word_count: number;
+  scenes_json: Scene[];
   cover_style_json: unknown;
 }
 
 export interface Passage extends PassageSummary {
   body_markdown: string;
+  media_url: string;
+  media_caption: string;
+  audio_url: string | null;
   source_note: string;
   licence_note: string;
 }
@@ -72,15 +76,22 @@ export interface Passage extends PassageSummary {
 export interface VocabItem {
   id: string;
   passage_id: string;
+  concept_id: string | null;
   headword: string;
   part_of_speech: string;
   definition_en: string;
+  definition_vi: string;
+  diagram_ref: string;
   example_en: string;
 }
+
+export type QuestionKind = "checkpoint" | "hook" | "quiz";
 
 export interface Question {
   id: string;
   passage_id: string;
+  kind: QuestionKind;
+  after_scene: number | null;
   prompt: string;
   options_json: string[];
   correct_index: number;
