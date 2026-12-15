@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { CoverStyle, ProgressStatus } from "@/lib/types";
 
@@ -632,29 +633,32 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
         </div>
       </div>
 
-      {/* Floating editorial hover card (status pill, full title, theme) */}
-      {hovered ? (
-        <div
-          role="tooltip"
-          style={{ left: `${hovered.left}px`, top: `${hovered.top}px` }}
-          className="pointer-events-none fixed z-50 w-[310px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
-        >
-          <span className="inline-block rounded-full border border-rule-strong px-3 py-0.5 text-xs font-medium text-muted">
-            {hovered.book.locked
-              ? "Locked"
-              : hovered.book.status === "done" && hovered.book.quizScore != null
-                ? `Read · ${hovered.book.quizScore}%`
-                : HOVER_STATUS_LABEL[hovered.book.status]}
-          </span>
-          <p className="mt-3 font-display text-2xl leading-snug text-ink">
-            {hovered.book.locked ? "TO BE UPDATED" : hovered.book.title}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            {hovered.themeLabel} · {hovered.book.code}
-            {!hovered.book.locked ? ` · ${hovered.book.sceneCount} scenes` : ""}
-          </p>
-        </div>
-      ) : null}
+      {/* Floating editorial hover card portaled to document.body above 3D stacking contexts */}
+      {hovered && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="tooltip"
+              style={{ left: `${hovered.left}px`, top: `${hovered.top}px` }}
+              className="pointer-events-none fixed z-50 w-[310px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
+            >
+              <span className="inline-block rounded-full border border-rule-strong px-3 py-0.5 text-xs font-medium text-muted">
+                {hovered.book.locked
+                  ? "Locked"
+                  : hovered.book.status === "done" && hovered.book.quizScore != null
+                    ? `Read · ${hovered.book.quizScore}%`
+                    : HOVER_STATUS_LABEL[hovered.book.status]}
+              </span>
+              <p className="mt-3 font-display text-2xl leading-snug text-ink">
+                {hovered.book.locked ? "TO BE UPDATED" : hovered.book.title}
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                {hovered.themeLabel} · {hovered.book.code}
+                {!hovered.book.locked ? ` · ${hovered.book.sceneCount} scenes` : ""}
+              </p>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

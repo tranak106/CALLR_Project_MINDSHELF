@@ -74,7 +74,7 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
   return (
     <div>
       {/* Compact 3D rotation bar */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="relative z-30 mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="label">Drag the bookcase to rotate in 3D · Hover a book to pull it out</p>
         <div className="flex items-center gap-1.5" role="group" aria-label="3D shelf rotation">
           <button
@@ -136,7 +136,7 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
             className="pointer-events-none absolute"
           />
 
-          {/* Deep 3D Outer Left Walnut Side Panel */}
+          {/* Deep 3D Outer Left Walnut Side Panel (extends backward into -Z) */}
           <div
             aria-hidden="true"
             style={{
@@ -145,14 +145,14 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
               bottom: "-10px",
               left: "-10px",
               transformOrigin: "left center",
-              transform: "rotateY(-90deg)",
-              background: "linear-gradient(90deg, #1b110b 0%, #3a271b 45%, #553b2a 100%)",
+              transform: "rotateY(90deg)",
+              background: "linear-gradient(90deg, #553b2a 0%, #3a271b 55%, #1b110b 100%)",
               boxShadow: "inset 0 0 24px rgba(0,0,0,0.65)",
             }}
             className="pointer-events-none absolute"
           />
 
-          {/* Deep 3D Outer Right Walnut Side Panel */}
+          {/* Deep 3D Outer Right Walnut Side Panel (extends backward into -Z) */}
           <div
             aria-hidden="true"
             style={{
@@ -161,14 +161,14 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
               bottom: "-10px",
               right: "-10px",
               transformOrigin: "right center",
-              transform: "rotateY(90deg)",
-              background: "linear-gradient(270deg, #1b110b 0%, #3a271b 45%, #553b2a 100%)",
+              transform: "rotateY(-90deg)",
+              background: "linear-gradient(270deg, #553b2a 0%, #3a271b 55%, #1b110b 100%)",
               boxShadow: "inset 0 0 24px rgba(0,0,0,0.65)",
             }}
             className="pointer-events-none absolute"
           />
 
-          {/* Deep 3D Outer Top Walnut Crown */}
+          {/* Deep 3D Outer Top Walnut Crown (extends backward into -Z) */}
           <div
             aria-hidden="true"
             style={{
@@ -178,12 +178,12 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
               top: "-10px",
               transformOrigin: "top center",
               transform: "rotateX(90deg)",
-              background: "linear-gradient(180deg, #1f140d 0%, #5b402e 100%)",
+              background: "linear-gradient(180deg, #5b402e 0%, #1f140d 100%)",
             }}
             className="pointer-events-none absolute"
           />
 
-          {/* Deep 3D Outer Bottom Walnut Base */}
+          {/* Deep 3D Outer Bottom Walnut Base (extends backward into -Z) */}
           <div
             aria-hidden="true"
             style={{
@@ -193,7 +193,7 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
               bottom: "-10px",
               transformOrigin: "bottom center",
               transform: "rotateX(-90deg)",
-              background: "linear-gradient(0deg, #170f0a 0%, #3d291c 100%)",
+              background: "linear-gradient(0deg, #3d291c 0%, #170f0a 100%)",
             }}
             className="pointer-events-none absolute"
           />
