@@ -203,7 +203,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 0.95;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.display = "block";
@@ -218,32 +218,32 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     track(envTarget);
     pmrem.dispose();
 
-    // Brighter, warm lighting rig (Step 2 starting values)
-    const hemi = new THREE.HemisphereLight(0xeef0ee, 0x4a4038, 0.75);
+    // Warm, moody gallery lighting (~40% dimmer than bright pass)
+    const hemi = new THREE.HemisphereLight(0xeef0ee, 0x2e2620, 0.45);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff4e4, 1.8);
+    const sun = new THREE.DirectionalLight(0xfff4e4, 1.15);
     sun.position.set(-4, 9, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const fillLight = new THREE.DirectionalLight(0xdfe8f5, 0.5);
+    const fillLight = new THREE.DirectionalLight(0xdfe8f5, 0.3);
     fillLight.position.set(6, 2, 6);
     scene.add(fillLight);
 
-    // Front fill specifically illuminating the book spine faces
-    const frontFill = new THREE.DirectionalLight(0xfff4e6, 0.5);
+    // Soft front fill so spine titles remain crisp without flattening shadows
+    const frontFill = new THREE.DirectionalLight(0xfff4e6, 0.28);
     frontFill.position.set(0, 2, 9);
     frontFill.castShadow = false;
     scene.add(frontFill);
 
-    // Procedural oak textures: shelf/sides #4a3a30, lighter vertical back panel #4a3a30
+    // Procedural oak textures: shelf/sides #4a3a30, rich dark vertical back panel #352922
     const oak = createOakTexture("#4a3a30", false);
     track(oak.map);
     track(oak.bumpMap);
 
-    const backWood = createOakTexture("#4a3a30", true);
+    const backWood = createOakTexture("#352922", true);
     track(backWood.map);
     track(backWood.bumpMap);
 
@@ -252,9 +252,9 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: oak.map,
         bumpMap: oak.bumpMap,
         bumpScale: 0.016,
-        roughness: 0.7,
+        roughness: 0.72,
         metalness: 0.04,
-        envMapIntensity: 0.55,
+        envMapIntensity: 0.32,
       }),
     );
 
@@ -263,9 +263,9 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: backWood.map,
         bumpMap: backWood.bumpMap,
         bumpScale: 0.014,
-        roughness: 0.8,
+        roughness: 0.84,
         metalness: 0.02,
-        envMapIntensity: 0.4,
+        envMapIntensity: 0.22,
       }),
     );
 
@@ -273,8 +273,8 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       new THREE.MeshStandardMaterial({
         color: "#c9a24d",
         metalness: 0.82,
-        roughness: 0.26,
-        envMapIntensity: 1.3,
+        roughness: 0.28,
+        envMapIntensity: 0.95,
       }),
     );
 
@@ -284,11 +284,11 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: pageTex,
         roughness: 0.88,
         metalness: 0.0,
-        envMapIntensity: 0.22,
+        envMapIntensity: 0.16,
       }),
     );
 
-    // Fake-AO gradient materials (opacity 0.65 keeps corners deep without turning black)
+    // Fake-AO gradient materials (deeper moody corners)
     const aoTopTex = track(createAoGradientTexture("top-down", 0.62));
     const aoBottomTex = track(createAoGradientTexture("bottom-up", 0.42));
     const aoLeftTex = track(createAoGradientTexture("left-right", 0.55));
@@ -299,7 +299,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         new THREE.MeshBasicMaterial({
           map: tex,
           transparent: true,
-          opacity: 0.65,
+          opacity: 0.82,
           depthWrite: false,
           side: THREE.DoubleSide,
         }),
@@ -442,7 +442,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
           const spineTex = track(createBookSpineTexture(book));
           const coverTex = track(createBookCoverTexture(book));
           const spineMat = track(
-            new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.62, metalness: 0.04, envMapIntensity: 0.32 }),
+            new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.62, metalness: 0.04, envMapIntensity: 0.2 }),
           );
           const coverMat = track(
             new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.68, metalness: 0.03 }),

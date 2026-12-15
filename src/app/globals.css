@@ -29,7 +29,7 @@
   --wood-dark: #6e4a2c;
   --wood-shadow: rgb(40 24 12 / 0.35);
   --case-back: #d9cfc0;
-  --stage-bg: var(--bg);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, #241c17 0%, #14100d 78%, #0d0a08 100%);
 
   color-scheme: light;
 }
@@ -50,7 +50,7 @@
     --wood-dark: #3f2a1a;
     --wood-shadow: rgb(0 0 0 / 0.55);
     --case-back: #202126;
-    --stage-bg: radial-gradient(ellipse at 50% 40%, #3a322b 0%, #1b1b19 75%);
+    --stage-bg: radial-gradient(ellipse at 50% 42%, #241c17 0%, #14100d 78%, #0d0a08 100%);
     color-scheme: dark;
   }
 }
@@ -70,7 +70,7 @@
   --wood-dark: #3f2a1a;
   --wood-shadow: rgb(0 0 0 / 0.55);
   --case-back: #202126;
-  --stage-bg: radial-gradient(ellipse at 50% 40%, #3a322b 0%, #1b1b19 75%);
+  --stage-bg: radial-gradient(ellipse at 50% 42%, #241c17 0%, #14100d 78%, #0d0a08 100%);
   color-scheme: dark;
 }
 
