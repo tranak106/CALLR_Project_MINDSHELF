@@ -178,14 +178,24 @@ def parse_questions(raw_iq: str, bolds: list[str], code: str) -> list[dict]:
                 prompt_lines = prompt_lines[1:]
             prompt = " ".join(prompt_lines).strip()
         elif "Put the path of the sound in order" in block:
-            # SCI01 final ordering review -> convert to 4-option MCQ preserving exact bold answer
-            prompt = "Put the path of the sound in order: bell, lips, tubing, mouthpiece."
-            options = [
-                "Lips → mouthpiece → tubing → bell",
-                "Mouthpiece → lips → bell → tubing",
-                "Bell → tubing → mouthpiece → lips",
-                "Lips → tubing → mouthpiece → bell",
-            ]
+            # SCI01 final ordering review: 4 word blocks graded by exact order
+            prompt = "Put the path of the sound in order:"
+            blocks = ["bell", "lips", "tubing", "mouthpiece"]
+            correct_order = ["lips", "mouthpiece", "tubing", "bell"]
+            questions.append(
+                {
+                    "id": f"{code}-Q{len(questions) + 1}",
+                    "kind": kind,
+                    "type": "ordering",
+                    "after_scene": after_scene,
+                    "prompt": prompt,
+                    "options": blocks,
+                    "correct_order": correct_order,
+                    "correct_index": None,
+                    "explanation": "Correct order: Lips → mouthpiece → tubing → bell",
+                }
+            )
+            continue
         else:
             continue
 
@@ -195,7 +205,9 @@ def parse_questions(raw_iq: str, bolds: list[str], code: str) -> list[dict]:
 
         questions.append(
             {
+                "id": f"{code}-Q{len(questions) + 1}",
                 "kind": kind,
+                "type": "mcq",
                 "after_scene": after_scene,
                 "prompt": prompt,
                 "options": options,

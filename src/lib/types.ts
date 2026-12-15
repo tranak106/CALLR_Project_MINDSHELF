@@ -1,8 +1,8 @@
-/** Shared domain types. Mirrors the Postgres schema in supabase/migrations. */
+/** Shared domain types for Reading Room (Google Sheets + Apps Script backend). */
 
 export type ProgressStatus = "unread" | "reading" | "done";
 
-/** Visual description of a book spine; stored in passages.cover_style_json. */
+/** Visual description of a book spine on the 2D bookshelf. */
 export interface CoverStyle {
   /** Spine background colour (hex). */
   color: string;
@@ -45,38 +45,14 @@ export interface Scene {
 }
 
 export interface Theme {
-  id: string;
   slug: string;
   title: string;
   description: string;
   sort_order: number;
 }
 
-export interface PassageSummary {
-  id: string;
-  theme_id: string;
-  passage_code: string | null;
-  slug: string;
-  title: string;
-  author: string;
-  word_count: number;
-  scenes_json: Scene[];
-  cover_style_json: unknown;
-}
-
-export interface Passage extends PassageSummary {
-  body_markdown: string;
-  media_url: string;
-  media_caption: string;
-  audio_url: string | null;
-  source_note: string;
-  licence_note: string;
-}
-
 export interface VocabItem {
-  id: string;
-  passage_id: string;
-  concept_id: string | null;
+  concept_id: string;
   headword: string;
   part_of_speech: string;
   definition_en: string;
@@ -86,15 +62,70 @@ export interface VocabItem {
 }
 
 export type QuestionKind = "checkpoint" | "hook" | "quiz";
+export type QuestionType = "mcq" | "ordering";
 
 export interface Question {
   id: string;
-  passage_id: string;
   kind: QuestionKind;
+  type: QuestionType;
   after_scene: number | null;
   prompt: string;
-  options_json: string[];
-  correct_index: number;
+  /** For MCQ: answer choices. For ordering: the blocks to arrange. */
+  options: string[];
+  /** For MCQ: 0-based index of the correct option. */
+  correct_index: number | null;
+  /** For ordering: the target sequence of blocks (case-insensitive match). */
+  correct_order?: string[];
   explanation: string;
-  sort_order: number;
+}
+
+export interface Lesson {
+  passage_code: string;
+  slug: string;
+  theme_slug: string;
+  title: string;
+  short_title: string;
+  author: string;
+  word_count: number;
+  body_markdown: string;
+  scenes: Scene[];
+  cover_style: CoverStyle;
+  media_url: string;
+  media_caption: string;
+  audio_url?: string | null;
+  source_note: string;
+  licence_note: string;
+  published: boolean;
+  vocab: VocabItem[];
+  questions: Question[];
+}
+
+export interface Catalog {
+  sheet_id: string;
+  themes: Theme[];
+  lessons: Lesson[];
+}
+
+export interface LearnerProfile {
+  email: string;
+  display_name: string;
+}
+
+export interface LessonProgress {
+  passage_code: string;
+  status: ProgressStatus;
+  quiz_score: number | null;
+  updated_at: string;
+}
+
+export interface SavedWord {
+  concept_id: string;
+  passage_code: string;
+  headword: string;
+  part_of_speech: string;
+  definition_en: string;
+  definition_vi: string;
+  example_en: string;
+  box: 1 | 2 | 3 | 4 | 5;
+  next_review_at: string;
 }
