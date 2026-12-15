@@ -30,7 +30,9 @@ test("full learner journey: unique username -> read lesson -> quiz (MCQ + 4-bloc
   // 2. Browse library -> select SCI01 spine -> open lesson
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Pick a volume/i })).toBeVisible();
-  await page.getByRole("button", { name: /The Secret Inside the Trumpet/i }).click();
+  const trumpetBtn = page.getByRole("button", { name: /The Secret Inside the Trumpet/i });
+  await trumpetBtn.focus();
+  await trumpetBtn.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByRole("link", { name: /Open lesson/i }).click();
   await expect(page).toHaveURL(/\/read\/sci01-/);

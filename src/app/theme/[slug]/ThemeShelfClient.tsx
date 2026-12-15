@@ -39,7 +39,10 @@ export function ThemeShelfClient({ theme, lessons }: { theme: Theme; lessons: Le
         shelfLabel={theme.title}
         books={items}
         selectedId={selected?.id ?? null}
-        onSelect={setSelected}
+        onSelect={(book) => setSelected((prev) => (prev?.id === book.id ? null : book))}
+        infoCard={
+          <BookCard book={selected} themeTitle={theme.title} onClose={() => setSelected(null)} />
+        }
       />
 
       <ul className="mt-10 divide-y hairline border-y hairline">
@@ -66,8 +69,6 @@ export function ThemeShelfClient({ theme, lessons }: { theme: Theme; lessons: Le
           </li>
         ))}
       </ul>
-
-      <BookCard book={selected} themeTitle={theme.title} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { CoverStyle, Lesson, Theme } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState } from "@/lib/learner-store";
 import { Bookshelf, type BookshelfGroup, type BookshelfItem } from "./Bookshelf";
-import { RotatableBookcase } from "./RotatableBookcase";
+import type { BookshelfStageRow } from "./Bookshelf3D";
 import { BookCard } from "./BookCard";
 
 interface LibraryViewProps {
@@ -75,86 +75,64 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
     () => SERVER_SNAPSHOT,
   );
 
-  const themeTitleBySlug = new Map(themes.map((t) => [t.slug, t.title]));
+  const visibleThemes = useMemo(
+    () => (activeTheme ? themes.filter((t) => t.slug === activeTheme) : themes),
+    [activeTheme, themes],
+  );
 
-  const toShelfItems = (themeSlug: string): { liveCount: number; books: BookshelfItem[] } => {
-    const live: BookshelfItem[] = lessons
-      .filter((l) => l.theme_slug === themeSlug)
-      .map((l) => {
-        const p = learner.progress[l.passage_code];
+  const stageRows: BookshelfStageRow[] = useMemo(() => {
+    const toShelfItems = (themeSlug: string): { liveCount: number; books: BookshelfItem[] } => {
+      const live: BookshelfItem[] = lessons
+        .filter((l) => l.theme_slug === themeSlug)
+        .map((l) => {
+          const p = learner.progress[l.passage_code];
+          return {
+            id: l.passage_code,
+            slug: l.slug,
+            code: l.passage_code,
+            title: l.title,
+            shortTitle: l.short_title,
+            sceneCount: l.scenes.length,
+            wordCount: l.word_count,
+            status: p?.status ?? "unread",
+            quizScore: p?.quiz_score ?? null,
+            cover: l.cover_style,
+          };
+        });
+
+      const cfg = THEME_CONFIG[themeSlug] ?? {
+        prefix: themeSlug.slice(0, 3).toUpperCase(),
+        lockedCount: 2,
+        stack: false,
+      };
+      const locked = makeLockedVolumes(themeSlug, cfg.prefix, live.length + 1, cfg.lockedCount, cfg.stack);
+      return { liveCount: live.length, books: [...live, ...locked] };
+    };
+
+    const makeGroups = (list: Theme[], vases: ("terracotta" | "ochre" | "slate" | null)[]): BookshelfGroup[] =>
+      list.map((t, i) => {
+        const { liveCount, books } = toShelfItems(t.slug);
         return {
-          id: l.passage_code,
-          slug: l.slug,
-          code: l.passage_code,
-          title: l.title,
-          shortTitle: l.short_title,
-          sceneCount: l.scenes.length,
-          wordCount: l.word_count,
-          status: p?.status ?? "unread",
-          quizScore: p?.quiz_score ?? null,
-          cover: l.cover_style,
+          slug: t.slug,
+          label: t.title,
+          liveCount,
+          books,
+          vaseColor: vases[i] ?? null,
         };
       });
 
-    const cfg = THEME_CONFIG[themeSlug] ?? {
-      prefix: themeSlug.slice(0, 3).toUpperCase(),
-      lockedCount: 2,
-      stack: false,
-    };
-    const locked = makeLockedVolumes(themeSlug, cfg.prefix, live.length + 1, cfg.lockedCount, cfg.stack);
-    return { liveCount: live.length, books: [...live, ...locked] };
-  };
+    if (visibleThemes.length <= 3) {
+      return [{ groups: makeGroups(visibleThemes, ["terracotta", "ochre", null]) }];
+    }
+    const mid = Math.ceil(visibleThemes.length / 2);
+    return [
+      { groups: makeGroups(visibleThemes.slice(0, mid), ["terracotta", "slate", null]) },
+      { groups: makeGroups(visibleThemes.slice(mid), ["ochre", "terracotta", null]) },
+    ];
+  }, [lessons, learner.progress, visibleThemes]);
 
-  const visibleThemes = activeTheme ? themes.filter((t) => t.slug === activeTheme) : themes;
   const readingCount = Object.values(learner.progress).filter((p) => p.status === "reading").length;
   const completedCount = Object.values(learner.progress).filter((p) => p.status === "done").length;
-
-  // 2 long shelf stages (3 subjects per stage when showing all 6 themes; 1 stage when filtered)
-  // so the entire 3D bookcase fits comfortably inside one desktop screen.
-  const shelfRows: BookshelfGroup[][] = [];
-  if (visibleThemes.length <= 3) {
-    shelfRows.push(
-      visibleThemes.map((t, i) => {
-        const { liveCount, books } = toShelfItems(t.slug);
-        return {
-          slug: t.slug,
-          label: t.title,
-          liveCount,
-          books,
-          vaseColor: i < visibleThemes.length - 1 ? (i % 2 === 0 ? "terracotta" : "ochre") : null,
-        };
-      }),
-    );
-  } else {
-    const mid = Math.ceil(visibleThemes.length / 2);
-    const stage1 = visibleThemes.slice(0, mid);
-    const stage2 = visibleThemes.slice(mid);
-    shelfRows.push(
-      stage1.map((t, i) => {
-        const { liveCount, books } = toShelfItems(t.slug);
-        return {
-          slug: t.slug,
-          label: t.title,
-          liveCount,
-          books,
-          vaseColor: i === 0 ? "terracotta" : i === 1 ? "slate" : null,
-        };
-      }),
-    );
-    shelfRows.push(
-      stage2.map((t, i) => {
-        const { liveCount, books } = toShelfItems(t.slug);
-        return {
-          slug: t.slug,
-          label: t.title,
-          liveCount,
-          books,
-          vaseColor: i === 0 ? "ochre" : i === 1 ? "terracotta" : null,
-        };
-      }),
-    );
-  }
-
   const totalLocked = visibleThemes.reduce((acc, t) => acc + (THEME_CONFIG[t.slug]?.lockedCount ?? 2), 0);
 
   return (
@@ -164,7 +142,10 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
         <div role="region" aria-label="Filter by theme" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setActiveTheme(null)}
+            onClick={() => {
+              setActiveTheme(null);
+              setSelected(null);
+            }}
             aria-pressed={activeTheme === null}
             className={[
               "label rounded-full border px-3 py-1 transition-colors",
@@ -181,7 +162,10 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
               <button
                 key={t.slug}
                 type="button"
-                onClick={() => setActiveTheme(active ? null : t.slug)}
+                onClick={() => {
+                  setActiveTheme(active ? null : t.slug);
+                  setSelected(null);
+                }}
                 aria-pressed={active}
                 className={[
                   "label rounded-full border px-3 py-1 transition-colors",
@@ -199,41 +183,28 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
         <p className="label">
           {readingCount > 0 ? `Reading ${readingCount} · ` : ""}
           {completedCount > 0 ? `Read ${completedCount} · ` : ""}
-          {lessons.length} unlocked · {totalLocked} locked
+          {lessons.length} unlocked · {totalLocked} locked · Drag to orbit · Scroll to zoom
         </p>
       </div>
 
-      {/* Interactive Deep 3D Rotatable Dark-Walnut Bookcase (2 long stages) */}
-      <RotatableBookcase>
-        {shelfRows.map((rowGroups, rowIdx) => {
-          const allRowBooks = rowGroups.flatMap((g) => g.books);
-          const rowLabel = rowGroups.map((g) => g.label).join(", ");
-          return (
-            <Bookshelf
-              key={rowIdx}
-              shelfLabel={rowLabel}
-              books={allRowBooks}
-              groups={rowGroups}
-              selectedId={selected?.book.id ?? null}
-              onSelect={(book) => {
-                const group = rowGroups.find((g) => g.books.some((b) => b.id === book.id));
-                const themeTitle =
-                  (group && group.label) ||
-                  themeTitleBySlug.get(
-                    lessons.find((l) => l.passage_code === book.code)?.theme_slug ?? "",
-                  ) ||
-                  "Lesson";
-                setSelected({ book, themeTitle });
-              }}
-            />
+      {/* Three.js 3D Bookcase Stage with floating Info Card inside */}
+      <Bookshelf
+        shelfLabel="MindShelf Library"
+        books={[]}
+        rows={stageRows}
+        selectedId={selected?.book.id ?? null}
+        onSelect={(book, themeLabel) => {
+          setSelected((prev) =>
+            prev?.book.id === book.id ? null : { book, themeTitle: themeLabel || "Lesson" },
           );
-        })}
-      </RotatableBookcase>
-
-      <BookCard
-        book={selected?.book ?? null}
-        themeTitle={selected?.themeTitle ?? ""}
-        onClose={() => setSelected(null)}
+        }}
+        infoCard={
+          <BookCard
+            book={selected?.book ?? null}
+            themeTitle={selected?.themeTitle ?? ""}
+            onClose={() => setSelected(null)}
+          />
+        }
       />
     </div>
   );
