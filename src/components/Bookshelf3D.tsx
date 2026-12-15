@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   createAoGradientTexture,
   createBookCoverTexture,
@@ -203,7 +202,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    renderer.toneMappingExposure = 0.8;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.display = "block";
@@ -211,39 +210,31 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
-    // Subtle studio environment map so envMapIntensity illuminates wood & brass
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
-    scene.environment = envTarget.texture;
-    track(envTarget);
-    pmrem.dispose();
-
-    // Warm, moody gallery lighting (~40% dimmer than bright pass)
-    const hemi = new THREE.HemisphereLight(0xeef0ee, 0x2e2620, 0.45);
+    // Quiet, moody private-library lighting (no bright studio RoomEnvironment)
+    const hemi = new THREE.HemisphereLight(0xefe6d8, 0x1a130e, 0.3);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfff4e4, 1.15);
+    const sun = new THREE.DirectionalLight(0xffe9cc, 0.95);
     sun.position.set(-4, 9, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    const fillLight = new THREE.DirectionalLight(0xdfe8f5, 0.3);
+    const fillLight = new THREE.DirectionalLight(0xd5deeb, 0.18);
     fillLight.position.set(6, 2, 6);
     scene.add(fillLight);
 
-    // Soft front fill so spine titles remain crisp without flattening shadows
-    const frontFill = new THREE.DirectionalLight(0xfff4e6, 0.28);
+    const frontFill = new THREE.DirectionalLight(0xfff0dc, 0.12);
     frontFill.position.set(0, 2, 9);
     frontFill.castShadow = false;
     scene.add(frontFill);
 
-    // Procedural oak textures: shelf/sides #4a3a30, rich dark vertical back panel #352922
-    const oak = createOakTexture("#4a3a30", false);
+    // Procedural dark oak textures: shelf/sides #3b2d24, deep recessed back panel #241b16
+    const oak = createOakTexture("#3b2d24", false);
     track(oak.map);
     track(oak.bumpMap);
 
-    const backWood = createOakTexture("#352922", true);
+    const backWood = createOakTexture("#241b16", true);
     track(backWood.map);
     track(backWood.bumpMap);
 
@@ -252,9 +243,8 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: oak.map,
         bumpMap: oak.bumpMap,
         bumpScale: 0.016,
-        roughness: 0.72,
+        roughness: 0.78,
         metalness: 0.04,
-        envMapIntensity: 0.32,
       }),
     );
 
@@ -263,18 +253,16 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: backWood.map,
         bumpMap: backWood.bumpMap,
         bumpScale: 0.014,
-        roughness: 0.84,
+        roughness: 0.88,
         metalness: 0.02,
-        envMapIntensity: 0.22,
       }),
     );
 
     const brassMat = track(
       new THREE.MeshStandardMaterial({
-        color: "#c9a24d",
-        metalness: 0.82,
-        roughness: 0.28,
-        envMapIntensity: 0.95,
+        color: "#b8903e",
+        metalness: 0.72,
+        roughness: 0.34,
       }),
     );
 
@@ -282,24 +270,23 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const pageMat = track(
       new THREE.MeshStandardMaterial({
         map: pageTex,
-        roughness: 0.88,
+        roughness: 0.9,
         metalness: 0.0,
-        envMapIntensity: 0.16,
       }),
     );
 
-    // Fake-AO gradient materials (deeper moody corners)
-    const aoTopTex = track(createAoGradientTexture("top-down", 0.62));
-    const aoBottomTex = track(createAoGradientTexture("bottom-up", 0.42));
-    const aoLeftTex = track(createAoGradientTexture("left-right", 0.55));
-    const aoRightTex = track(createAoGradientTexture("right-left", 0.55));
+    // Deep fake-AO corner shadows
+    const aoTopTex = track(createAoGradientTexture("top-down", 0.68));
+    const aoBottomTex = track(createAoGradientTexture("bottom-up", 0.48));
+    const aoLeftTex = track(createAoGradientTexture("left-right", 0.6));
+    const aoRightTex = track(createAoGradientTexture("right-left", 0.6));
 
     const makeAoMat = (tex: THREE.CanvasTexture) =>
       track(
         new THREE.MeshBasicMaterial({
           map: tex,
           transparent: true,
-          opacity: 0.82,
+          opacity: 0.92,
           depthWrite: false,
           side: THREE.DoubleSide,
         }),
