@@ -229,12 +229,12 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     frontFill.castShadow = false;
     scene.add(frontFill);
 
-    // Procedural dark oak textures: shelf/sides #3b2d24, deep recessed back panel #241b16
-    const oak = createOakTexture("#3b2d24", false);
+    // Procedural oak textures: shelf/sides #4a3a30, vertical back panel #2c231e (Priority Delta C)
+    const oak = createOakTexture("#4a3a30", false);
     track(oak.map);
     track(oak.bumpMap);
 
-    const backWood = createOakTexture("#241b16", true);
+    const backWood = createOakTexture("#2c231e", true);
     track(backWood.map);
     track(backWood.bumpMap);
 
