@@ -107,8 +107,7 @@ export interface Catalog {
 }
 
 export interface LearnerProfile {
-  email: string;
-  display_name: string;
+  username: string;
 }
 
 export interface LessonProgress {

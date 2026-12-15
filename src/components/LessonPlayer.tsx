@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import type { Lesson } from "@/lib/types";
-import { recordLessonProgress } from "@/lib/learner-store";
+import type { Lesson, VocabItem } from "@/lib/types";
+import {
+  readLearnerState,
+  recordLessonProgress,
+  removeLearnerWord,
+  saveLearnerWord,
+  subscribeLearnerState,
+} from "@/lib/learner-store";
 import { scoreQuiz, type QuizAnswer } from "@/lib/quiz";
 import { SceneVisual } from "./SceneVisual";
 import { QuestionCard } from "./QuestionCard";
+import { VocabText } from "./VocabText";
+import { VocabPopover } from "./VocabPopover";
 
 type FontSizeKey = "sm" | "md" | "lg";
 
@@ -15,6 +23,8 @@ const FONT_SIZE_CLASS: Record<FontSizeKey, string> = {
   md: "text-[1.1rem] leading-[1.75]",
   lg: "text-[1.25rem] leading-[1.8]",
 };
+
+const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
 
 export interface LessonPlayerProps {
   lesson: Lesson;
@@ -27,6 +37,14 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [showQuizPanel, setShowQuizPanel] = useState(false);
   const [fontSize, setFontSize] = useState<FontSizeKey>("md");
   const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
+  const [activeVocab, setActiveVocab] = useState<VocabItem | null>(null);
+
+  const learner = useSyncExternalStore(
+    subscribeLearnerState,
+    readLearnerState,
+    () => SERVER_SNAPSHOT,
+  );
+  const savedIds = new Set(Object.keys(learner.savedWords));
 
   const scenes = lesson.scenes;
   const currentScene = scenes[sceneIdx] ?? scenes[0];
@@ -53,9 +71,21 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     }
   };
 
-  const resetQuiz = () => {
-    setAnswers({});
+  const handleSaveWord = (item: VocabItem) => {
+    saveLearnerWord({
+      concept_id: item.concept_id,
+      passage_code: lesson.passage_code,
+      headword: item.headword,
+      part_of_speech: item.part_of_speech,
+      definition_en: item.definition_en,
+      definition_vi: item.definition_vi,
+      example_en: item.example_en,
+      box: 1,
+      next_review_at: new Date().toISOString(),
+    });
   };
+
+  const resetQuiz = () => setAnswers({});
 
   const canPrev = sceneIdx > 0;
   const canNext = sceneIdx < scenes.length - 1;
@@ -224,7 +254,14 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               <p className="label">Scene {sc.index}</p>
               <h2 className="text-3xl">{sc.title}</h2>
               {sc.text.split(/\n\n+/).map((para, pIdx) => (
-                <p key={pIdx}>{para}</p>
+                <p key={pIdx}>
+                  <VocabText
+                    text={para}
+                    vocab={lesson.vocab}
+                    savedIds={savedIds}
+                    onSelect={setActiveVocab}
+                  />
+                </p>
               ))}
             </section>
           ))}
@@ -257,19 +294,26 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </div>
           ) : null}
 
-          {/* Subtitle panel */}
+          {/* Subtitle panel with interactive vocab highlights */}
           {showSubtitles ? (
             <section
               aria-label={`Subtitles for Scene ${currentScene.index}`}
               className="rounded-lg border border-rule-strong bg-panel px-6 py-5 sm:px-8 sm:py-6"
             >
-              <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="label">Subtitle · Scene {currentScene.index}</p>
-                <p className="label">{currentScene.title}</p>
+                <p className="label">Tap underlined words for meaning</p>
               </div>
               <div className={`mx-auto max-w-[68ch] space-y-4 ${FONT_SIZE_CLASS[fontSize]}`}>
                 {currentScene.text.split(/\n\n+/).map((para, pIdx) => (
-                  <p key={pIdx}>{para}</p>
+                  <p key={pIdx}>
+                    <VocabText
+                      text={para}
+                      vocab={lesson.vocab}
+                      savedIds={savedIds}
+                      onSelect={setActiveVocab}
+                    />
+                  </p>
                 ))}
               </div>
             </section>
@@ -358,6 +402,50 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
           </div>
         </div>
       ) : null}
+
+      {/* Key concepts strip (from Understand tab) */}
+      {lesson.vocab.length > 0 ? (
+        <section aria-labelledby="concepts-heading" className="mt-10 border-t hairline pt-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="concepts-heading" className="text-2xl">
+              Concepts worth noticing
+            </h2>
+            <Link href="/review" className="label hover:text-ink">
+              Flashcards ({savedIds.size} saved) →
+            </Link>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {lesson.vocab.map((item) => {
+              const saved = savedIds.has(item.concept_id);
+              return (
+                <button
+                  key={item.concept_id}
+                  type="button"
+                  onClick={() => setActiveVocab(item)}
+                  className={[
+                    "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+                    saved
+                      ? "border-accent bg-panel text-accent-ink"
+                      : "border-rule-strong bg-panel text-ink hover:border-ink",
+                  ].join(" ")}
+                >
+                  {saved ? "✓ " : ""}
+                  {item.headword}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      <VocabPopover
+        key={activeVocab?.concept_id ?? "none"}
+        item={activeVocab}
+        isSaved={activeVocab ? savedIds.has(activeVocab.concept_id) : false}
+        onSave={handleSaveWord}
+        onRemove={removeLearnerWord}
+        onClose={() => setActiveVocab(null)}
+      />
     </div>
   );
 }
