@@ -82,7 +82,8 @@ export function createOakTexture(
     const waveFreq = 0.008 + rand() * 0.016;
     const phase = rand() * Math.PI * 2;
 
-    ctx.strokeStyle = dark ? `rgba(12,7,4,${alpha})` : `rgba(210,175,140,${alpha * 0.55})`;
+    const lightStroke = vertical ? "rgba(225,190,155," : "rgba(210,175,140,";
+    ctx.strokeStyle = dark ? `rgba(12,7,4,${alpha})` : `${lightStroke}${alpha * 0.65})`;
     ctx.lineWidth = width;
     bCtx.strokeStyle = dark ? `rgba(55,55,55,${alpha * 2.4})` : `rgba(195,195,195,${alpha * 1.8})`;
     bCtx.lineWidth = width;
@@ -168,13 +169,13 @@ export function createAoGradientTexture(
   return tex;
 }
 
-/** Generates a warm cream paper-edge texture for 3D book page blocks. */
+/** Generates a warm cream paper-edge texture (#efe6d0) for 3D book page blocks. */
 export function createPageBlockTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 128;
   c.height = 128;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#efe6d4";
+  ctx.fillStyle = "#efe6d0";
   ctx.fillRect(0, 0, 128, 128);
 
   for (let y = 0; y < 128; y += 3) {

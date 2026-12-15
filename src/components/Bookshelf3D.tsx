@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import {
   createAoGradientTexture,
   createBookCoverTexture,
@@ -202,7 +203,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.style.display = "block";
@@ -210,30 +211,39 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     renderer.domElement.style.height = "100%";
     container.appendChild(renderer.domElement);
 
-    // Warm gallery lighting
-    const hemi = new THREE.HemisphereLight(0xfff4e4, 0x2b1d14, 0.85);
+    // Subtle studio environment map so envMapIntensity illuminates wood & brass
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = envTarget.texture;
+    track(envTarget);
+    pmrem.dispose();
+
+    // Brighter, warm lighting rig (Step 2 starting values)
+    const hemi = new THREE.HemisphereLight(0xeef0ee, 0x4a4038, 0.75);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff2dc, 1.35);
-    keyLight.position.set(2.8, 5.2, 6.4);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    scene.add(keyLight);
+    const sun = new THREE.DirectionalLight(0xfff4e4, 1.8);
+    sun.position.set(-4, 9, 6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
 
-    const fillLight = new THREE.DirectionalLight(0xdfe8f5, 0.48);
-    fillLight.position.set(-4.2, 2.2, 4.0);
+    const fillLight = new THREE.DirectionalLight(0xdfe8f5, 0.5);
+    fillLight.position.set(6, 2, 6);
     scene.add(fillLight);
 
-    const rimLight = new THREE.PointLight(0xffd7a8, 0.35, 18);
-    rimLight.position.set(0, 3.8, 2.2);
-    scene.add(rimLight);
+    // Front fill specifically illuminating the book spine faces
+    const frontFill = new THREE.DirectionalLight(0xfff4e6, 0.5);
+    frontFill.position.set(0, 2, 9);
+    frontFill.castShadow = false;
+    scene.add(frontFill);
 
-    // Priority Delta C: Procedural oak textures (#4a3a30 shelf/sides, #2c231e vertical back) + bumpMap
+    // Procedural oak textures: shelf/sides #4a3a30, lighter vertical back panel #4a3a30
     const oak = createOakTexture("#4a3a30", false);
     track(oak.map);
     track(oak.bumpMap);
 
-    const backWood = createOakTexture("#2c231e", true);
+    const backWood = createOakTexture("#4a3a30", true);
     track(backWood.map);
     track(backWood.bumpMap);
 
@@ -242,8 +252,9 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: oak.map,
         bumpMap: oak.bumpMap,
         bumpScale: 0.016,
-        roughness: 0.72,
+        roughness: 0.7,
         metalness: 0.04,
+        envMapIntensity: 0.55,
       }),
     );
 
@@ -252,8 +263,9 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         map: backWood.map,
         bumpMap: backWood.bumpMap,
         bumpScale: 0.014,
-        roughness: 0.84,
+        roughness: 0.8,
         metalness: 0.02,
+        envMapIntensity: 0.4,
       }),
     );
 
@@ -261,7 +273,8 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       new THREE.MeshStandardMaterial({
         color: "#c9a24d",
         metalness: 0.82,
-        roughness: 0.28,
+        roughness: 0.26,
+        envMapIntensity: 1.3,
       }),
     );
 
@@ -269,12 +282,13 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const pageMat = track(
       new THREE.MeshStandardMaterial({
         map: pageTex,
-        roughness: 0.86,
+        roughness: 0.88,
         metalness: 0.0,
+        envMapIntensity: 0.22,
       }),
     );
 
-    // Fake-AO gradient materials (Priority Delta C)
+    // Fake-AO gradient materials (opacity 0.65 keeps corners deep without turning black)
     const aoTopTex = track(createAoGradientTexture("top-down", 0.62));
     const aoBottomTex = track(createAoGradientTexture("bottom-up", 0.42));
     const aoLeftTex = track(createAoGradientTexture("left-right", 0.55));
@@ -285,6 +299,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         new THREE.MeshBasicMaterial({
           map: tex,
           transparent: true,
+          opacity: 0.65,
           depthWrite: false,
           side: THREE.DoubleSide,
         }),
@@ -427,7 +442,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
           const spineTex = track(createBookSpineTexture(book));
           const coverTex = track(createBookCoverTexture(book));
           const spineMat = track(
-            new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.62, metalness: 0.04 }),
+            new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.62, metalness: 0.04, envMapIntensity: 0.32 }),
           );
           const coverMat = track(
             new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.68, metalness: 0.03 }),
@@ -862,7 +877,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       className="relative w-full overflow-hidden rounded-xl border border-rule-strong"
       style={{
         height: "clamp(460px, 74vh, 720px)",
-        background: "radial-gradient(ellipse at 50% 42%, #241c17 0%, #14100d 78%, #0d0a08 100%)",
+        background: "var(--stage-bg)",
       }}
     >
       {/* Accessible keyboard & screen-reader parity list synced with 3D scene */}
