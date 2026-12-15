@@ -135,9 +135,6 @@ export function Bookshelf({ shelfLabel, books, selectedId, onSelect }: Bookshelf
                 onClick={() => onSelect(book)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 aria-pressed={isSelected}
-                aria-label={`${book.shortTitle} (${book.code}, ${book.sceneCount} scenes${
-                  isDone ? ", completed" : book.status === "reading" ? ", in progress" : ""
-                })`}
                 style={{
                   height: `${heightPx}px`,
                   width: `${widthPx}px`,
@@ -178,6 +175,11 @@ export function Bookshelf({ shelfLabel, books, selectedId, onSelect }: Bookshelf
                     </span>
                   ) : null}
                   <span>{book.code}</span>
+                </span>
+                <span className="sr-only">
+                  {" "}
+                  ({book.sceneCount} scenes
+                  {isDone ? ", completed" : book.status === "reading" ? ", in progress" : ""})
                 </span>
               </button>
             </div>

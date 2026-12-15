@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "sync:sheet": "python3 scripts/sync-sheet.py"
+    "sync:sheet": "python3 scripts/sync-sheet.py",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -16,6 +17,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",

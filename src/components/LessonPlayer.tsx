@@ -160,9 +160,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 type="button"
                 onClick={() => setFontSize(sz)}
                 aria-pressed={fontSize === sz}
-                aria-label={sz === "sm" ? "Small text" : sz === "md" ? "Medium text" : "Large text"}
+                aria-label={sz === "sm" ? "A− Small text" : sz === "md" ? "A Medium text" : "A+ Large text"}
                 className={[
-                  "rounded-full px-2.5 py-0.5 font-mono text-xs transition-colors",
+                  "rounded-full px-2.5 py-1 font-mono text-xs transition-colors",
                   fontSize === sz ? "bg-ink text-bg" : "text-muted hover:text-ink",
                 ].join(" ")}
               >
