@@ -259,12 +259,12 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     const isDone = book.status === "done";
     const isLocked = Boolean(book.locked);
 
-    // Outward 3D pull along +Z when hovered or selected
+    // Resting at +14px Z so clicks always hit the spine; pulls smoothly outwards (+Z) on hover/select
     const zTransform = isSelected
-      ? "translateZ(34px) translateY(-4px)"
+      ? "translateZ(46px) translateY(-4px)"
       : isHovered
-        ? "translateZ(26px) translateY(-2px)"
-        : "translateZ(-10px)";
+        ? "translateZ(40px) translateY(-2px)"
+        : "translateZ(14px)";
 
     return (
       <div
@@ -309,7 +309,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             isLocked ? "opacity-88 saturate-[0.72] hover:opacity-100" : "",
           ].join(" ")}
         >
-          {/* Deep 3D Top Page-Block Face (96px deep) */}
+          {/* Deep 3D Top Page-Block Face extending backward (-Z) into the cubby */}
           <span
             aria-hidden="true"
             style={{
@@ -318,7 +318,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
               top: "0",
               left: "0",
               transformOrigin: "top center",
-              transform: "rotateX(-90deg)",
+              transform: "rotateX(90deg)",
               background:
                 "repeating-linear-gradient(0deg, #f3ebda 0px, #f3ebda 2px, #d5c8ae 2px, #d5c8ae 4px)",
               boxShadow: "inset 0 10px 18px rgba(0,0,0,0.22)",
@@ -326,7 +326,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             className="pointer-events-none absolute block"
           />
 
-          {/* Deep 3D Right Cover Face (96px deep) */}
+          {/* Deep 3D Right Cover Face extending backward (-Z) into the cubby */}
           <span
             aria-hidden="true"
             style={{
@@ -335,7 +335,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
               top: "0",
               right: "0",
               transformOrigin: "right center",
-              transform: "rotateY(90deg)",
+              transform: "rotateY(-90deg)",
               backgroundColor: book.cover.color,
               filter: "brightness(0.54)",
               boxShadow: "inset 12px 0 24px rgba(0,0,0,0.45)",
@@ -343,7 +343,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             className="pointer-events-none absolute block"
           />
 
-          {/* Deep 3D Left Cover Face (96px deep) */}
+          {/* Deep 3D Left Cover Face extending backward (-Z) into the cubby */}
           <span
             aria-hidden="true"
             style={{
@@ -352,7 +352,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
               top: "0",
               left: "0",
               transformOrigin: "left center",
-              transform: "rotateY(-90deg)",
+              transform: "rotateY(90deg)",
               backgroundColor: book.cover.color,
               filter: "brightness(0.68)",
               boxShadow: "inset -12px 0 24px rgba(0,0,0,0.4)",
@@ -407,10 +407,10 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     const isLocked = Boolean(book.locked);
 
     const zTransform = isSelected
-      ? "translateZ(30px)"
+      ? "translateZ(42px)"
       : isHovered
-        ? "translateZ(22px)"
-        : "translateZ(-10px)";
+        ? "translateZ(36px)"
+        : "translateZ(14px)";
 
     return (
       <div key={book.id} role="listitem" style={{ transformStyle: "preserve-3d" }} className="relative shrink-0">
@@ -445,7 +445,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             isLocked ? "opacity-88 saturate-[0.75] hover:opacity-100" : "",
           ].join(" ")}
         >
-          {/* Deep 3D Top Cover Face */}
+          {/* Deep 3D Top Cover Face extending backward (-Z) */}
           <span
             aria-hidden="true"
             style={{
@@ -454,13 +454,13 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
               top: "0",
               left: "0",
               transformOrigin: "top center",
-              transform: "rotateX(-90deg)",
+              transform: "rotateX(90deg)",
               backgroundColor: book.cover.color,
               filter: "brightness(1.12)",
             }}
             className="pointer-events-none absolute block"
           />
-          {/* Deep 3D Right Page-Block Face */}
+          {/* Deep 3D Right Page-Block Face extending backward (-Z) */}
           <span
             aria-hidden="true"
             style={{
@@ -469,7 +469,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
               top: "0",
               right: "0",
               transformOrigin: "right center",
-              transform: "rotateY(90deg)",
+              transform: "rotateY(-90deg)",
               background:
                 "repeating-linear-gradient(0deg, #f3ebda 0px, #f3ebda 2px, #d5c8ae 2px, #d5c8ae 4px)",
             }}
