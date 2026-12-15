@@ -6,13 +6,13 @@ interface RotatableBookcaseProps {
   children: ReactNode;
 }
 
-const DEFAULT_ROT = { x: 2, y: -5 };
+const DEFAULT_ROT = { x: 3, y: -6 };
+const CABINET_DEPTH_PX = 136;
 
 /**
- * Interactive 3D wooden bookcase wrapper.
+ * Interactive deep 3D wooden bookcase wrapper.
  * Drag horizontally or vertically (or use the nudge buttons) to rotate the
- * entire bookcase in 3D space. Ignores tiny drags (<6px) so clicking books
- * or shelf badges works seamlessly.
+ * entire bookcase in 3D space and inspect the deep walnut walls and book depth.
  */
 export function RotatableBookcase({ children }: RotatableBookcaseProps) {
   const [rot, setRot] = useState(DEFAULT_ROT);
@@ -29,7 +29,6 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
   const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    // Let links/buttons still receive clicks; only start rotating after >6px movement.
     if (e.button !== 0) return;
     dragRef.current = {
       pointerId: e.pointerId,
@@ -53,8 +52,8 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
     }
     if (d.moved) {
       setRot({
-        y: clamp(d.baseY + dx * 0.09, -22, 22),
-        x: clamp(d.baseX - dy * 0.06, -10, 12),
+        y: clamp(d.baseY + dx * 0.09, -24, 24),
+        x: clamp(d.baseX - dy * 0.06, -12, 14),
       });
     }
   };
@@ -69,18 +68,18 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
     setIsDragging(false);
   };
 
-  const nudgeY = (delta: number) => setRot((r) => ({ ...r, y: clamp(r.y + delta, -22, 22) }));
+  const nudgeY = (delta: number) => setRot((r) => ({ ...r, y: clamp(r.y + delta, -24, 24) }));
   const isDefault = rot.x === DEFAULT_ROT.x && rot.y === DEFAULT_ROT.y;
 
   return (
     <div>
-      {/* 3D Rotation controls */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="label">Drag the bookcase to rotate in 3D</p>
+      {/* Compact 3D rotation bar */}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="label">Drag the bookcase to rotate in 3D · Hover a book to pull it out</p>
         <div className="flex items-center gap-1.5" role="group" aria-label="3D shelf rotation">
           <button
             type="button"
-            onClick={() => nudgeY(-8)}
+            onClick={() => nudgeY(-9)}
             aria-label="Rotate shelf left"
             className="label rounded-full border border-rule-strong bg-panel px-3 py-1 text-ink hover:border-ink"
           >
@@ -96,7 +95,7 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
           </button>
           <button
             type="button"
-            onClick={() => nudgeY(8)}
+            onClick={() => nudgeY(9)}
             aria-label="Rotate shelf right"
             className="label rounded-full border border-rule-strong bg-panel px-3 py-1 text-ink hover:border-ink"
           >
@@ -111,68 +110,95 @@ export function RotatableBookcase({ children }: RotatableBookcaseProps) {
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        style={{ perspective: "1800px", perspectiveOrigin: "50% 42%" }}
-        className={[
-          "py-2 select-none",
-          isDragging ? "cursor-grabbing" : "cursor-grab",
-        ].join(" ")}
+        style={{ perspective: "2000px", perspectiveOrigin: "50% 44%" }}
+        className={["py-1 select-none", isDragging ? "cursor-grabbing" : "cursor-grab"].join(" ")}
       >
-        {/* 3D Cabinet Assembly */}
+        {/* Deep 3D Walnut Cabinet Assembly */}
         <div
           style={{
             transformStyle: "preserve-3d",
             transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)`,
-            transition: isDragging ? "none" : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
-            borderColor: "#3a271b",
-            backgroundColor: "#140e0a",
-            boxShadow: "0 28px 60px -18px rgba(0,0,0,0.7)",
+            transition: isDragging ? "none" : "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            borderColor: "#3c281c",
+            backgroundColor: "#0e0906",
+            boxShadow: "0 30px 64px -18px rgba(0,0,0,0.75)",
           }}
-          className="relative rounded-lg border-[10px]"
+          className="relative rounded-md border-[10px]"
         >
-          {/* 3D Outer Left Walnut Cabinet Side */}
+          {/* Deep 3D Recessed Back Wall */}
           <div
             aria-hidden="true"
             style={{
-              width: "56px",
+              inset: "-10px",
+              transform: `translateZ(-${CABINET_DEPTH_PX}px)`,
+              background: "linear-gradient(180deg, #090604 0%, #140d09 100%)",
+            }}
+            className="pointer-events-none absolute"
+          />
+
+          {/* Deep 3D Outer Left Walnut Side Panel */}
+          <div
+            aria-hidden="true"
+            style={{
+              width: `${CABINET_DEPTH_PX}px`,
               top: "-10px",
               bottom: "-10px",
               left: "-10px",
               transformOrigin: "left center",
               transform: "rotateY(-90deg)",
-              background: "linear-gradient(90deg, #1d130d 0%, #3d2a1d 55%, #523928 100%)",
+              background: "linear-gradient(90deg, #1b110b 0%, #3a271b 45%, #553b2a 100%)",
+              boxShadow: "inset 0 0 24px rgba(0,0,0,0.65)",
             }}
             className="pointer-events-none absolute"
           />
-          {/* 3D Outer Right Walnut Cabinet Side */}
+
+          {/* Deep 3D Outer Right Walnut Side Panel */}
           <div
             aria-hidden="true"
             style={{
-              width: "56px",
+              width: `${CABINET_DEPTH_PX}px`,
               top: "-10px",
               bottom: "-10px",
               right: "-10px",
               transformOrigin: "right center",
               transform: "rotateY(90deg)",
-              background: "linear-gradient(270deg, #1d130d 0%, #3d2a1d 55%, #523928 100%)",
+              background: "linear-gradient(270deg, #1b110b 0%, #3a271b 45%, #553b2a 100%)",
+              boxShadow: "inset 0 0 24px rgba(0,0,0,0.65)",
             }}
             className="pointer-events-none absolute"
           />
-          {/* 3D Outer Top Walnut Crown */}
+
+          {/* Deep 3D Outer Top Walnut Crown */}
           <div
             aria-hidden="true"
             style={{
-              height: "56px",
+              height: `${CABINET_DEPTH_PX}px`,
               left: "-10px",
               right: "-10px",
               top: "-10px",
               transformOrigin: "top center",
               transform: "rotateX(90deg)",
-              background: "linear-gradient(180deg, #251911 0%, #563d2c 100%)",
+              background: "linear-gradient(180deg, #1f140d 0%, #5b402e 100%)",
             }}
             className="pointer-events-none absolute"
           />
 
-          {/* Shelf rows */}
+          {/* Deep 3D Outer Bottom Walnut Base */}
+          <div
+            aria-hidden="true"
+            style={{
+              height: `${CABINET_DEPTH_PX}px`,
+              left: "-10px",
+              right: "-10px",
+              bottom: "-10px",
+              transformOrigin: "bottom center",
+              transform: "rotateX(-90deg)",
+              background: "linear-gradient(0deg, #170f0a 0%, #3d291c 100%)",
+            }}
+            className="pointer-events-none absolute"
+          />
+
+          {/* Shelf stages */}
           <div style={{ transformStyle: "preserve-3d" }}>{children}</div>
         </div>
       </div>

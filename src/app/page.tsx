@@ -7,11 +7,9 @@ export default function HomePage() {
   const lessons = getLessons();
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl">Pick a volume from the shelves.</h1>
-        </div>
+    <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h1 className="text-2xl sm:text-3xl">Pick a volume from the shelves.</h1>
         <Link
           href="/review"
           className="label rounded-full border border-rule-strong bg-panel px-4 py-1.5 text-ink transition-colors hover:border-ink"

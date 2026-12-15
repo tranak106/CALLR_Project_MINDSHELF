@@ -58,14 +58,12 @@ function makeLockedVolumes(
 
 const THEME_CONFIG: Record<string, { prefix: string; lockedCount: number; stack: boolean }> = {
   education: { prefix: "EDU", lockedCount: 2, stack: false },
-  environment: { prefix: "ENV", lockedCount: 3, stack: true },
-  history: { prefix: "HIS", lockedCount: 3, stack: true },
-  maths: { prefix: "MAT", lockedCount: 3, stack: true },
+  environment: { prefix: "ENV", lockedCount: 2, stack: true },
+  history: { prefix: "HIS", lockedCount: 2, stack: false },
+  maths: { prefix: "MAT", lockedCount: 2, stack: true },
   science: { prefix: "SCI", lockedCount: 2, stack: false },
-  society: { prefix: "SOC", lockedCount: 3, stack: true },
+  society: { prefix: "SOC", lockedCount: 2, stack: true },
 };
-
-const ROW_VASES: ("terracotta" | "ochre" | "slate")[] = ["terracotta", "ochre", "slate"];
 
 export function LibraryView({ themes, lessons, initialTheme = null }: LibraryViewProps) {
   const [activeTheme, setActiveTheme] = useState<string | null>(initialTheme);
@@ -111,21 +109,47 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
   const readingCount = Object.values(learner.progress).filter((p) => p.status === "reading").length;
   const completedCount = Object.values(learner.progress).filter((p) => p.status === "done").length;
 
-  // Group into balanced 2-theme shelves (3 rows total when showing all 6 themes)
-  // so every single book & ceramic vase fits comfortably with zero horizontal sliders.
+  // 2 long shelf stages (3 subjects per stage when showing all 6 themes; 1 stage when filtered)
+  // so the entire 3D bookcase fits comfortably inside one desktop screen.
   const shelfRows: BookshelfGroup[][] = [];
-  for (let i = 0; i < visibleThemes.length; i += 2) {
-    const pair = visibleThemes.slice(i, i + 2);
-    const rowIndex = Math.floor(i / 2);
+  if (visibleThemes.length <= 3) {
     shelfRows.push(
-      pair.map((t, pi) => {
+      visibleThemes.map((t, i) => {
         const { liveCount, books } = toShelfItems(t.slug);
         return {
           slug: t.slug,
           label: t.title,
           liveCount,
           books,
-          vaseColor: pi === 0 && pair.length > 1 ? ROW_VASES[rowIndex % ROW_VASES.length] : null,
+          vaseColor: i < visibleThemes.length - 1 ? (i % 2 === 0 ? "terracotta" : "ochre") : null,
+        };
+      }),
+    );
+  } else {
+    const mid = Math.ceil(visibleThemes.length / 2);
+    const stage1 = visibleThemes.slice(0, mid);
+    const stage2 = visibleThemes.slice(mid);
+    shelfRows.push(
+      stage1.map((t, i) => {
+        const { liveCount, books } = toShelfItems(t.slug);
+        return {
+          slug: t.slug,
+          label: t.title,
+          liveCount,
+          books,
+          vaseColor: i === 0 ? "terracotta" : i === 1 ? "slate" : null,
+        };
+      }),
+    );
+    shelfRows.push(
+      stage2.map((t, i) => {
+        const { liveCount, books } = toShelfItems(t.slug);
+        return {
+          slug: t.slug,
+          label: t.title,
+          liveCount,
+          books,
+          vaseColor: i === 0 ? "ochre" : i === 1 ? "terracotta" : null,
         };
       }),
     );
@@ -134,16 +158,16 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
   const totalLocked = visibleThemes.reduce((acc, t) => acc + (THEME_CONFIG[t.slug]?.lockedCount ?? 2), 0);
 
   return (
-    <div id="library" className="mt-5">
-      {/* Slim editorial filter & status strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div id="library" className="mt-3">
+      {/* Compact filter & status strip */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div role="region" aria-label="Filter by theme" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTheme(null)}
             aria-pressed={activeTheme === null}
             className={[
-              "label rounded-full border px-3.5 py-1.5 transition-colors",
+              "label rounded-full border px-3 py-1 transition-colors",
               activeTheme === null
                 ? "border-ink bg-ink text-bg"
                 : "border-rule-strong bg-panel text-ink hover:border-ink",
@@ -160,7 +184,7 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
                 onClick={() => setActiveTheme(active ? null : t.slug)}
                 aria-pressed={active}
                 className={[
-                  "label rounded-full border px-3.5 py-1.5 transition-colors",
+                  "label rounded-full border px-3 py-1 transition-colors",
                   active
                     ? "border-ink bg-ink text-bg"
                     : "border-rule-strong bg-panel text-ink hover:border-ink",
@@ -179,7 +203,7 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
         </p>
       </div>
 
-      {/* Interactive 3D Rotatable Dark-Walnut Bookcase */}
+      {/* Interactive Deep 3D Rotatable Dark-Walnut Bookcase (2 long stages) */}
       <RotatableBookcase>
         {shelfRows.map((rowGroups, rowIdx) => {
           const allRowBooks = rowGroups.flatMap((g) => g.books);
