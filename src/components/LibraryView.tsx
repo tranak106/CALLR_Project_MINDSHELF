@@ -1,29 +1,21 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import type { Lesson, Theme } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState } from "@/lib/learner-store";
-import { Bookshelf, type BookshelfItem } from "./Bookshelf";
+import { Bookshelf, type BookshelfGroup, type BookshelfItem } from "./Bookshelf";
 import { BookCard } from "./BookCard";
 
 interface LibraryViewProps {
   themes: Theme[];
   lessons: Lesson[];
   initialTheme?: string | null;
-  filtersOpenInitially?: boolean;
 }
 
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
 
-export function LibraryView({
-  themes,
-  lessons,
-  initialTheme = null,
-  filtersOpenInitially = true,
-}: LibraryViewProps) {
+export function LibraryView({ themes, lessons, initialTheme = null }: LibraryViewProps) {
   const [activeTheme, setActiveTheme] = useState<string | null>(initialTheme);
-  const [showFilters, setShowFilters] = useState(filtersOpenInitially || Boolean(initialTheme));
   const [selected, setSelected] = useState<{ book: BookshelfItem; themeTitle: string } | null>(null);
 
   const learner = useSyncExternalStore(
@@ -32,7 +24,7 @@ export function LibraryView({
     () => SERVER_SNAPSHOT,
   );
 
-  const visibleThemes = activeTheme ? themes.filter((t) => t.slug === activeTheme) : themes;
+  const themeTitleBySlug = new Map(themes.map((t) => [t.slug, t.title]));
 
   const toShelfItems = (themeSlug: string): BookshelfItem[] =>
     lessons
@@ -53,43 +45,51 @@ export function LibraryView({
         };
       });
 
+  const visibleThemes = activeTheme ? themes.filter((t) => t.slug === activeTheme) : themes;
+  const readingCount = Object.values(learner.progress).filter((p) => p.status === "reading").length;
   const completedCount = Object.values(learner.progress).filter((p) => p.status === "done").length;
 
-  return (
-    <div id="library" className="mt-10">
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-y hairline py-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowFilters((v) => !v)}
-            aria-expanded={showFilters}
-            className="label rounded-full border border-rule-strong bg-panel px-3.5 py-1.5 text-ink transition-colors hover:border-ink"
-          >
-            {showFilters ? "Hide themes" : "Filter by theme"}
-          </button>
-          {activeTheme ? (
-            <button
-              type="button"
-              onClick={() => setActiveTheme(null)}
-              className="label rounded-full px-3 py-1.5 text-accent-ink hover:underline"
-            >
-              Clear filter ×
-            </button>
-          ) : null}
-        </div>
-        <p className="label">
-          {lessons.length} lessons · {themes.length} shelves
-          {completedCount > 0 ? ` · ${completedCount} done` : ""}
-        </p>
-      </div>
+  // Split visible themes into 2 lush full-width wall shelves (or 1 shelf when filtered).
+  const shelfRows: BookshelfGroup[][] = [];
+  if (visibleThemes.length <= 3) {
+    shelfRows.push(
+      visibleThemes.map((t, i) => ({
+        slug: t.slug,
+        label: t.title,
+        books: toShelfItems(t.slug),
+        vaseColor: i < visibleThemes.length - 1 ? (i % 2 === 0 ? "terracotta" : "ochre") : null,
+        leanLast: i === visibleThemes.length - 1,
+      })),
+    );
+  } else {
+    const mid = Math.ceil(visibleThemes.length / 2);
+    const row1 = visibleThemes.slice(0, mid);
+    const row2 = visibleThemes.slice(mid);
+    shelfRows.push(
+      row1.map((t, i) => ({
+        slug: t.slug,
+        label: t.title,
+        books: toShelfItems(t.slug),
+        vaseColor: i === 0 ? "terracotta" : i === 1 ? "slate" : null,
+        leanLast: i === row1.length - 1,
+      })),
+    );
+    shelfRows.push(
+      row2.map((t, i) => ({
+        slug: t.slug,
+        label: t.title,
+        books: toShelfItems(t.slug),
+        vaseColor: i === 0 ? "ochre" : i === 1 ? "terracotta" : null,
+        leanLast: i === row2.length - 1,
+      })),
+    );
+  }
 
-      {showFilters ? (
-        <div
-          role="region"
-          aria-label="Filter by theme"
-          className="mt-4 flex flex-wrap items-center gap-2"
-        >
+  return (
+    <div id="library" className="mt-5">
+      {/* Slim editorial filter & status strip */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div role="region" aria-label="Filter by theme" className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveTheme(null)}
@@ -101,7 +101,7 @@ export function LibraryView({
                 : "border-rule-strong bg-panel text-ink hover:border-ink",
             ].join(" ")}
           >
-            All themes
+            All ({lessons.length})
           </button>
           {themes.map((t) => {
             const active = activeTheme === t.slug;
@@ -123,40 +123,39 @@ export function LibraryView({
             );
           })}
         </div>
-      ) : null}
 
-      {/* Bookcases (one per theme) */}
-      <div className="mt-10 grid gap-12 lg:grid-cols-2">
-        {visibleThemes.map((theme) => {
-          const items = toShelfItems(theme.slug);
+        <p className="label">
+          {readingCount > 0 ? `Reading ${readingCount} · ` : ""}
+          {completedCount > 0 ? `Read ${completedCount} · ` : ""}
+          {themes.length} subjects
+        </p>
+      </div>
+
+      {/* Full-width dark-walnut bookcase cabinet */}
+      <div
+        className="overflow-hidden rounded-lg border-[10px] shadow-2xl"
+        style={{
+          borderColor: "#36251a",
+          backgroundColor: "#140e0a",
+          boxShadow: "0 20px 50px -15px rgba(0,0,0,0.65)",
+        }}
+      >
+        {shelfRows.map((rowGroups, rowIdx) => {
+          const allRowBooks = rowGroups.flatMap((g) => g.books);
+          const rowLabel = rowGroups.map((g) => g.label).join(", ");
           return (
-            <section key={theme.slug} aria-labelledby={`shelf-${theme.slug}`}>
-              <div className="mb-3 flex items-baseline justify-between gap-4">
-                <div>
-                  <h2 id={`shelf-${theme.slug}`} className="text-3xl">
-                    <Link href={`/theme/${theme.slug}`} className="hover:underline underline-offset-4">
-                      {theme.title}
-                    </Link>
-                  </h2>
-                  {theme.description ? (
-                    <p className="mt-1 text-sm text-muted">{theme.description}</p>
-                  ) : null}
-                </div>
-                <Link
-                  href={`/theme/${theme.slug}`}
-                  className="label shrink-0 hover:text-ink"
-                >
-                  {items.length} {items.length === 1 ? "lesson" : "lessons"} →
-                </Link>
-              </div>
-
-              <Bookshelf
-                shelfLabel={theme.title}
-                books={items}
-                selectedId={selected?.book.id ?? null}
-                onSelect={(book) => setSelected({ book, themeTitle: theme.title })}
-              />
-            </section>
+            <Bookshelf
+              key={rowIdx}
+              shelfLabel={rowLabel}
+              books={allRowBooks}
+              groups={rowGroups}
+              selectedId={selected?.book.id ?? null}
+              onSelect={(book) => {
+                const lesson = lessons.find((l) => l.passage_code === book.code);
+                const themeTitle = (lesson && themeTitleBySlug.get(lesson.theme_slug)) || "Lesson";
+                setSelected({ book, themeTitle });
+              }}
+            />
           );
         })}
       </div>
