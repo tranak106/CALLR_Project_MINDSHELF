@@ -1,26 +1,166 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Dark variant follows the resolved theme, not only the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ------------------------------------------------------------------
+   Design tokens
+   Light is the default. Dark applies when the OS prefers dark and the
+   user has not forced light, or when the user has forced dark.
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #e7e0d5;
+  --ink: #1d1b19;
+  --muted: #615c55;
+  --panel: #fbf8f2;
+  --accent: #e2462c;
+  /* #e2462c is ~3.2:1 on --bg: fine for large text / UI marks, too weak for
+     body-size text, so small accent text uses this darker tone (AA). */
+  --accent-ink: #a8321d;
+  --on-accent: #ffffff;
+  --rule: color-mix(in oklab, var(--ink) 18%, transparent);
+  --rule-strong: color-mix(in oklab, var(--ink) 40%, transparent);
+  --focus: #1d1b19;
+
+  /* Shelf wood */
+  --wood-light: #b98a5e;
+  --wood: #9a6b42;
+  --wood-dark: #6e4a2c;
+  --wood-shadow: rgb(40 24 12 / 0.35);
+  --case-back: #d9cfc0;
+
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #141518;
+    --ink: #ecebe7;
+    --muted: #a6a39c;
+    --panel: #1b1c20;
+    --accent: #e2462c;
+    --accent-ink: #f2725a;
+    --on-accent: #ffffff;
+    --focus: #ecebe7;
+    --wood-light: #7a5638;
+    --wood: #5e4029;
+    --wood-dark: #3f2a1a;
+    --wood-shadow: rgb(0 0 0 / 0.55);
+    --case-back: #202126;
+    color-scheme: dark;
   }
 }
 
+:root[data-theme="dark"] {
+  --bg: #141518;
+  --ink: #ecebe7;
+  --muted: #a6a39c;
+  --panel: #1b1c20;
+  --accent: #e2462c;
+  --accent-ink: #f2725a;
+  --on-accent: #ffffff;
+  --focus: #ecebe7;
+  --wood-light: #7a5638;
+  --wood: #5e4029;
+  --wood-dark: #3f2a1a;
+  --wood-shadow: rgb(0 0 0 / 0.55);
+  --case-back: #202126;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-panel: var(--panel);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-wood: var(--wood);
+  --color-wood-light: var(--wood-light);
+  --color-wood-dark: var(--wood-dark);
+
+  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+/* Small labels and stats */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hairline {
+  border-color: var(--rule);
+}
+
+/* Visible, consistent focus ring on every interactive element. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Restrained motion; respect the user's preference. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
