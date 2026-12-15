@@ -27,11 +27,11 @@ const mono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Reading Room — graded English reading",
-    template: "%s · Reading Room",
+    default: "MindShelf — English Across Subjects",
+    template: "%s · MindShelf",
   },
   description:
-    "A quiet library of English reading passages for learners at every CEFR level, with quizzes and vocabulary review.",
+    "A quiet visual library of English lessons across subjects, with interactive checkpoints and vocabulary review.",
 };
 
 export const viewport: Viewport = {
@@ -66,7 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="border-t hairline mt-16">
           <div className="mx-auto max-w-6xl px-5 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between">
-            <p className="label">Reading Room · English Across Subjects</p>
+            <p className="label">MindShelf · English Across Subjects</p>
             <p className="label">Lessons synced from Google Sheet</p>
           </div>
         </footer>

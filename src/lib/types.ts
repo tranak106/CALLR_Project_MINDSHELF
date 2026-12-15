@@ -1,4 +1,4 @@
-/** Shared domain types for Reading Room (Google Sheets + Apps Script backend). */
+/** Shared domain types for MindShelf (Google Sheets + Apps Script backend). */
 
 export type ProgressStatus = "unread" | "reading" | "done";
 

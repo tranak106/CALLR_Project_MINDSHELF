@@ -23,7 +23,7 @@ export function Masthead() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="flex items-center gap-2.5 rounded-md">
           <Mark />
-          <span className="font-display text-[1.45rem] leading-none tracking-tight">Reading Room</span>
+          <span className="font-display text-[1.45rem] leading-none tracking-tight">MindShelf</span>
         </Link>
 
         <nav aria-label="Primary" className="flex items-center gap-2">
