@@ -1,40 +1,34 @@
-export default function Home() {
-  return (
-    <div className="mx-auto max-w-6xl px-5 pt-14">
-      <p className="label">The library</p>
-      <h1 className="mt-3 text-5xl sm:text-6xl">A quiet room for reading in English.</h1>
-      <p className="mt-5 max-w-[62ch] text-muted">
-        Shelves arrive in step 3. This page currently shows the design tokens so the palette, type and contrast can be
-        checked in both colour schemes.
-      </p>
+import Link from "next/link";
+import { getLessons, getThemes } from "@/lib/catalog";
+import { LibraryView } from "@/components/LibraryView";
 
-      <section aria-labelledby="tokens" className="mt-12 border-t hairline pt-8">
-        <h2 id="tokens" className="text-3xl">
-          Tokens
-        </h2>
-        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {[
-            ["bg", "bg-bg"],
-            ["ink", "bg-ink"],
-            ["muted", "bg-muted"],
-            ["panel", "bg-panel"],
-            ["accent", "bg-accent"],
-            ["wood-light", "bg-wood-light"],
-            ["wood", "bg-wood"],
-            ["wood-dark", "bg-wood-dark"],
-          ].map(([name, cls]) => (
-            <li key={name} className="rounded-md border hairline bg-panel p-3">
-              <div className={`h-12 rounded-sm border hairline ${cls}`} />
-              <p className="label mt-2">{name}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 grid gap-6 sm:grid-cols-3">
-          <p className="font-display text-3xl">Instrument Serif — headings</p>
-          <p>Inter — body copy for comfortable reading at length.</p>
-          <p className="label">IBM Plex Mono — labels · B1 · 412 words</p>
+export default function HomePage() {
+  const themes = getThemes();
+  const lessons = getLessons();
+
+  return (
+    <div className="mx-auto max-w-6xl px-5 pt-12">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="max-w-2xl">
+          <p className="label">English Across Subjects · Private Library</p>
+          <h1 className="mt-3 text-5xl sm:text-6xl">
+            Pick a volume from the shelves.
+          </h1>
+          <p className="mt-4 max-w-[62ch] text-muted">
+            Visual, scene-by-scene English lessons across six subjects. Select any spine to inspect a
+            lesson, or review your saved vocabulary cards.
+          </p>
         </div>
-      </section>
+
+        <Link
+          href="/review"
+          className="label rounded-full border border-rule-strong bg-panel px-4 py-2 text-ink transition-colors hover:border-ink"
+        >
+          Flashcard review →
+        </Link>
+      </div>
+
+      <LibraryView themes={themes} lessons={lessons} />
     </div>
   );
 }
