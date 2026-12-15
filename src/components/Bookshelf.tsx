@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import type { CoverStyle, ProgressStatus } from "@/lib/types";
 
@@ -183,14 +183,47 @@ function ShelfVase({ color }: { color: "terracotta" | "ochre" | "slate" }) {
   );
 }
 
+interface HoveredBook {
+  book: BookshelfItem;
+  themeLabel: string;
+  left: number;
+  top: number;
+}
+
+const HOVER_STATUS_LABEL = {
+  unread: "To read",
+  reading: "Reading now",
+  done: "Read",
+} as const;
+
 /**
  * 2.5D Dark-Wood Wall Bookshelf renderer.
  * Supports upright books, leaning end-books, horizontal stacked books,
- * locked "TO BE UPDATED" volumes, and sculptural ceramic vases.
+ * locked "TO BE UPDATED" volumes, sculptural ceramic vases, and a floating
+ * hover card showing full name, theme, and status.
  */
 export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: BookshelfProps) {
   const flatBooks = groups ? groups.flatMap((g) => g.books) : books;
   const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [hovered, setHovered] = useState<HoveredBook | null>(null);
+
+  const showHoverFor = (el: HTMLElement, book: BookshelfItem, themeLabel: string) => {
+    const rect = el.getBoundingClientRect();
+    const cardW = 320;
+    const cardH = 156;
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+
+    let left = rect.right - 14;
+    if (left + cardW > vw - 16) {
+      left = Math.max(16, rect.left - cardW + 14);
+    }
+    let top = rect.bottom - 52;
+    if (top + cardH > vh - 16) {
+      top = Math.max(16, rect.top - cardH + 24);
+    }
+    setHovered({ book, themeLabel, left, top });
+  };
 
   const handleKeyDown = (index: number, e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowRight") {
@@ -210,7 +243,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
 
   let runningIndex = 0;
 
-  const renderVerticalBook = (book: BookshelfItem, lean: boolean) => {
+  const renderVerticalBook = (book: BookshelfItem, lean: boolean, themeLabel: string) => {
     const idx = runningIndex++;
     const { heightPx, widthPx } = spineDimensions(book.id, book.cover);
     const isSelected = selectedId === book.id;
@@ -229,7 +262,14 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             buttonRefs.current[idx] = el;
           }}
           type="button"
-          onClick={() => onSelect(book)}
+          onClick={() => {
+            setHovered(null);
+            onSelect(book);
+          }}
+          onMouseEnter={(e) => showHoverFor(e.currentTarget, book, themeLabel)}
+          onMouseLeave={() => setHovered(null)}
+          onFocus={(e) => showHoverFor(e.currentTarget, book, themeLabel)}
+          onBlur={() => setHovered(null)}
           onKeyDown={(e) => handleKeyDown(idx, e)}
           aria-pressed={isSelected}
           style={{
@@ -292,7 +332,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     );
   };
 
-  const renderHorizontalBook = (book: BookshelfItem) => {
+  const renderHorizontalBook = (book: BookshelfItem, themeLabel: string) => {
     const idx = runningIndex++;
     const isSelected = selectedId === book.id;
     const isLocked = Boolean(book.locked);
@@ -304,7 +344,14 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             buttonRefs.current[idx] = el;
           }}
           type="button"
-          onClick={() => onSelect(book)}
+          onClick={() => {
+            setHovered(null);
+            onSelect(book);
+          }}
+          onMouseEnter={(e) => showHoverFor(e.currentTarget, book, themeLabel)}
+          onMouseLeave={() => setHovered(null)}
+          onFocus={(e) => showHoverFor(e.currentTarget, book, themeLabel)}
+          onBlur={() => setHovered(null)}
           onKeyDown={(e) => handleKeyDown(idx, e)}
           aria-pressed={isSelected}
           style={{
@@ -362,12 +409,13 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
                   renderVerticalBook(
                     b,
                     Boolean(group.leanLast && bi === upright.length - 1 && upright.length > 1),
+                    group.label,
                   ),
                 )}
               </div>
               {stacked.length > 0 ? (
                 <div className="ml-2 flex flex-col-reverse gap-[2px] self-end">
-                  {stacked.map((b) => renderHorizontalBook(b))}
+                  {stacked.map((b) => renderHorizontalBook(b, group.label))}
                 </div>
               ) : null}
               {group.vaseColor ? <ShelfVase color={group.vaseColor} /> : null}
@@ -407,6 +455,30 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
           );
         })}
       </div>
+
+      {/* Floating editorial hover card (status pill, full title, theme) */}
+      {hovered ? (
+        <div
+          role="tooltip"
+          style={{ left: `${hovered.left}px`, top: `${hovered.top}px` }}
+          className="pointer-events-none fixed z-40 w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
+        >
+          <span className="inline-block rounded-full border border-rule-strong px-3 py-0.5 text-xs font-medium text-muted">
+            {hovered.book.locked
+              ? "Locked"
+              : hovered.book.status === "done" && hovered.book.quizScore != null
+                ? `Read · ${hovered.book.quizScore}%`
+                : HOVER_STATUS_LABEL[hovered.book.status]}
+          </span>
+          <p className="mt-3 font-display text-2xl leading-snug text-ink">
+            {hovered.book.locked ? "TO BE UPDATED" : hovered.book.title}
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            {hovered.themeLabel} · {hovered.book.code}
+            {!hovered.book.locked ? ` · ${hovered.book.sceneCount} scenes` : ""}
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }
