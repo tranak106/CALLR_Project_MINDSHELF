@@ -11,6 +11,7 @@ import {
   createOakTexture,
   createPageBlockTexture,
 } from "@/lib/bookshelf-textures";
+import { createPixarLamp, type PixarLampRig } from "@/lib/pixar-lamp";
 import type { BookshelfGroup, BookshelfItem } from "./Bookshelf";
 
 export interface BookshelfStageRow {
@@ -165,6 +166,14 @@ const VASE_HEX: Record<"terracotta" | "ochre" | "slate", string> = {
   slate: "#486882",
 };
 
+type WarmthPreset = "warm" | "neutral" | "cool";
+
+const WARMTH_COLORS: Record<WarmthPreset, { lamp: number; bulb: number; sun: number }> = {
+  warm: { lamp: 0xffd79e, bulb: 0xffcf88, sun: 0xffe4be },
+  neutral: { lamp: 0xfff1dc, bulb: 0xffecd0, sun: 0xfff4e4 },
+  cool: { lamp: 0xe3eeff, bulb: 0xdceaff, sun: 0xedf4ff },
+};
+
 export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }: Bookshelf3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const selectedIdRef = useRef<string | null>(selectedId);
@@ -172,6 +181,57 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
 
   const [plates, setPlates] = useState<ProjectedPlate[]>([]);
   const [tooltip, setTooltip] = useState<CursorTooltip | null>(null);
+
+  // Manual light control system (left/right Pixar lamps, dimmer 0-100, colour warmth)
+  const [lightCtrl, setLightCtrl] = useState<{
+    leftOn: boolean;
+    rightOn: boolean;
+    brightness: number;
+    warmth: WarmthPreset;
+  }>({
+    leftOn: true,
+    rightOn: true,
+    brightness: 55,
+    warmth: "warm",
+  });
+
+  const lightCtrlRef = useRef(lightCtrl);
+
+  const lightRigRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    hemi: THREE.HemisphereLight;
+    sun: THREE.DirectionalLight;
+    fill: THREE.DirectionalLight;
+    frontFill: THREE.DirectionalLight;
+    leftLamp: PixarLampRig;
+    rightLamp: PixarLampRig;
+  } | null>(null);
+
+  useEffect(() => {
+    lightCtrlRef.current = lightCtrl;
+    const rig = lightRigRef.current;
+    if (!rig) return;
+    const b = lightCtrl.brightness / 100; // 0..1
+    const palette = WARMTH_COLORS[lightCtrl.warmth];
+
+    rig.renderer.toneMappingExposure = 0.62 + b * 0.56; // 0.62 .. 1.18
+    rig.hemi.intensity = 0.16 + b * 0.36;
+    rig.sun.intensity = 0.45 + b * 1.15;
+    rig.sun.color.setHex(palette.sun);
+    rig.fill.intensity = 0.1 + b * 0.24;
+    rig.frontFill.intensity = 0.06 + b * 0.22;
+
+    const lampPower = 1.6 + b * 5.2;
+    rig.leftLamp.spotLight.intensity = lightCtrl.leftOn ? lampPower : 0;
+    rig.leftLamp.spotLight.color.setHex(palette.lamp);
+    rig.leftLamp.bulbMat.emissive.setHex(palette.bulb);
+    rig.leftLamp.bulbMat.emissiveIntensity = lightCtrl.leftOn ? 0.9 + b * 2.0 : 0.04;
+
+    rig.rightLamp.spotLight.intensity = lightCtrl.rightOn ? lampPower : 0;
+    rig.rightLamp.spotLight.color.setHex(palette.lamp);
+    rig.rightLamp.bulbMat.emissive.setHex(palette.bulb);
+    rig.rightLamp.bulbMat.emissiveIntensity = lightCtrl.rightOn ? 0.9 + b * 2.0 : 0.04;
+  }, [lightCtrl]);
 
   useEffect(() => {
     selectedIdRef.current = selectedId;
@@ -569,7 +629,52 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       });
     });
 
-    // Priority Delta A: OrbitControls & exact fit() camera framing
+    // Mount articulated vermilion Pixar lamps on both sides of the bookcase
+    const leftLamp = createPixarLamp(-1, track);
+    leftLamp.group.position.set(-caseWidth / 2 - 0.56, 0, 0.22);
+    leftLamp.target.position.set(caseWidth * 0.28, cy + 0.05, -0.25);
+    bookcase.add(leftLamp.group);
+
+    const rightLamp = createPixarLamp(1, track);
+    rightLamp.group.position.set(caseWidth / 2 + 0.56, 0, 0.22);
+    rightLamp.target.position.set(-caseWidth * 0.28, cy + 0.05, -0.25);
+    bookcase.add(rightLamp.group);
+
+    const lampPickables: THREE.Object3D[] = [...leftLamp.pickMeshes, ...rightLamp.pickMeshes];
+
+    lightRigRef.current = {
+      renderer,
+      hemi,
+      sun,
+      fill: fillLight,
+      frontFill,
+      leftLamp,
+      rightLamp,
+    };
+
+    // Apply initial light control state immediately
+    {
+      const init = lightCtrlRef.current;
+      const b = init.brightness / 100;
+      const palette = WARMTH_COLORS[init.warmth];
+      renderer.toneMappingExposure = 0.62 + b * 0.56;
+      hemi.intensity = 0.16 + b * 0.36;
+      sun.intensity = 0.45 + b * 1.15;
+      sun.color.setHex(palette.sun);
+      fillLight.intensity = 0.1 + b * 0.24;
+      frontFill.intensity = 0.06 + b * 0.22;
+      const lampPower = 1.6 + b * 5.2;
+      leftLamp.spotLight.intensity = init.leftOn ? lampPower : 0;
+      leftLamp.spotLight.color.setHex(palette.lamp);
+      leftLamp.bulbMat.emissive.setHex(palette.bulb);
+      leftLamp.bulbMat.emissiveIntensity = init.leftOn ? 0.9 + b * 2.0 : 0.04;
+      rightLamp.spotLight.intensity = init.rightOn ? lampPower : 0;
+      rightLamp.spotLight.color.setHex(palette.lamp);
+      rightLamp.bulbMat.emissive.setHex(palette.bulb);
+      rightLamp.bulbMat.emissiveIntensity = init.rightOn ? 0.9 + b * 2.0 : 0.04;
+    }
+
+    // Priority Delta A: OrbitControls & exact fit() camera framing (including both side lamps)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enablePan = false;
     controls.enableZoom = false; // Custom cursor-directed wheel zoom below
@@ -582,6 +687,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
 
     const homeTarget = new THREE.Vector3(0, cy, 0);
     let homeDist = 8;
+    const totalWidthWithLamps = caseWidth + 1.75;
 
     const fit = () => {
       const rect = container.getBoundingClientRect();
@@ -593,10 +699,9 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
 
-      // Priority Delta A exact framing math:
-      // H, W incl. 0.14 / 0.36 margins, minimums H 3.2, W 4.4
+      // Priority Delta A exact framing math (H, W incl. 0.14 / 0.36 margins, mins H 3.2, W 4.4)
       const H = Math.max(3.2, caseHeight + 0.14 * 2);
-      const W = Math.max(4.4, caseWidth + 0.36 * 2);
+      const W = Math.max(4.4, totalWidthWithLamps + 0.36 * 2);
       const t = Math.tan((FOV * Math.PI) / 360);
       const d = Math.max(H / 2 / t, W / 2 / (t * aspect)) * 1.02 + DEPTH / 2;
 
@@ -613,7 +718,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
     const ro = new ResizeObserver(() => fit());
     ro.observe(container);
 
-    // Raycasting, hover tracking, click selection, and cursor-directed wheel zoom
+    // Raycasting, hover tracking, click selection (books + lamps), and cursor-directed wheel zoom
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2(-99, -99);
     const zoomPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -(DEPTH / 2) * 0.8);
@@ -636,6 +741,14 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       return id ? (runtimeById.get(id) ?? null) : null;
     };
 
+    const pickLampSide = (): -1 | 1 | null => {
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(lampPickables, false);
+      if (hits.length === 0) return null;
+      const s = hits[0].object.userData?.lampSide as -1 | 1 | undefined;
+      return s ?? null;
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       updatePointerNdc(e.clientX, e.clientY);
       const hit = pickBook();
@@ -650,8 +763,8 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         });
       } else {
         hoveredBookId = null;
-        renderer.domElement.style.cursor = "grab";
         setTooltip(null);
+        renderer.domElement.style.cursor = pickLampSide() ? "pointer" : "grab";
       }
     };
 
@@ -675,6 +788,13 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
       if (hit) {
         setTooltip(null);
         onSelectRef.current(hit.book, hit.themeLabel);
+        return;
+      }
+      const lampSide = pickLampSide();
+      if (lampSide === -1) {
+        setLightCtrl((prev) => ({ ...prev, leftOn: !prev.leftOn }));
+      } else if (lampSide === 1) {
+        setLightCtrl((prev) => ({ ...prev, rightOn: !prev.rightOn }));
       }
     };
 
@@ -920,6 +1040,73 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
             </span>
           );
         })}
+      </div>
+
+      {/* Manual Light Control Dock (bottom-left of 3D stage) */}
+      <div
+        role="region"
+        aria-label="Manual light controls"
+        className="absolute bottom-3 left-3 z-20 flex flex-wrap items-center gap-2 rounded-full border border-white/12 bg-[#1a1816]/90 px-3.5 py-1.5 text-xs text-[#efeee8] shadow-lg backdrop-blur-sm"
+      >
+        <button
+          type="button"
+          aria-pressed={lightCtrl.leftOn}
+          onClick={() => setLightCtrl((p) => ({ ...p, leftOn: !p.leftOn }))}
+          className={[
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors",
+            lightCtrl.leftOn ? "bg-[#d94626] text-white" : "bg-white/10 text-[#efeee8]/70 hover:bg-white/15",
+          ].join(" ")}
+        >
+          <span aria-hidden="true">{lightCtrl.leftOn ? "●" : "○"}</span>
+          <span>Left lamp</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={lightCtrl.rightOn}
+          onClick={() => setLightCtrl((p) => ({ ...p, rightOn: !p.rightOn }))}
+          className={[
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] transition-colors",
+            lightCtrl.rightOn ? "bg-[#d94626] text-white" : "bg-white/10 text-[#efeee8]/70 hover:bg-white/15",
+          ].join(" ")}
+        >
+          <span aria-hidden="true">{lightCtrl.rightOn ? "●" : "○"}</span>
+          <span>Right lamp</span>
+        </button>
+
+        <label className="inline-flex items-center gap-2 px-1 font-mono text-[11px] text-[#efeee8]/85">
+          <span>Light</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            aria-label="Shelf light brightness"
+            value={lightCtrl.brightness}
+            onChange={(e) => setLightCtrl((p) => ({ ...p, brightness: Number(e.target.value) }))}
+            className="h-1.5 w-20 accent-[#d94626]"
+          />
+          <span className="w-8 text-right">{lightCtrl.brightness}%</span>
+        </label>
+
+        <div className="inline-flex items-center gap-1 border-l border-white/15 pl-2" role="group" aria-label="Light warmth">
+          {(["warm", "neutral", "cool"] as const).map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={lightCtrl.warmth === w}
+              onClick={() => setLightCtrl((p) => ({ ...p, warmth: w }))}
+              className={[
+                "rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors",
+                lightCtrl.warmth === w
+                  ? "bg-[#efeee8] text-[#1e1e1c]"
+                  : "text-[#efeee8]/70 hover:text-[#efeee8]",
+              ].join(" ")}
+            >
+              {w}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Priority Delta B: Info Card mounted inside the 3D stage container above canvas */}
