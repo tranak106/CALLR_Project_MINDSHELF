@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { Lesson } from "@/lib/types";
 import { recordLessonProgress } from "@/lib/learner-store";
+import { scoreQuiz, type QuizAnswer } from "@/lib/quiz";
 import { SceneVisual } from "./SceneVisual";
+import { QuestionCard } from "./QuestionCard";
 
 type FontSizeKey = "sm" | "md" | "lg";
 
@@ -21,7 +24,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [showQuizPanel, setShowQuizPanel] = useState(false);
   const [fontSize, setFontSize] = useState<FontSizeKey>("md");
+  const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
 
   const scenes = lesson.scenes;
   const currentScene = scenes[sceneIdx] ?? scenes[0];
@@ -30,16 +35,39 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     recordLessonProgress(lesson.passage_code, "reading");
   }, [lesson.passage_code]);
 
+  const checkpointsForScene = currentScene
+    ? lesson.questions.filter((q) => q.kind === "checkpoint" && q.after_scene === currentScene.index)
+    : [];
+  const hookQuestions = lesson.questions.filter((q) => q.kind !== "checkpoint");
+
+  const answeredCount = Object.keys(answers).length;
+  const allAnswered = lesson.questions.length > 0 && answeredCount >= lesson.questions.length;
+  const quizResult = scoreQuiz(lesson.questions, answers);
+
+  const handleAnswer = (questionId: string, answer: QuizAnswer) => {
+    const next = { ...answers, [questionId]: answer };
+    setAnswers(next);
+    if (lesson.questions.length > 0 && Object.keys(next).length >= lesson.questions.length) {
+      const score = scoreQuiz(lesson.questions, next);
+      recordLessonProgress(lesson.passage_code, "done", score.percentage);
+    }
+  };
+
+  const resetQuiz = () => {
+    setAnswers({});
+  };
+
   const canPrev = sceneIdx > 0;
   const canNext = sceneIdx < scenes.length - 1;
+  const isLastScene = sceneIdx === scenes.length - 1;
 
   return (
     <div className="mt-8">
-      {/* Player toolbar: scene indicator, subtitle toggle, font size, transcript toggle */}
+      {/* Player toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-y hairline py-3">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lesson scenes">
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lesson sections">
           {scenes.map((sc, i) => {
-            const active = i === sceneIdx && !showTranscript;
+            const active = i === sceneIdx && !showTranscript && !showQuizPanel;
             return (
               <button
                 key={sc.index}
@@ -48,6 +76,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 aria-selected={active}
                 onClick={() => {
                   setShowTranscript(false);
+                  setShowQuizPanel(false);
                   setSceneIdx(i);
                 }}
                 className={[
@@ -61,6 +90,23 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               </button>
             );
           })}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={showQuizPanel}
+            onClick={() => {
+              setShowTranscript(false);
+              setShowQuizPanel(true);
+            }}
+            className={[
+              "label rounded-full border px-3 py-1 transition-colors",
+              showQuizPanel
+                ? "border-accent bg-accent text-on-accent"
+                : "border-rule-strong bg-panel text-ink hover:border-ink",
+            ].join(" ")}
+          >
+            Quiz ({answeredCount}/{lesson.questions.length})
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +143,10 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
           <button
             type="button"
-            onClick={() => setShowTranscript((v) => !v)}
+            onClick={() => {
+              setShowQuizPanel(false);
+              setShowTranscript((v) => !v);
+            }}
             aria-pressed={showTranscript}
             className="label rounded-full border border-rule-strong bg-panel px-3 py-1 text-ink hover:border-ink"
           >
@@ -107,7 +156,65 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       </div>
 
       {/* Main content area */}
-      {showTranscript ? (
+      {showQuizPanel ? (
+        <div className="mt-6 space-y-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <div>
+              <p className="label">Comprehension Quiz</p>
+              <h2 className="mt-1 text-3xl">Check your understanding</h2>
+            </div>
+            {answeredCount > 0 ? (
+              <button type="button" onClick={resetQuiz} className="label hover:text-ink">
+                Retake quiz
+              </button>
+            ) : null}
+          </div>
+
+          {allAnswered ? (
+            <div
+              role="status"
+              className="rounded-lg border border-ink bg-panel p-5 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div>
+                <p className="label">Lesson completed</p>
+                <p className="mt-1 font-display text-3xl">
+                  Score: {quizResult.correct} / {quizResult.total} ({quizResult.percentage}%)
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/review"
+                  className="label rounded-full border border-rule-strong bg-bg px-4 py-2 text-ink hover:border-ink"
+                >
+                  Review flashcards →
+                </Link>
+                <Link
+                  href="/"
+                  className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+                >
+                  Back to library
+                </Link>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="space-y-5">
+            {lesson.questions.map((q, idx) => (
+              <QuestionCard
+                key={q.id}
+                question={q}
+                label={
+                  q.kind === "hook"
+                    ? "Hook Question"
+                    : `Question ${idx + 1}${q.after_scene ? ` · Scene ${q.after_scene}` : ""}`
+                }
+                submittedAnswer={answers[q.id]}
+                onSubmit={(ans) => handleAnswer(q.id, ans)}
+              />
+            ))}
+          </div>
+        </div>
+      ) : showTranscript ? (
         <article
           aria-label="Full lesson transcript"
           className={`mx-auto mt-8 max-w-[68ch] space-y-8 ${FONT_SIZE_CLASS[fontSize]}`}
@@ -121,6 +228,18 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               ))}
             </section>
           ))}
+          <div className="border-t hairline pt-6">
+            <button
+              type="button"
+              onClick={() => {
+                setShowTranscript(false);
+                setShowQuizPanel(true);
+              }}
+              className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
+            >
+              Take the quiz ({answeredCount}/{lesson.questions.length}) →
+            </button>
+          </div>
         </article>
       ) : currentScene ? (
         <div className="mt-6 space-y-5">
@@ -131,7 +250,6 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             accentColor={lesson.cover_style.color}
           />
 
-          {/* Optional pre-recorded audio track if provided later */}
           {lesson.audio_url ? (
             <div className="rounded-lg border hairline bg-panel px-4 py-3">
               <p className="label mb-1.5">Audio narration</p>
@@ -139,7 +257,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </div>
           ) : null}
 
-          {/* Subtitle panel (comfortable 65–75ch measure) */}
+          {/* Subtitle panel */}
           {showSubtitles ? (
             <section
               aria-label={`Subtitles for Scene ${currentScene.index}`}
@@ -161,6 +279,50 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </p>
           )}
 
+          {/* Inline checkpoint(s) tied to this scene */}
+          {checkpointsForScene.map((q) => (
+            <QuestionCard
+              key={q.id}
+              question={q}
+              label={`Checkpoint after Scene ${currentScene.index}`}
+              submittedAnswer={answers[q.id]}
+              onSubmit={(ans) => handleAnswer(q.id, ans)}
+            />
+          ))}
+
+          {/* Hook / final review question on the last scene */}
+          {isLastScene &&
+            hookQuestions.map((q) => (
+              <QuestionCard
+                key={q.id}
+                question={q}
+                label="Final Review · Hook Question"
+                submittedAnswer={answers[q.id]}
+                onSubmit={(ans) => handleAnswer(q.id, ans)}
+              />
+            ))}
+
+          {/* Completion summary if all questions answered */}
+          {allAnswered ? (
+            <div
+              role="status"
+              className="rounded-lg border border-ink bg-panel p-5 flex flex-wrap items-center justify-between gap-4"
+            >
+              <div>
+                <p className="label">Lesson completed</p>
+                <p className="mt-1 font-display text-3xl">
+                  Score: {quizResult.correct} / {quizResult.total} ({quizResult.percentage}%)
+                </p>
+              </div>
+              <Link
+                href="/"
+                className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+              >
+                Back to library →
+              </Link>
+            </div>
+          ) : null}
+
           {/* Scene navigation */}
           <div className="flex items-center justify-between gap-4 border-t hairline pt-5">
             <button
@@ -176,14 +338,23 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               {sceneIdx + 1} / {scenes.length}
             </span>
 
-            <button
-              type="button"
-              disabled={!canNext}
-              onClick={() => setSceneIdx((i) => Math.min(scenes.length - 1, i + 1))}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next scene →
-            </button>
+            {canNext ? (
+              <button
+                type="button"
+                onClick={() => setSceneIdx((i) => Math.min(scenes.length - 1, i + 1))}
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+              >
+                Next scene →
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowQuizPanel(true)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+              >
+                Take the quiz ({answeredCount}/{lesson.questions.length}) →
+              </button>
+            )}
           </div>
         </div>
       ) : null}
