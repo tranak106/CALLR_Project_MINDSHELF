@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import type { CoverStyle, Lesson, Theme } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState } from "@/lib/learner-store";
 import { Bookshelf, type BookshelfGroup, type BookshelfItem } from "./Bookshelf";
+import { RotatableBookcase } from "./RotatableBookcase";
 import { BookCard } from "./BookCard";
 
 interface LibraryViewProps {
@@ -24,7 +25,13 @@ const LOCKED_COVERS: CoverStyle[] = [
   { color: "#524433", ink: "#f5eee2", font: "mono", ornament: "none" },
 ];
 
-function makeLockedVolumes(themeSlug: string, prefix: string, startNum: number, count: number, stackLastTwo = false): BookshelfItem[] {
+function makeLockedVolumes(
+  themeSlug: string,
+  prefix: string,
+  startNum: number,
+  count: number,
+  stackLastTwo = false,
+): BookshelfItem[] {
   const out: BookshelfItem[] = [];
   for (let i = 0; i < count; i++) {
     const num = startNum + i;
@@ -49,14 +56,16 @@ function makeLockedVolumes(themeSlug: string, prefix: string, startNum: number, 
   return out;
 }
 
-const THEME_PREFIX: Record<string, { prefix: string; lockedCount: number; stack: boolean }> = {
+const THEME_CONFIG: Record<string, { prefix: string; lockedCount: number; stack: boolean }> = {
   education: { prefix: "EDU", lockedCount: 2, stack: false },
   environment: { prefix: "ENV", lockedCount: 3, stack: true },
-  history: { prefix: "HIS", lockedCount: 2, stack: false },
+  history: { prefix: "HIS", lockedCount: 3, stack: true },
   maths: { prefix: "MAT", lockedCount: 3, stack: true },
   science: { prefix: "SCI", lockedCount: 2, stack: false },
   society: { prefix: "SOC", lockedCount: 3, stack: true },
 };
+
+const ROW_VASES: ("terracotta" | "ochre" | "slate")[] = ["terracotta", "ochre", "slate"];
 
 export function LibraryView({ themes, lessons, initialTheme = null }: LibraryViewProps) {
   const [activeTheme, setActiveTheme] = useState<string | null>(initialTheme);
@@ -89,7 +98,7 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
         };
       });
 
-    const cfg = THEME_PREFIX[themeSlug] ?? {
+    const cfg = THEME_CONFIG[themeSlug] ?? {
       prefix: themeSlug.slice(0, 3).toUpperCase(),
       lockedCount: 2,
       stack: false,
@@ -102,52 +111,27 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
   const readingCount = Object.values(learner.progress).filter((p) => p.status === "reading").length;
   const completedCount = Object.values(learner.progress).filter((p) => p.status === "done").length;
 
+  // Group into balanced 2-theme shelves (3 rows total when showing all 6 themes)
+  // so every single book & ceramic vase fits comfortably with zero horizontal sliders.
   const shelfRows: BookshelfGroup[][] = [];
-  if (visibleThemes.length <= 3) {
+  for (let i = 0; i < visibleThemes.length; i += 2) {
+    const pair = visibleThemes.slice(i, i + 2);
+    const rowIndex = Math.floor(i / 2);
     shelfRows.push(
-      visibleThemes.map((t, i) => {
+      pair.map((t, pi) => {
         const { liveCount, books } = toShelfItems(t.slug);
         return {
           slug: t.slug,
           label: t.title,
           liveCount,
           books,
-          vaseColor: i < visibleThemes.length - 1 ? (i % 2 === 0 ? "terracotta" : "ochre") : null,
-          leanLast: i === visibleThemes.length - 1,
-        };
-      }),
-    );
-  } else {
-    const mid = Math.ceil(visibleThemes.length / 2);
-    const row1 = visibleThemes.slice(0, mid);
-    const row2 = visibleThemes.slice(mid);
-    shelfRows.push(
-      row1.map((t, i) => {
-        const { liveCount, books } = toShelfItems(t.slug);
-        return {
-          slug: t.slug,
-          label: t.title,
-          liveCount,
-          books,
-          vaseColor: i === 0 ? "terracotta" : i === 1 ? "slate" : null,
-          leanLast: i === row1.length - 1,
-        };
-      }),
-    );
-    shelfRows.push(
-      row2.map((t, i) => {
-        const { liveCount, books } = toShelfItems(t.slug);
-        return {
-          slug: t.slug,
-          label: t.title,
-          liveCount,
-          books,
-          vaseColor: i === 0 ? "ochre" : i === 1 ? "terracotta" : null,
-          leanLast: i === row2.length - 1,
+          vaseColor: pi === 0 && pair.length > 1 ? ROW_VASES[rowIndex % ROW_VASES.length] : null,
         };
       }),
     );
   }
+
+  const totalLocked = visibleThemes.reduce((acc, t) => acc + (THEME_CONFIG[t.slug]?.lockedCount ?? 2), 0);
 
   return (
     <div id="library" className="mt-5">
@@ -191,19 +175,12 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
         <p className="label">
           {readingCount > 0 ? `Reading ${readingCount} · ` : ""}
           {completedCount > 0 ? `Read ${completedCount} · ` : ""}
-          {lessons.length} unlocked · 15 locked
+          {lessons.length} unlocked · {totalLocked} locked
         </p>
       </div>
 
-      {/* Full-width dark-walnut bookcase cabinet */}
-      <div
-        className="overflow-hidden rounded-lg border-[10px] shadow-2xl"
-        style={{
-          borderColor: "#36251a",
-          backgroundColor: "#140e0a",
-          boxShadow: "0 20px 50px -15px rgba(0,0,0,0.65)",
-        }}
-      >
+      {/* Interactive 3D Rotatable Dark-Walnut Bookcase */}
+      <RotatableBookcase>
         {shelfRows.map((rowGroups, rowIdx) => {
           const allRowBooks = rowGroups.flatMap((g) => g.books);
           const rowLabel = rowGroups.map((g) => g.label).join(", ");
@@ -227,7 +204,7 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
             />
           );
         })}
-      </div>
+      </RotatableBookcase>
 
       <BookCard
         book={selected?.book ?? null}

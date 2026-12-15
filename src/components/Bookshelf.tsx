@@ -33,7 +33,6 @@ export interface BookshelfGroup {
   liveCount?: number;
   books: BookshelfItem[];
   vaseColor?: "terracotta" | "ochre" | "slate" | null;
-  leanLast?: boolean;
 }
 
 export interface BookshelfProps {
@@ -51,8 +50,8 @@ function spineDimensions(id: string, cover: CoverStyle): { heightPx: number; wid
   for (let i = 0; i < id.length; i++) {
     hash = (hash * 31 + id.charCodeAt(i)) | 0;
   }
-  const h = cover.heightPct ? Math.round((cover.heightPct / 100) * 238) : 194 + (Math.abs(hash) % 44);
-  const w = cover.widthPx ?? 52 + (Math.abs(hash >> 3) % 14);
+  const h = cover.heightPct ? Math.round((cover.heightPct / 100) * 232) : 186 + (Math.abs(hash) % 44);
+  const w = cover.widthPx ?? 50 + (Math.abs(hash >> 3) % 12);
   return { heightPx: h, widthPx: w };
 }
 
@@ -106,7 +105,7 @@ function SpineArtwork({
 
   if (ornament === "bands") {
     return (
-      <svg className="pointer-events-none h-9 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
+      <svg className="pointer-events-none h-8 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
         <rect x="6" y="6" width="48" height="3" fill={ink} opacity="0.45" />
         <circle cx="30" cy="21" r="8" fill={accentFill} opacity="0.9" />
         <rect x="6" y="32" width="48" height="1.5" fill={ink} opacity="0.35" />
@@ -115,7 +114,7 @@ function SpineArtwork({
   }
   if (ornament === "rule") {
     return (
-      <svg className="pointer-events-none h-9 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
+      <svg className="pointer-events-none h-8 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
         <path d="M10 26 A20 20 0 0 1 50 26" fill="none" stroke={accentFill} strokeWidth="3.5" opacity="0.9" />
         <path d="M18 26 A12 12 0 0 1 42 26" fill="none" stroke={ink} strokeWidth="1.5" opacity="0.55" />
         <line x1="8" y1="30" x2="52" y2="30" stroke={ink} strokeWidth="1.2" opacity="0.4" />
@@ -124,14 +123,14 @@ function SpineArtwork({
   }
   if (ornament === "dot") {
     return (
-      <svg className="pointer-events-none h-9 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
+      <svg className="pointer-events-none h-8 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
         <rect x="10" y="6" width="40" height="22" rx="2" fill="none" stroke={ink} strokeWidth="1" opacity="0.4" />
         <circle cx="30" cy="17" r="5" fill={accentFill} opacity="0.9" />
       </svg>
     );
   }
   return (
-    <svg className="pointer-events-none h-9 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
+    <svg className="pointer-events-none h-8 w-full shrink-0" viewBox="0 0 60 36" aria-hidden="true">
       <line x1="12" y1="12" x2="48" y2="12" stroke={ink} strokeWidth="1.2" opacity="0.45" />
       <line x1="18" y1="18" x2="42" y2="18" stroke={accentFill} strokeWidth="2.5" opacity="0.85" />
       <line x1="12" y1="24" x2="48" y2="24" stroke={ink} strokeWidth="1.2" opacity="0.45" />
@@ -148,13 +147,16 @@ function ShelfVase({ color }: { color: "terracotta" | "ochre" | "slate" }) {
   }[color];
 
   return (
-    <div aria-hidden="true" className="relative mx-4 shrink-0 self-end select-none">
-      {/* Grounded contact shadow on the 3D wooden shelf surface */}
+    <div
+      aria-hidden="true"
+      style={{ transform: "translateZ(14px)" }}
+      className="relative mx-2 shrink-0 self-end select-none"
+    >
       <div
         className="pointer-events-none absolute -bottom-1 left-1/2 h-3 w-12 -translate-x-1/2 rounded-full blur-[3px]"
         style={{ background: "rgba(0,0,0,0.72)" }}
       />
-      <svg width="64" height="178" viewBox="0 0 64 178" className="relative block drop-shadow-[6px_8px_10px_rgba(0,0,0,0.65)]">
+      <svg width="62" height="174" viewBox="0 0 64 178" className="relative block drop-shadow-[6px_8px_10px_rgba(0,0,0,0.65)]">
         <path d="M32 104 C30 72, 34 44, 28 10" stroke="#7d8f66" strokeWidth="2.2" fill="none" strokeLinecap="round" />
         <path d="M32 96 C41 68, 46 46, 51 24" stroke="#73845e" strokeWidth="1.7" fill="none" strokeLinecap="round" />
         <path d="M31 86 C20 70, 15 56, 11 40" stroke="#73845e" strokeWidth="1.5" fill="none" strokeLinecap="round" />
@@ -196,10 +198,13 @@ const HOVER_STATUS_LABEL = {
   done: "Read",
 } as const;
 
+const BOOK_DEPTH_PX = 28;
+
 /**
- * 3D Dark-Walnut Wall Bookshelf renderer (CSS 3D perspective + multi-face book volumes).
- * Every book has non-overlapping geometry (front spine + 3D top page block + 3D right cover edge)
- * resting on a recessed 3D wooden shelf ledge.
+ * True CSS 3D Bookshelf row.
+ * All books fit cleanly inside the shelf width with zero horizontal scrollbars
+ * and zero overlap; each book is a real 3D prism (front spine + left/right covers
+ * + top page block) that reveals its depth when the cabinet rotates in 3D.
  */
 export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: BookshelfProps) {
   const flatBooks = groups ? groups.flatMap((g) => g.books) : books;
@@ -213,9 +218,9 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
     const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-    let left = rect.right + 10;
+    let left = rect.right + 12;
     if (left + cardW > vw - 16) {
-      left = Math.max(16, rect.left - cardW - 10);
+      left = Math.max(16, rect.left - cardW - 12);
     }
     let top = rect.bottom - 52;
     if (top + cardH > vh - 16) {
@@ -248,26 +253,14 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     const isSelected = selectedId === book.id;
     const isDone = book.status === "done";
     const isLocked = Boolean(book.locked);
-    const sideDepth = 12;
 
     return (
       <div
         key={book.id}
         role="listitem"
+        style={{ transformStyle: "preserve-3d" }}
         className="relative shrink-0 self-end"
-        style={{
-          paddingRight: `${sideDepth}px`,
-          paddingTop: "10px",
-          perspective: "900px",
-        }}
       >
-        {/* Grounded contact shadow on the 3D wooden ledge */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-1 left-0 right-1 h-2.5 rounded-full blur-[3px]"
-          style={{ background: "rgba(0,0,0,0.75)" }}
-        />
-
         <button
           ref={(el) => {
             buttonRefs.current[idx] = el;
@@ -289,49 +282,63 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             backgroundColor: book.cover.color,
             color: book.cover.ink,
             transformStyle: "preserve-3d",
+            transform: isSelected ? "translateZ(24px) translateY(-8px)" : "translateZ(14px)",
             backgroundImage:
-              "linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 14%, transparent 32%, rgba(0,0,0,0.16) 86%, rgba(0,0,0,0.42) 100%)",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.22), 0 6px 14px rgba(0,0,0,0.6)",
+              "linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.04) 14%, transparent 32%, rgba(0,0,0,0.16) 86%, rgba(0,0,0,0.4) 100%)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 16px rgba(0,0,0,0.55)",
           }}
           className={[
-            "group relative flex flex-col items-center justify-between rounded-tl-[2px] px-1.5 py-3 text-left",
-            "transition-transform duration-200 ease-out hover:-translate-y-2 hover:translate-z-[18px] focus-visible:-translate-y-2",
-            isSelected ? "-translate-y-2.5 ring-2 ring-[#f2b35e]" : "",
+            "group relative flex flex-col items-center justify-between rounded-[2px] px-1.5 py-3 text-left",
+            "transition-transform duration-200 ease-out hover:-translate-y-2 focus-visible:-translate-y-2",
+            isSelected ? "ring-2 ring-[#f2b35e]" : "",
             isDone ? "opacity-80 hover:opacity-100" : "",
             isLocked ? "opacity-88 saturate-[0.72] hover:opacity-100" : "",
           ].join(" ")}
         >
-          {/* 3D Top page-block face (skewed parallelogram giving true depth) */}
+          {/* True 3D Top Page-Block Face */}
           <span
             aria-hidden="true"
             style={{
-              height: "10px",
+              height: `${BOOK_DEPTH_PX}px`,
               width: "100%",
-              top: "-10px",
+              top: "0",
               left: "0",
-              transformOrigin: "bottom left",
-              transform: "skewX(-48deg)",
+              transformOrigin: "top center",
+              transform: "rotateX(-90deg)",
               background:
-                "repeating-linear-gradient(0deg, #efe6d3 0px, #efe6d3 1.5px, #d6cab2 1.5px, #d6cab2 3px)",
-              boxShadow: "inset 0 -1px 2px rgba(0,0,0,0.28)",
+                "repeating-linear-gradient(0deg, #f2ead8 0px, #f2ead8 2px, #d7cbb3 2px, #d7cbb3 4px)",
             }}
             className="pointer-events-none absolute block"
           />
 
-          {/* 3D Right side cover face */}
+          {/* True 3D Right Cover Face */}
           <span
             aria-hidden="true"
             style={{
-              width: `${sideDepth}px`,
+              width: `${BOOK_DEPTH_PX}px`,
               height: "100%",
               top: "0",
-              right: `-${sideDepth}px`,
-              transformOrigin: "top left",
-              transform: "skewY(-40deg)",
+              right: "0",
+              transformOrigin: "right center",
+              transform: "rotateY(90deg)",
               backgroundColor: book.cover.color,
-              filter: "brightness(0.56)",
-              boxShadow: "inset 2px 0 6px rgba(0,0,0,0.45)",
+              filter: "brightness(0.55)",
+            }}
+            className="pointer-events-none absolute block"
+          />
+
+          {/* True 3D Left Cover Face */}
+          <span
+            aria-hidden="true"
+            style={{
+              width: `${BOOK_DEPTH_PX}px`,
+              height: "100%",
+              top: "0",
+              left: "0",
+              transformOrigin: "left center",
+              transform: "rotateY(-90deg)",
+              backgroundColor: book.cover.color,
+              filter: "brightness(0.7)",
             }}
             className="pointer-events-none absolute block"
           />
@@ -343,8 +350,8 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             className={[
               FONT_CLASS[book.cover.font],
               isLocked
-                ? "my-1 block max-h-[120px] overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[0.68rem] tracking-[0.14em] uppercase"
-                : "my-1 block max-h-[118px] overflow-hidden text-ellipsis whitespace-nowrap text-[0.95rem] leading-tight tracking-wide",
+                ? "my-1 block max-h-[112px] overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[0.66rem] tracking-[0.14em] uppercase"
+                : "my-1 block max-h-[112px] overflow-hidden text-ellipsis whitespace-nowrap text-[0.9rem] leading-tight tracking-wide",
             ].join(" ")}
             style={{ writingMode: "vertical-rl", textOrientation: "mixed" }}
           >
@@ -352,7 +359,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
           </span>
 
           {/* Bottom code / lock / completion tick */}
-          <span className="mt-1 flex flex-col items-center gap-0.5 font-mono text-[0.6rem] tracking-wider opacity-90">
+          <span className="mt-1 flex flex-col items-center gap-0.5 font-mono text-[0.58rem] tracking-wider opacity-90">
             {isLocked ? (
               <LockIcon color={book.cover.ink} />
             ) : isDone ? (
@@ -376,19 +383,13 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
     );
   };
 
-  const renderHorizontalBook = (book: BookshelfItem, themeLabel: string, isTopOfStack: boolean) => {
+  const renderHorizontalBook = (book: BookshelfItem, themeLabel: string) => {
     const idx = runningIndex++;
     const isSelected = selectedId === book.id;
     const isLocked = Boolean(book.locked);
-    const sideDepth = 10;
 
     return (
-      <div
-        key={book.id}
-        role="listitem"
-        className="relative shrink-0"
-        style={{ paddingRight: `${sideDepth}px`, paddingTop: isTopOfStack ? "9px" : "0px" }}
-      >
+      <div key={book.id} role="listitem" style={{ transformStyle: "preserve-3d" }} className="relative shrink-0">
         <button
           ref={(el) => {
             buttonRefs.current[idx] = el;
@@ -407,54 +408,51 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
           style={{
             backgroundColor: book.cover.color,
             color: book.cover.ink,
+            transformStyle: "preserve-3d",
+            transform: "translateZ(14px)",
             backgroundImage:
               "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 28%, rgba(0,0,0,0.34) 100%)",
             boxShadow: "0 4px 10px rgba(0,0,0,0.55)",
           }}
           className={[
-            "relative flex h-[34px] w-[144px] items-center justify-between gap-2 rounded-l-[2px] px-3 text-left",
+            "relative flex h-[32px] w-[132px] items-center justify-between gap-2 rounded-[2px] px-3 text-left",
             "transition-transform duration-200 ease-out hover:-translate-x-1 focus-visible:-translate-x-1",
             isSelected ? "ring-2 ring-[#f2b35e]" : "",
             isLocked ? "opacity-88 saturate-[0.75] hover:opacity-100" : "",
           ].join(" ")}
         >
-          {/* 3D top cover face on the top book in a horizontal stack */}
-          {isTopOfStack ? (
-            <span
-              aria-hidden="true"
-              style={{
-                height: "9px",
-                width: "100%",
-                top: "-9px",
-                left: "0",
-                transformOrigin: "bottom left",
-                transform: "skewX(-48deg)",
-                backgroundColor: book.cover.color,
-                filter: "brightness(1.15)",
-                boxShadow: "inset 0 -1px 2px rgba(0,0,0,0.28)",
-              }}
-              className="pointer-events-none absolute block"
-            />
-          ) : null}
-
-          {/* 3D right page-edges face */}
+          {/* True 3D Top Cover Face */}
           <span
             aria-hidden="true"
             style={{
-              width: `${sideDepth}px`,
+              height: `${BOOK_DEPTH_PX}px`,
+              width: "100%",
+              top: "0",
+              left: "0",
+              transformOrigin: "top center",
+              transform: "rotateX(-90deg)",
+              backgroundColor: book.cover.color,
+              filter: "brightness(1.12)",
+            }}
+            className="pointer-events-none absolute block"
+          />
+          {/* True 3D Right Page-Block Face */}
+          <span
+            aria-hidden="true"
+            style={{
+              width: `${BOOK_DEPTH_PX}px`,
               height: "100%",
               top: "0",
-              right: `-${sideDepth}px`,
-              transformOrigin: "top left",
-              transform: "skewY(-42deg)",
+              right: "0",
+              transformOrigin: "right center",
+              transform: "rotateY(90deg)",
               background:
-                "repeating-linear-gradient(0deg, #efe6d3 0px, #efe6d3 2px, #d3c6ad 2px, #d3c6ad 4px)",
-              boxShadow: "inset 2px 0 4px rgba(0,0,0,0.3)",
+                "repeating-linear-gradient(0deg, #f2ead8 0px, #f2ead8 2px, #d7cbb3 2px, #d7cbb3 4px)",
             }}
             className="pointer-events-none absolute block"
           />
 
-          <span className="truncate font-mono text-[0.65rem] tracking-[0.12em] uppercase">
+          <span className="truncate font-mono text-[0.62rem] tracking-[0.12em] uppercase">
             {isLocked ? "TO BE UPDATED" : book.shortTitle}
           </span>
           <span className="shrink-0 opacity-90">
@@ -471,13 +469,14 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
   const shelfGroups: BookshelfGroup[] = groups ?? [{ slug: "", label: shelfLabel, books }];
 
   return (
-    <div className="relative overflow-hidden">
-      {/* 3D Recessed Wooden Cubby: back wall + angled side walls + 3D floor shelf ledge */}
+    <div style={{ transformStyle: "preserve-3d" }} className="relative">
+      {/* 3D Recessed Wooden Cubby (NO horizontal scrollbar — all books fit cleanly!) */}
       <div
-        className="relative"
         style={{
+          transformStyle: "preserve-3d",
           background: "linear-gradient(180deg, #0b0705 0%, #140e0a 64%, #1e150f 100%)",
         }}
+        className="relative"
       >
         {/* 3D Left inner cabinet side wall */}
         <div
@@ -495,7 +494,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             background: "linear-gradient(270deg, #3c291d 0%, #241810 55%, rgba(16,11,8,0) 100%)",
           }}
         />
-        {/* Overhead cubby shadow cast by the shelf above */}
+        {/* Overhead cubby shadow */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-10"
@@ -503,41 +502,39 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
             background: "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.35) 55%, transparent 100%)",
           }}
         />
-
-        {/* 3D Angled wooden shelf floor surface (perspective trapezoid) that books rest on */}
+        {/* 3D Wooden shelf floor ledge */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-9"
           style={{
-            background:
-              "linear-gradient(180deg, #271b13 0%, #443022 48%, #5b4230 100%)",
+            background: "linear-gradient(180deg, #271b13 0%, #443022 48%, #5b4230 100%)",
             boxShadow: "inset 0 6px 12px rgba(0,0,0,0.65)",
           }}
         />
 
-        {/* Scrollable track of non-overlapping 3D books & vases */}
+        {/* Fitted row of non-overlapping 3D books & vases (no slider) */}
         <div
           role="list"
           aria-label={`${shelfLabel} bookshelf`}
-          className="relative z-10 flex items-end justify-start gap-6 overflow-x-auto px-7 pt-8 pb-3"
-          style={{ minHeight: "282px" }}
+          style={{ minHeight: "264px", transformStyle: "preserve-3d" }}
+          className="relative z-10 flex flex-wrap items-end justify-evenly gap-x-5 gap-y-6 px-6 pt-7 pb-3"
         >
           {shelfGroups.map((group) => {
             const upright = group.books.filter((b) => b.orientation !== "horizontal");
             const stacked = group.books.filter((b) => b.orientation === "horizontal");
             return (
-              <div key={group.slug || group.label} className="flex shrink-0 items-end">
-                {/* Upright 3D books with generous non-overlapping spacing */}
-                <div className="flex items-end gap-[6px]">
+              <div
+                key={group.slug || group.label}
+                style={{ transformStyle: "preserve-3d" }}
+                className="flex items-end gap-3"
+              >
+                <div style={{ transformStyle: "preserve-3d" }} className="flex items-end gap-[6px]">
                   {upright.map((b) => renderVerticalBook(b, group.label))}
                 </div>
 
-                {/* Horizontal 3D stack cleanly separated from upright books */}
                 {stacked.length > 0 ? (
-                  <div className="ml-4 flex flex-col-reverse gap-[2px] self-end">
-                    {stacked.map((b, si) =>
-                      renderHorizontalBook(b, group.label, si === stacked.length - 1),
-                    )}
+                  <div style={{ transformStyle: "preserve-3d" }} className="flex flex-col-reverse gap-[2px] self-end">
+                    {stacked.map((b) => renderHorizontalBook(b, group.label))}
                   </div>
                 ) : null}
 
@@ -550,8 +547,9 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
 
       {/* Thick 3D front shelf plank lip with beveled highlight & floating pill badges */}
       <div
-        className="relative z-20 flex flex-wrap items-center gap-3 px-7 py-2.5"
+        className="relative z-20 flex flex-wrap items-center gap-3 px-6 py-2.5"
         style={{
+          transform: "translateZ(18px)",
           background:
             "linear-gradient(180deg, #684c38 0%, #4a3526 16%, #332318 68%, #1d130d 100%)",
           boxShadow:
@@ -586,7 +584,7 @@ export function Bookshelf({ shelfLabel, books, groups, selectedId, onSelect }: B
         <div
           role="tooltip"
           style={{ left: `${hovered.left}px`, top: `${hovered.top}px` }}
-          className="pointer-events-none fixed z-40 w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
+          className="pointer-events-none fixed z-50 w-[320px] max-w-[calc(100vw-2rem)] rounded-2xl border border-rule-strong bg-panel/95 p-5 shadow-2xl backdrop-blur-sm"
         >
           <span className="inline-block rounded-full border border-rule-strong px-3 py-0.5 text-xs font-medium text-muted">
             {hovered.book.locked
