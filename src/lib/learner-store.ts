@@ -17,17 +17,27 @@ const EMPTY_STATE: LearnerState = {
   savedWords: {},
 };
 
+let cachedRaw: string | null = null;
+let cachedState: LearnerState = EMPTY_STATE;
+
 export function readLearnerState(): LearnerState {
   if (typeof window === "undefined") return EMPTY_STATE;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY_STATE;
+    if (!raw) {
+      cachedRaw = null;
+      cachedState = EMPTY_STATE;
+      return EMPTY_STATE;
+    }
+    if (raw === cachedRaw) return cachedState;
     const parsed = JSON.parse(raw) as Partial<LearnerState>;
-    return {
+    cachedRaw = raw;
+    cachedState = {
       profile: parsed.profile ?? null,
       progress: parsed.progress ?? {},
       savedWords: parsed.savedWords ?? {},
     };
+    return cachedState;
   } catch {
     return EMPTY_STATE;
   }
