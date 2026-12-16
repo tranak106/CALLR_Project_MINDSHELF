@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — SCI01: The Secret Inside the Trumpet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            hall: {
+              bg: '#080c18',
+              surface: '#0e1526',
+              elevated: '#162038',
+              brass: '#f5b942',
+              cyan: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #080c18;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Slide Transition */
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Interactive Acoustic SVG Animations */
+    @keyframes airRush {
+      0% { stroke-dashoffset: 220; opacity: 0; }
+      18% { opacity: 0.85; }
+      82% { opacity: 0.85; }
+      100% { stroke-dashoffset: -220; opacity: 0; }
+    }
+    @keyframes lipBuzzTop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes lipBuzzBottom {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(5px); }
+    }
+    @keyframes puffTravel {
+      0% { transform: translateX(0px) scale(0.65); opacity: 0; }
+      15% { opacity: 0.95; }
+      85% { opacity: 0.8; }
+      100% { transform: translateX(275px) scale(1.3); opacity: 0; }
+    }
+    @keyframes waveForward {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes waveReturn {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 240; }
+    }
+    @keyframes valveFlow {
+      0% { stroke-dashoffset: 340; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes bellPulse {
+      0% { transform: scale(0.7); opacity: 0.92; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+
+    .anim-air-rush {
+      stroke-dasharray: 28 22;
+      animation: airRush 1.15s linear infinite;
+    }
+    .anim-lip-top { animation: lipBuzzTop 0.13s ease-in-out infinite; }
+    .anim-lip-bottom { animation: lipBuzzBottom 0.13s ease-in-out infinite; }
+    .anim-puff { animation: puffTravel 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite; }
+    .anim-wave-forward {
+      stroke-dasharray: 20 12;
+      animation: waveForward 1.45s linear infinite;
+    }
+    .anim-wave-return {
+      stroke-dasharray: 14 14;
+      animation: waveReturn 1.75s linear infinite;
+    }
+    .anim-valve-flow {
+      stroke-dasharray: 18 14;
+      animation: valveFlow 1.3s linear infinite;
+    }
+    .anim-bell-1 { transform-origin: 455px 150px; animation: bellPulse 2.2s ease-out infinite; }
+    .anim-bell-2 { transform-origin: 455px 150px; animation: bellPulse 2.2s ease-out 0.72s infinite; }
+    .anim-bell-3 { transform-origin: 455px 150px; animation: bellPulse 2.2s ease-out 1.44s infinite; }
+
+    /* Clickable Inline Concept Terms */
+    .concept-term {
+      display: inline;
+      color: #f5b942;
+      font-weight: 600;
+      border-bottom: 1.5px dotted rgba(245, 185, 66, 0.75);
+      padding-bottom: 1px;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      border-radius: 3px;
+    }
+    .concept-term:hover,
+    .concept-term:focus-visible {
+      color: #fef08a;
+      background-color: rgba(245, 185, 66, 0.16);
+      border-bottom-color: #fef08a;
+      outline: none;
+    }
+
+    /* Glassmorphism Callout Pins */
+    .callout-glass {
+      background: rgba(14, 21, 38, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].brass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].brass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #f5b942;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(245, 185, 66, 0.7);
+      border: 2px solid #080c18;
+    }
+
+    /* Subtle Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <div class="min-h-[100dvh] flex flex-col bg-hall-bg relative">
+
+    <!-- =================================================================== -->
+    <!-- 1. MINIMAL FLOATING TOP BAR                                         -->
+    <!-- =================================================================== -->
+    <header class="sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2.5 border-b border-white/10 bg-hall-bg/85 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wider uppercase">
+          SCI01 • Science
+        </span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+          The Secret Inside the Trumpet
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Compact Overall Progress Bar -->
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div>
+          </div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button
+          id="toggleSoundBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          Sound: Off
+        </button>
+
+        <!-- Quick VI Toggle -->
+        <button
+          id="toggleViBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        >
+          VI: Off
+        </button>
+
+        <!-- Concepts Drawer Toggle -->
+        <button
+          id="toggleConceptsBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="explorationDrawer"
+          class="px-3 py-1.5 rounded-lg border border-amber-400/30 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          Concepts
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 2. FULL-BLEED PRESENTATION STAGE                                    -->
+    <!-- =================================================================== -->
+    <main class="flex-1 flex flex-col relative overflow-hidden">
+      <!-- Concert Hall Ambient Glow -->
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(245,185,66,0.09)_0%,rgba(56,189,248,0.05)_38%,rgba(8,12,24,0)_75%)]"></div>
+
+      <!-- Active Slide Container (Injected dynamically per scene) -->
+      <section
+        id="presentationStage"
+        aria-live="polite"
+        class="relative z-10 flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center"
+      ></section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. EXPLORATION LAYER — SLIDE-OVER DRAWER                            -->
+    <!-- =================================================================== -->
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs"></div>
+    <aside
+      id="explorationDrawer"
+      aria-label="SCI01 Key Concepts"
+      class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col"
+    >
+      <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-wide">Understand • Key Concepts</h2>
+          <p class="text-[11px] text-slate-400">Tap any highlighted term on a slide or explore below</p>
+        </div>
+        <button
+          id="closeDrawerBtn"
+          type="button"
+          aria-label="Close concepts drawer"
+          class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition"
+        >
+          ✕
+        </button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-4 divide-y divide-white/10"></ul>
+    </aside>
+
+    <!-- INLINE CONCEPT POPOVER (Anchored on click of highlighted terms) -->
+    <div
+      id="conceptPopover"
+      role="dialog"
+      aria-label="Concept definition"
+      class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl"
+    >
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div>
+          <span id="popoverWord" class="text-sm font-bold text-amber-300"></span>
+          <span id="popoverPos" class="ml-1.5 text-xs text-sky-300"></span>
+        </div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. MINIMAL BOTTOM PRESENTATION BAR                                  -->
+    <!-- =================================================================== -->
+    <footer class="sticky bottom-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <!-- Visual Slide Timeline with Exact Checkpoint Diamonds -->
+      <nav id="slideTimeline" aria-label="Presentation timeline" class="flex items-center gap-2 overflow-x-auto py-1"></nav>
+
+      <!-- Previous / Next / Take Checkpoint -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="prevSlideBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          ← Prev
+        </button>
+        <button
+          id="nextSlideBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+        >
+          Next →
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 5. SERVER-VALIDATED CHECKPOINT MODAL                                -->
+  <!-- =================================================================== -->
+  <div
+    id="checkpointBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkpointQuestion"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span>
+        <span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span>
+      </div>
+
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+
+      <div id="checkpointInputArea" class="mb-4"></div>
+
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button
+          id="closeCheckpointBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition"
+        >
+          Review Slide
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="submitCheckpointBtn"
+            type="button"
+            disabled
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-sm font-semibold text-slate-950 transition"
+          >
+            Check Answer
+          </button>
+          <button
+            id="continueCheckpointBtn"
+            type="button"
+            class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-bold text-slate-950 transition"
+          >
+            Continue →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- PRESENTATION ENGINE & SIMULATED SERVER VALIDATOR                    -->
+  <!-- =================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. WEB AUDIO API BRASS / HARMONIC SYNTHESIZER (Optional, Muted by Default)
+       * ----------------------------------------------------------------- */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let enabled = false;
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function setEnabled(val) {
+          enabled = Boolean(val);
+          if (enabled) ensureCtx();
+        }
+
+        function isEnabled() { return enabled; }
+
+        function playTone(freq, duration = 0.45, type = 'sawtooth', gainPeak = 0.08) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const filter = ac.createBiquadFilter();
+          const gain = ac.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(freq * 3.2, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function playWhoosh() {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const bufferSize = ac.sampleRate * 0.45;
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+          const noise = ac.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 900;
+
+          const gain = ac.createGain();
+          const now = ac.currentTime;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.07, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          noise.start(now);
+        }
+
+        return { setEnabled, isEnabled, playTone, playWhoosh };
+      })();
+
+      /* -------------------------------------------------------------------
+       * 2. SIMULATED SERVER-SIDE CHECKPOINT VALIDATOR (AnswerKeys Encapsulated)
+       * ----------------------------------------------------------------- */
+      const ServerValidator = (() => {
+        const SECRET_KEYS = {
+          CP1: {
+            answer: 'B',
+            explanation: 'Correct! The metal does not start the sound—the player must buzz their pressed lips to send rapid puffs of air into the mouthpiece.'
+          },
+          CP2: {
+            answer: 'C',
+            explanation: 'Correct! The returning wave bounces back to the lips and helps them vibrate at preferred harmonic speeds.'
+          },
+          CP3: {
+            answer: 'C',
+            explanation: 'Correct! Tightening the lips jumps between harmonics while the three valves lengthen the tubing—lip changes and tube length work together.'
+          },
+          CP4: {
+            answer: ['Lips', 'Mouthpiece', 'Tubing', 'Bell'],
+            explanation: 'Correct! Sound begins at the buzzing lips, enters the mouthpiece, vibrates through the tubing, and projects out of the bell.'
+          }
+        };
+
+        const attemptsMap = {};
+
+        function validate(checkpointId, submittedAnswer) {
+          const rec = SECRET_KEYS[checkpointId];
+          if (!rec) return { passed: false, canAdvance: false, attempts: 0, feedback: 'Unknown checkpoint.' };
+
+          attemptsMap[checkpointId] = (attemptsMap[checkpointId] || 0) + 1;
+          const attempts = attemptsMap[checkpointId];
+
+          let passed = false;
+          if (Array.isArray(rec.answer)) {
+            passed = Array.isArray(submittedAnswer) &&
+              submittedAnswer.length === rec.answer.length &&
+              rec.answer.every((v, i) => v === submittedAnswer[i]);
+          } else {
+            passed = String(submittedAnswer).trim().toUpperCase() === rec.answer;
+          }
+
+          return {
+            passed,
+            canAdvance: passed,
+            attempts,
+            feedback: passed
+              ? rec.explanation
+              : 'Not quite yet. Review the visual slide and try again.'
+          };
+        }
+
+        return { validate };
+      })();
+
+      /* -------------------------------------------------------------------
+       * 3. SCI01 CONCEPTS & FRONTEND METADATA (ZERO ANSWER KEYS)
+       * ----------------------------------------------------------------- */
+      const CONCEPTS = {
+        mouthpiece: {
+          word: 'Mouthpiece',
+          pos: 'n.',
+          en: 'The part of a wind instrument that a player blows into.',
+          vi: 'Miệng thổi, bộ phận của nhạc cụ hơi mà người chơi đặt môi và thổi vào.',
+          ex: '"The small puffs of air then pass through the cup-shaped mouthpiece."'
+        },
+        vibrate: {
+          word: 'Vibrate',
+          pos: 'v.',
+          en: 'To move rapidly back and forth, producing sound or other waves.',
+          vi: 'Dao động, rung động nhanh qua lại, tạo ra âm thanh hoặc sóng.',
+          ex: '"Once the buzz enters the trumpet, the air inside the tube starts to vibrate."'
+        },
+        pitch: {
+          word: 'Pitch',
+          pos: 'n.',
+          en: 'How high or low a sound is perceived to be.',
+          vi: 'Cao độ, mức độ cao hoặc thấp của âm thanh.',
+          ex: '"The air inside the tube starts to vibrate and creates a pitch."'
+        },
+        'harmonic series': {
+          word: 'Harmonic series',
+          pos: 'n.',
+          en: 'A sequence of related frequencies that determines the notes a vibrating air column naturally produces.',
+          vi: 'Dãy họa âm, tập hợp các tần số liên quan quyết định những nốt mà cột không khí dao động có thể tạo ra.',
+          ex: '"Therefore, the tube prefers certain notes, called the harmonic series."'
+        },
+        valve: {
+          word: 'Valve',
+          pos: 'n.',
+          en: 'A mechanism that changes the path of air through a brass instrument.',
+          vi: 'Van, bộ phận điều chỉnh đường đi của luồng khí bên trong nhạc cụ đồng.',
+          ex: '"When a valve is pressed, the air takes a longer road through extra tubing."'
+        },
+        airflow: {
+          word: 'Airflow',
+          pos: 'n.',
+          en: 'The movement of air through or around something.',
+          vi: 'Luồng khí, sự chuyển động của không khí qua hoặc xung quanh một vật thể.',
+          ex: '"Air, lips and valves work together—the buttons do not work alone."'
+        }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: 'The Mystery of the Metal' },
+        { id: 'S2', order: 2, title: 'The Answer Is the Lips' },
+        { id: 'S3', order: 3, title: 'The Returning Wave & Harmonic Series' },
+        { id: 'S4', order: 4, title: 'Three Valves, Longer Roads' },
+        { id: 'S5', order: 5, title: 'On Stage — Putting It All Together' }
+      ];
+
+      const CHECKPOINTS = [
+        {
+          id: 'CP1',
+          afterSceneId: 'S2',
+          order: 1,
+          type: 'MCQ',
+          question: 'A beginner blows into a trumpet and hears only air. What is the most likely reason?',
+          options: [
+            { key: 'A', label: 'A. The metal is too thin' },
+            { key: 'B', label: 'B. The lips are not buzzing' },
+            { key: 'C', label: 'C. No valve is pressed' },
+            { key: 'D', label: 'D. The bell is too wide' }
+          ]
+        },
+        {
+          id: 'CP2',
+          afterSceneId: 'S3',
+          order: 2,
+          type: 'MCQ',
+          question: 'What does the returning wave do?',
+          options: [
+            { key: 'A', label: 'A. Makes the tube longer' },
+            { key: 'B', label: 'B. Stops the air' },
+            { key: 'C', label: 'C. Helps the lips vibrate at certain speeds' },
+            { key: 'D', label: 'D. Presses the valves' }
+          ]
+        },
+        {
+          id: 'CP3',
+          afterSceneId: 'S5',
+          order: 3,
+          type: 'MCQ',
+          question: 'Which statement best answers the driving question?',
+          options: [
+            { key: 'A', label: 'A. Each valve produces one note' },
+            { key: 'B', label: 'B. The bell creates all the notes' },
+            { key: 'C', label: 'C. Lip changes and tube length work together' },
+            { key: 'D', label: 'D. Blowing harder is enough' }
+          ]
+        },
+        {
+          id: 'CP4',
+          afterSceneId: 'S5',
+          order: 4,
+          type: 'REORDER',
+          question: 'Put the path of the sound in order: bell, lips, tubing, mouthpiece.',
+          initialOrder: ['Bell', 'Tubing', 'Lips', 'Mouthpiece']
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 4. APPLICATION STATE
+       * ----------------------------------------------------------------- */
+      const state = {
+        currentIndex: 0,
+        completedScenes: new Set(),
+        passedCheckpoints: new Set(),
+        showVietnamese: false,
+        drawerOpen: false,
+        activePopoverKey: null,
+
+        // Slide-specific interactive states
+        s1Blowing: false,
+        s2Buzzing: true,
+        s3Harmonic: 2,          // 1 = C4, 2 = G4, 3 = C5
+        s4Valves: [false, false, false],
+
+        // Active checkpoint modal
+        activeCheckpoint: null,
+        selectedAnswer: null,
+        reorderList: []
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'),
+        overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+        toggleViBtn: document.getElementById('toggleViBtn'),
+        toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'),
+        popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'),
+        popoverEn: document.getElementById('popoverEn'),
+        popoverVi: document.getElementById('popoverVi'),
+        popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'),
+        slideTimeline: document.getElementById('slideTimeline'),
+        prevSlideBtn: document.getElementById('prevSlideBtn'),
+        nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'),
+        checkpointBadge: document.getElementById('checkpointBadge'),
+        checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'),
+        checkpointInputArea: document.getElementById('checkpointInputArea'),
+        checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'),
+        submitCheckpointBtn: document.getElementById('submitCheckpointBtn'),
+        continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      /* -------------------------------------------------------------------
+       * 5. HELPER: INLINE CONCEPT TERM MARKUP & POPOVER
+       * ----------------------------------------------------------------- */
+      function term(key, label) {
+        return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`;
+      }
+
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key];
+        if (!data) return;
+        state.activePopoverKey = key;
+
+        dom.popoverWord.textContent = data.word;
+        dom.popoverPos.textContent = data.pos;
+        dom.popoverEn.textContent = data.en;
+        dom.popoverEx.textContent = data.ex;
+
+        if (state.showVietnamese) {
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.remove('hidden');
+        } else {
+          dom.popoverVi.classList.add('hidden');
+        }
+
+        dom.conceptPopover.classList.remove('hidden');
+
+        // Position safely inside viewport
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = dom.conceptPopover.offsetWidth || 300;
+        const popH = dom.conceptPopover.offsetHeight || 150;
+        let left = rect.left + rect.width / 2 - popW / 2;
+        let top = rect.bottom + 10;
+
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        if (top + popH > window.innerHeight - 16) top = Math.max(16, rect.top - popH - 10);
+
+        dom.conceptPopover.style.left = `${left}px`;
+        dom.conceptPopover.style.top = `${top}px`;
+      }
+
+      function closeConceptPopover() {
+        state.activePopoverKey = null;
+        dom.conceptPopover.classList.add('hidden');
+      }
+
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li');
+          li.className = 'py-3.5 first:pt-0 last:pb-0';
+          li.innerHTML = `
+            <div class="flex items-baseline gap-2 mb-1">
+              <span class="font-bold text-amber-300 text-sm">${c.word}</span>
+              <span class="text-xs text-sky-300">${c.pos}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>
+            ${state.showVietnamese ? `
+              <p class="mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">
+                ${c.vi}
+              </p>
+            ` : ''}
+            <p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>
+          `;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. PROGRESSION & CHECKPOINT HELPERS
+       * ----------------------------------------------------------------- */
+      function getCheckpointsAfter(sceneId) {
+        return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId);
+      }
+
+      function getNextPendingCheckpoint(sceneId) {
+        return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null;
+      }
+
+      function canNavigateTo(targetIdx) {
+        if (targetIdx <= state.currentIndex) return true;
+        for (let i = 0; i < targetIdx; i++) {
+          const sc = SLIDES[i];
+          if (!state.completedScenes.has(sc.id)) return false;
+          if (getNextPendingCheckpoint(sc.id)) return false;
+        }
+        return true;
+      }
+
+      function updateProgress() {
+        const total = SLIDES.length + CHECKPOINTS.length;
+        const done = state.completedScenes.size + state.passedCheckpoints.size;
+        const pct = Math.round((done / total) * 100);
+        dom.overallProgressFill.style.width = `${pct}%`;
+        dom.overallProgressText.textContent = `${pct}%`;
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. FIVE BESPOKE PRESENTATION SLIDES (PASSAGE INTEGRATED INTO VISUAL)
+       * ----------------------------------------------------------------- */
+      function renderSlide(animate = true) {
+        closeConceptPopover();
+        const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center ${animate ? 'slide-enter' : ''}`;
+
+        if (slide.id === 'S1') renderSlide1();
+        else if (slide.id === 'S2') renderSlide2();
+        else if (slide.id === 'S3') renderSlide3();
+        else if (slide.id === 'S4') renderSlide4();
+        else if (slide.id === 'S5') renderSlide5();
+
+        // Bind clickable concept terms inside the rendered slide
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConceptPopover(btn.dataset.concept, btn);
+          });
+        });
+
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      /* --- SLIDE 1: THE MYSTERY OF THE METAL --- */
+      function renderSlide1() {
+        const blowing = state.s1Blowing;
+        dom.presentationStage.innerHTML = `
+          <div class="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col justify-between gap-5">
+            <!-- Top Row: Presenter Intro (Left) + Callout to Brass Body (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start z-10">
+              <div class="lg:col-span-5">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400/90 mb-1.5">Slide 1 • The Mystery</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
+                  Before a school concert, a shiny trumpet rests on a chair.
+                </h2>
+              </div>
+
+              <div class="lg:col-span-5 lg:col-start-8">
+                <div class="callout-glass rounded-2xl p-4 border-l-2 border-l-amber-400">
+                  <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed">
+                    Many people think that its special sound comes from the metal.
+                    <span class="text-amber-300 font-semibold">However, the metal does not start the sound.</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Visual Canvas: Spotlight + Brass Trumpet on Minimalist Chair -->
+            <div class="relative flex flex-col items-center justify-center my-1">
+              <svg viewBox="0 0 820 270" class="w-full max-w-4xl h-auto" role="img" aria-label="Gleaming brass trumpet resting on a concert chair">
+                <defs>
+                  <radialGradient id="s1Spot" cx="50%" cy="35%" r="55%">
+                    <stop offset="0%" stop-color="rgba(245,185,66,0.22)"/>
+                    <stop offset="65%" stop-color="rgba(245,185,66,0.04)"/>
+                    <stop offset="100%" stop-color="rgba(8,12,24,0)"/>
+                  </radialGradient>
+                  <linearGradient id="s1Brass" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="38%" stop-color="#f5b942"/>
+                    <stop offset="75%" stop-color="#a16207"/>
+                    <stop offset="100%" stop-color="#fde047"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Spotlight Cone -->
+                <ellipse cx="410" cy="145" rx="340" ry="125" fill="url(#s1Spot)"/>
+
+                <!-- Minimalist Concert Chair Silhouette -->
+                <g stroke="rgba(148,163,184,0.28)" stroke-width="4" stroke-linecap="round" fill="none">
+                  <path d="M 225 196 L 595 196" stroke-width="7" stroke="rgba(148,163,184,0.35)"/>
+                  <line x1="255" y1="196" x2="240" y2="262"/>
+                  <line x1="565" y1="196" x2="580" y2="262"/>
+                  <path d="M 245 196 L 232 95 Q 232 82 246 82 L 265 82" stroke-opacity="0.22"/>
+                </g>
+
+                <!-- Pointer line from top-right callout to brass body -->
+                <path d="M 605 16 L 510 92" stroke="rgba(245,185,66,0.45)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <circle cx="510" cy="92" r="4" fill="#f5b942"/>
+
+                <!-- Detailed Brass Trumpet -->
+                <g transform="translate(45, 8)">
+                  <!-- Mouthpiece -->
+                  <path d="M 95 112 L 136 121 L 136 135 L 95 144 Q 108 128 95 112 Z" fill="url(#s1Brass)" stroke="#fef9c3" stroke-width="1"/>
+                  <!-- Main Leadpipe -->
+                  <rect x="136" y="123" width="380" height="10" rx="5" fill="url(#s1Brass)"/>
+                  <!-- Lower Tubing Loop -->
+                  <path d="M 215 133 L 215 166 Q 215 179 230 179 L 425 179 Q 440 179 440 166 L 440 133" fill="none" stroke="url(#s1Brass)" stroke-width="10" stroke-linecap="round"/>
+                  <!-- 3 Valve Casings -->
+                  <g fill="url(#s1Brass)" stroke="#713f12" stroke-width="1">
+                    <rect x="290" y="88" width="19" height="74" rx="4"/>
+                    <rect x="323" y="88" width="19" height="74" rx="4"/>
+                    <rect x="356" y="88" width="19" height="74" rx="4"/>
+                    <rect x="293" y="75" width="13" height="13" rx="3" fill="#fef08a"/>
+                    <rect x="326" y="75" width="13" height="13" rx="3" fill="#fef08a"/>
+                    <rect x="359" y="75" width="13" height="13" rx="3" fill="#fef08a"/>
+                  </g>
+                  <!-- Flared Bell -->
+                  <path d="M 510 123 Q 586 121 644 65 L 650 69 L 650 187 L 644 191 Q 586 135 510 133 Z" fill="url(#s1Brass)" stroke="#fef08a" stroke-width="1.2"/>
+                  <ellipse cx="649" cy="128" rx="9" ry="59" fill="#422006" stroke="#fde047" stroke-width="2"/>
+                </g>
+
+                <!-- Wispy Grey Airflow Stream when "Blow Into Trumpet (No Buzz)" is clicked -->
+                ${blowing ? `
+                  <g>
+                    <path d="M 110 136 L 745 136" stroke="#94a3b8" stroke-width="3.5" fill="none" class="anim-air-rush"/>
+                    <path d="M 125 127 L 725 112" stroke="#cbd5e1" stroke-width="2" fill="none" class="anim-air-rush" style="animation-delay:0.2s"/>
+                    <path d="M 125 145 L 725 160" stroke="#cbd5e1" stroke-width="2" fill="none" class="anim-air-rush" style="animation-delay:0.4s"/>
+                  </g>
+                ` : ''}
+              </svg>
+
+              <!-- Embedded Interactive Control + Whoosh Badge -->
+              <div class="flex flex-col sm:flex-row items-center gap-3 mt-1">
+                <button
+                  id="s1BlowBtn"
+                  type="button"
+                  class="${blowing
+                    ? 'px-4 py-2 rounded-full bg-slate-700/90 border border-slate-400/50 text-white text-xs sm:text-sm font-semibold shadow-lg transition'
+                    : 'px-4 py-2 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-xs sm:text-sm font-semibold shadow-lg transition'}"
+                >
+                  ${blowing ? 'Stop Blowing' : 'Blow Into Trumpet (No Buzz)'}
+                </button>
+                <div class="callout-glass rounded-xl px-4 py-2 text-xs sm:text-sm ${blowing ? 'text-sky-200 border-sky-400/40' : 'text-slate-300'} max-w-xl text-center sm:text-left transition">
+                  ${blowing ? '<span class="font-bold text-slate-300 uppercase tracking-wider mr-1.5">Whoosh…</span>' : ''}
+                  In fact, if a beginner simply blows into this musical instrument, there may be only a rush of air.
+                </div>
+              </div>
+            </div>
+
+            <!-- Dramatic Driving Question at Bottom-Right -->
+            <div class="flex justify-center lg:justify-end pt-1">
+              <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-sky-300 tracking-tight">
+                So where does the sound start?
+              </p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s1BlowBtn').addEventListener('click', () => {
+          state.s1Blowing = !state.s1Blowing;
+          if (state.s1Blowing) SoundEngine.playWhoosh();
+          renderSlide(false);
+        });
+      }
+
+      /* --- SLIDE 2: THE ANSWER IS THE LIPS --- */
+      function renderSlide2() {
+        const buzzing = state.s2Buzzing;
+        dom.presentationStage.innerHTML = `
+          <div class="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col justify-between gap-4">
+            <!-- Bold Headline Top-Left + Embedded Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-rose-400 mb-1">Slide 2 • Lip Oscillation</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
+                  The answer is the lips.
+                </h2>
+              </div>
+              <button
+                id="s2BuzzBtn"
+                type="button"
+                class="${buzzing
+                  ? 'px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-400/25 transition'
+                  : 'px-4 py-2 rounded-full bg-hall-elevated border border-white/15 text-slate-200 text-xs sm:text-sm font-semibold transition'}"
+              >
+                ${buzzing ? 'Toggle Lip Buzz: ON' : 'Toggle Lip Buzz: OFF'}
+              </button>
+            </div>
+
+            <!-- Main Interactive Cross-Section SVG -->
+            <div class="flex items-center justify-center">
+              <svg viewBox="0 0 800 250" class="w-full max-w-4xl h-auto" role="img" aria-label="Cross-section of pressed lips buzzing into cup-shaped mouthpiece">
+                <defs>
+                  <linearGradient id="s2Cup" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="50%" stop-color="#ca8a04"/>
+                    <stop offset="100%" stop-color="#fde047"/>
+                  </linearGradient>
+                  <radialGradient id="s2Puff" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f5b942" stop-opacity="0.95"/>
+                    <stop offset="100%" stop-color="#f5b942" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+
+                <!-- Incoming Air Arrows -->
+                <g stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.85">
+                  <path d="M 45 114 L 135 114" stroke-dasharray="6 5"/>
+                  <path d="M 45 136 L 135 136" stroke-dasharray="6 5"/>
+                </g>
+                <text x="88" y="102" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">AIR PUSH</text>
+
+                <!-- Elastic Vibration Arcs -->
+                ${buzzing ? `
+                  <g stroke="#fb7185" stroke-width="2" fill="none" opacity="0.75">
+                    <path d="M 218 82 Q 238 125 218 168" stroke-dasharray="4 4"/>
+                    <path d="M 206 90 Q 222 125 206 160" stroke-dasharray="3 3"/>
+                  </g>
+                ` : ''}
+
+                <!-- Upper & Lower Pressed Lips -->
+                <path d="M 145 64 Q 212 64 242 104 Q 252 120 230 124 Q 190 124 145 106 Z"
+                  fill="#fb7185" stroke="#fecdd3" stroke-width="1.5" class="${buzzing ? 'anim-lip-top' : ''}"/>
+                <path d="M 145 186 Q 212 186 242 146 Q 252 130 230 126 Q 190 126 145 144 Z"
+                  fill="#f43f5e" stroke="#fecdd3" stroke-width="1.5" class="${buzzing ? 'anim-lip-bottom' : ''}"/>
+
+                <!-- Cup-Shaped Brass Mouthpiece Cross-Section -->
+                <path d="M 252 56 L 278 56 Q 278 102 350 110 L 660 110 L 660 94 L 355 94 Q 300 88 295 46 L 252 46 Z" fill="url(#s2Cup)"/>
+                <path d="M 252 194 L 278 194 Q 278 148 350 140 L 660 140 L 660 156 L 355 156 Q 300 162 295 204 L 252 204 Z" fill="url(#s2Cup)"/>
+
+                <!-- Golden Air Puffs Pulsing Through Mouthpiece -->
+                ${buzzing ? `
+                  <g>
+                    <circle cx="272" cy="125" r="15" fill="url(#s2Puff)" class="anim-puff"/>
+                    <circle cx="272" cy="125" r="15" fill="url(#s2Puff)" class="anim-puff" style="animation-delay:0.33s"/>
+                    <circle cx="272" cy="125" r="15" fill="url(#s2Puff)" class="anim-puff" style="animation-delay:0.66s"/>
+                  </g>
+                ` : ''}
+
+                <!-- Numbered Anchor Pins -->
+                <circle cx="188" cy="125" r="12" fill="#080c18" stroke="#38bdf8" stroke-width="2"/>
+                <text x="188" y="129" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">1</text>
+
+                <circle cx="240" cy="74" r="12" fill="#080c18" stroke="#fb7185" stroke-width="2"/>
+                <text x="240" y="78" text-anchor="middle" fill="#fb7185" font-size="11" font-weight="800">2</text>
+
+                <circle cx="360" cy="125" r="12" fill="#080c18" stroke="#f5b942" stroke-width="2"/>
+                <text x="360" y="129" text-anchor="middle" fill="#f5b942" font-size="11" font-weight="800">3</text>
+              </svg>
+            </div>
+
+            <!-- 3 Numbered Spatial Callouts Anchored Directly Below Diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="callout-glass rounded-2xl p-4 border-t-2 border-t-sky-400">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">1 • Pressed Lips &amp; Air</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  First, a trumpet player presses them together and pushes air through. As a result, the air forces the lips open, and then they close again.
+                </p>
+              </div>
+
+              <div class="callout-glass rounded-2xl p-4 border-t-2 border-t-rose-400">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-1">2 • Elastic Stretch</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  This happens so quickly that the muscles cannot be moving them each time. Instead, the lips keep swinging because of their own stretch and the moving air.
+                </p>
+              </div>
+
+              <div class="callout-glass rounded-2xl p-4 border-t-2 border-t-amber-400">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">3 • Into the Mouthpiece</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  The small puffs of air then pass through the cup-shaped ${term('mouthpiece')}.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s2BuzzBtn').addEventListener('click', () => {
+          state.s2Buzzing = !state.s2Buzzing;
+          if (state.s2Buzzing) SoundEngine.playTone(233.08, 0.35, 'sawtooth', 0.06);
+          renderSlide(false);
+        });
+      }
+
+      /* --- SLIDE 3: THE RETURNING WAVE & HARMONIC SERIES --- */
+      function renderSlide3() {
+        const h = state.s3Harmonic; // 1, 2, 3
+        const noteInfo = {
+          1: { note: 'C4', label: '1st Harmonic', freq: 261.63 },
+          2: { note: 'G4', label: '2nd Harmonic', freq: 392.00 },
+          3: { note: 'C5', label: '3rd Harmonic', freq: 523.25 }
+        }[h];
+
+        const buildWave = (cycles, amp, phase) => {
+          const pts = [];
+          const x0 = 110, len = 530, steps = 96;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const x = x0 + t * len;
+            const y = 128 + Math.sin(t * Math.PI * 2 * cycles + phase) * amp;
+            pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+          }
+          return pts.join(' ');
+        };
+
+        dom.presentationStage.innerHTML = `
+          <div class="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col justify-between gap-4">
+            <!-- Top Callout Above Harmonic Wave Peaks -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-5">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400 mb-1">Slide 3 • Standing Waves</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  The Returning Wave &amp; Harmonic Series
+                </h2>
+              </div>
+              <div class="lg:col-span-7">
+                <div class="callout-glass rounded-2xl p-4 border-l-2 border-l-amber-400">
+                  <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    Therefore, the tube prefers certain notes, called the ${term('harmonic series')}. By tightening the lips, a player can jump to a higher note without changing the length of the tube.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wide Horizontal Acoustic Cutaway SVG -->
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 800 245" class="w-full max-w-4xl h-auto" role="img" aria-label="Horizontal acoustic cutaway showing forward golden wave and returning cyan wave">
+                <!-- Tube Cutaway -->
+                <rect x="105" y="84" width="540" height="88" rx="10" fill="rgba(245,185,66,0.06)" stroke="#ca8a04" stroke-width="3"/>
+                <!-- Bell Flare -->
+                <path d="M 645 84 Q 705 80 740 40 L 740 216 Q 705 176 645 172 Z" fill="rgba(245,185,66,0.1)" stroke="#f5b942" stroke-width="3"/>
+                <!-- Lips Anchor -->
+                <rect x="74" y="102" width="31" height="52" rx="7" fill="#f43f5e" opacity="0.9"/>
+                <text x="89" y="176" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">LIPS</text>
+
+                <!-- Golden Forward Wave -->
+                <path d="${buildWave(h, 28, 0)}" fill="none" stroke="#f5b942" stroke-width="3.5" class="anim-wave-forward"/>
+                <!-- Cyan Returning Wave -->
+                <path d="${buildWave(h, 28, Math.PI)}" fill="none" stroke="#38bdf8" stroke-width="3" class="anim-wave-return"/>
+
+                <!-- Live Pitch Badge inside SVG -->
+                <rect x="330" y="16" width="140" height="32" rx="16" fill="rgba(14,21,38,0.9)" stroke="#f5b942" stroke-width="1.5"/>
+                <text x="400" y="37" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="800">${noteInfo.note} • ${noteInfo.label}</text>
+
+                <!-- Direction Legends -->
+                <text x="210" y="216" text-anchor="middle" fill="#f5b942" font-size="12" font-weight="700">Forward Wave →</text>
+                <text x="540" y="216" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">← Returning Wave</text>
+              </svg>
+
+              <!-- Embedded Lip Tension Slider -->
+              <div class="callout-glass rounded-full px-5 py-2.5 flex items-center gap-3.5 mt-1">
+                <label for="s3Slider" class="text-xs font-bold uppercase tracking-wider text-amber-300">Lip Tension</label>
+                <span class="text-xs text-slate-400">1st (C4)</span>
+                <input id="s3Slider" type="range" min="1" max="3" step="1" value="${h}" class="brass-slider w-36 sm:w-48" aria-label="Lip Tension"/>
+                <span class="text-xs text-amber-300 font-semibold">3rd (C5)</span>
+              </div>
+            </div>
+
+            <!-- Bottom Two Anchored Callouts (Forward Wave + Returning Wave) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div class="callout-glass rounded-2xl p-4 border-l-2 border-l-amber-400">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">Forward Wave → Vibration</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  Once the buzz enters the trumpet, the air inside the tube starts to ${term('vibrate')} and creates a ${term('pitch')}.
+                </p>
+              </div>
+
+              <div class="callout-glass rounded-2xl p-4 border-l-2 border-l-sky-400">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1">← Returning Wave</div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  Some of the sound leaves the instrument, but some travels back towards the lips. This returning wave helps the lips vibrate at certain speeds.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s3Slider').addEventListener('input', (e) => {
+          state.s3Harmonic = Number(e.target.value);
+          const freqs = { 1: 261.63, 2: 392.00, 3: 523.25 };
+          SoundEngine.playTone(freqs[state.s3Harmonic], 0.45, 'sawtooth', 0.08);
+          renderSlide(false);
+        });
+      }
+
+      /* --- SLIDE 4: THREE VALVES, LONGER ROADS --- */
+      function renderSlide4() {
+        const [v1, v2, v3] = state.s4Valves;
+        const semitones = (v1 ? 2 : 0) + (v2 ? 1 : 0) + (v3 ? 3 : 0);
+        const extraPct = (v1 ? 13 : 0) + (v2 ? 6 : 0) + (v3 ? 20 : 0);
+        const noteTable = [
+          { name: 'C4 (Open)', freq: 261.63 },
+          { name: 'B3 (-1)', freq: 246.94 },
+          { name: 'B♭3 (-2)', freq: 233.08 },
+          { name: 'A3 (-3)', freq: 220.00 },
+          { name: 'A♭3 (-4)', freq: 207.65 },
+          { name: 'G3 (-5)', freq: 196.00 },
+          { name: 'F♯3 (-6)', freq: 185.00 }
+        ];
+        const current = noteTable[semitones] || noteTable[6];
+
+        let airPath = 'M 65 112 L 200 112 ';
+        airPath += v1 ? 'L 200 194 L 248 194 L 248 112 ' : 'L 248 112 ';
+        airPath += 'L 325 112 ';
+        airPath += v2 ? 'L 325 172 L 373 172 L 373 112 ' : 'L 373 112 ';
+        airPath += 'L 450 112 ';
+        airPath += v3 ? 'L 450 214 L 498 214 L 498 112 ' : 'L 498 112 ';
+        airPath += 'L 655 112';
+
+        dom.presentationStage.innerHTML = `
+          <div class="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col justify-between gap-4">
+            <!-- Top-Left Headline + Live Tube Length / Pitch Readout -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="max-w-2xl">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400 mb-1">Slide 4 • Architectural Blueprint</span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                  Even so, some notes are still missing. This is where the three ${term('valve', 'valves')} help.
+                </h2>
+              </div>
+              <div class="callout-glass rounded-xl px-4 py-2 text-right">
+                <div class="text-xs text-slate-400">Live Pitch &amp; Tube Length</div>
+                <div class="text-sm sm:text-base font-extrabold text-amber-300">${current.name} <span class="text-sky-300 ml-1">(${extraPct === 0 ? 'Base Length' : '+' + extraPct + '% tubing'})</span></div>
+              </div>
+            </div>
+
+            <!-- Interactive 3-Valve Blueprint SVG -->
+            <div class="flex flex-col items-center">
+              <svg viewBox="0 0 740 245" class="w-full max-w-4xl h-auto" role="img" aria-label="Blueprint of three trumpet valves and extra tubing loops">
+                <!-- Blueprint Grid Lines -->
+                <g stroke="rgba(56,189,248,0.08)" stroke-width="1">
+                  <line x1="0" y1="60" x2="740" y2="60"/>
+                  <line x1="0" y1="112" x2="740" y2="112"/>
+                  <line x1="0" y1="172" x2="740" y2="172"/>
+                  <line x1="0" y1="220" x2="740" y2="220"/>
+                </g>
+
+                <!-- Main Straight Tube -->
+                <line x1="65" y1="112" x2="655" y2="112" stroke="#713f12" stroke-width="15" stroke-linecap="round"/>
+
+                <!-- Extra Tubing Loops -->
+                <path d="M 200 112 L 200 194 L 248 194 L 248 112" fill="none" stroke="${v1 ? '#f5b942' : '#334155'}" stroke-width="10" stroke-linejoin="round"/>
+                <path d="M 325 112 L 325 172 L 373 172 L 373 112" fill="none" stroke="${v2 ? '#f5b942' : '#334155'}" stroke-width="10" stroke-linejoin="round"/>
+                <path d="M 450 112 L 450 214 L 498 214 L 498 112" fill="none" stroke="${v3 ? '#f5b942' : '#334155'}" stroke-width="10" stroke-linejoin="round"/>
+
+                <!-- Clickable Brass Piston Valves -->
+                ${[
+                  { idx: 0, x: 207, pressed: v1, label: 'V1' },
+                  { idx: 1, x: 332, pressed: v2, label: 'V2' },
+                  { idx: 2, x: 457, pressed: v3, label: 'V3' }
+                ].map(v => `
+                  <g class="cursor-pointer" data-valve="${v.idx}">
+                    <rect x="${v.x}" y="${v.pressed ? 76 : 56}" width="34" height="72" rx="6"
+                      fill="${v.pressed ? '#f5b942' : '#475569'}" stroke="#fef08a" stroke-width="1.5"/>
+                    <rect x="${v.x + 6}" y="${v.pressed ? 65 : 42}" width="22" height="12" rx="3" fill="#fef08a"/>
+                    <text x="${v.x + 17}" y="${v.pressed ? 105 : 86}" text-anchor="middle" fill="#080c18" font-size="11" font-weight="800">${v.label}</text>
+                  </g>
+                `).join('')}
+
+                <!-- Glowing Airflow Rerouting -->
+                <path d="${airPath}" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linejoin="round" class="anim-valve-flow"/>
+              </svg>
+
+              <!-- Embedded 3 Brass Valve Buttons -->
+              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+                ${['Valve 1', 'Valve 2', 'Valve 3'].map((name, i) => `
+                  <button
+                    type="button"
+                    data-valve-btn="${i}"
+                    aria-pressed="${state.s4Valves[i]}"
+                    class="${state.s4Valves[i]
+                      ? 'px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-amber-400/25 transition'
+                      : 'px-4 py-2 rounded-full bg-hall-surface hover:bg-hall-elevated border border-white/15 text-slate-200 text-xs sm:text-sm font-semibold transition'}"
+                  >
+                    ${state.s4Valves[i] ? name + ' (Pressed)' : 'Press ' + name}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Bottom Anchored Callouts: Extra Tubing + Mini Trombone Slide -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+              <div class="md:col-span-8 callout-glass rounded-2xl p-4 border-l-2 border-l-sky-400">
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  When a ${term('valve')} is pressed, the air takes a longer road through extra tubing, so the note becomes lower. Pressing more than one valve can make the road even longer.
+                </p>
+              </div>
+
+              <div class="md:col-span-4 callout-glass rounded-2xl p-4 border-l-2 border-l-amber-400 flex items-center gap-3">
+                <svg viewBox="0 0 90 48" class="w-16 h-10 shrink-0" aria-hidden="true">
+                  <path d="M 8 14 L 74 14 Q 82 14 82 22 L 82 26 Q 82 34 74 34 L 22 34" fill="none" stroke="#f5b942" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M 64 42 L 84 42" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="84,42 79,39 79,45" fill="#38bdf8"/>
+                </svg>
+                <p class="text-xs text-slate-200 leading-relaxed">
+                  A trombone has the same need, but it usually solves it with a slide instead.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const toggleValve = (idx) => {
+          state.s4Valves[idx] = !state.s4Valves[idx];
+          const s = (state.s4Valves[0] ? 2 : 0) + (state.s4Valves[1] ? 1 : 0) + (state.s4Valves[2] ? 3 : 0);
+          SoundEngine.playTone(noteTable[s].freq, 0.4, 'sawtooth', 0.08);
+          renderSlide(false);
+        };
+
+        dom.presentationStage.querySelectorAll('[data-valve], [data-valve-btn]').forEach(el => {
+          el.addEventListener('click', () => {
+            const idx = Number(el.dataset.valve ?? el.dataset.valveBtn);
+            toggleValve(idx);
+          });
+        });
+      }
+
+      /* --- SLIDE 5: ON STAGE — PUTTING IT ALL TOGETHER --- */
+      function renderSlide5() {
+        dom.presentationStage.innerHTML = `
+          <div class="relative w-full min-h-[540px] lg:min-h-[580px] flex flex-col justify-between gap-4">
+            <!-- Top Row: Bell Callout + Converging Triad Callout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+              <div class="lg:col-span-6 callout-glass rounded-2xl p-4 border-l-2 border-l-amber-400">
+                <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">Slide 5 • Concert Hall Finale</span>
+                <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">
+                  All these parts come together on stage, where the bell helps the sound reach the whole hall.
+                </p>
+              </div>
+
+              <div class="lg:col-span-6 callout-glass rounded-2xl p-4 border-l-2 border-l-sky-400">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-300 text-[10px] font-bold uppercase">Air</span>
+                  <span class="text-slate-500 text-xs">+</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-400/15 text-rose-300 text-[10px] font-bold uppercase">Lips</span>
+                  <span class="text-slate-500 text-xs">+</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-[10px] font-bold uppercase">Valves</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  During a music competition, a talented participant must control air, lips and valves at once while every judge listens.
+                </p>
+              </div>
+            </div>
+
+            <!-- Grand Concert Hall SVG with Expanding Golden Sound Rings -->
+            <div class="flex items-center justify-center my-1">
+              <svg viewBox="0 0 800 245" class="w-full max-w-4xl h-auto" role="img" aria-label="Full glowing trumpet projecting expanding golden sound rings across a concert hall">
+                <defs>
+                  <linearGradient id="s5Brass" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fef08a"/>
+                    <stop offset="50%" stop-color="#f5b942"/>
+                    <stop offset="100%" stop-color="#a16207"/>
+                  </linearGradient>
+                  <radialGradient id="s5HallGlow" cx="68%" cy="50%" r="55%">
+                    <stop offset="0%" stop-color="rgba(245,185,66,0.26)"/>
+                    <stop offset="100%" stop-color="rgba(245,185,66,0)"/>
+                  </radialGradient>
+                </defs>
+
+                <rect x="0" y="0" width="800" height="245" fill="url(#s5HallGlow)"/>
+
+                <!-- Converging Triad Connectors -->
+                <g stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="4 4">
+                  <line x1="95" y1="62" x2="128" y2="146"/>
+                  <line x1="175" y1="62" x2="150" y2="146"/>
+                  <line x1="275" y1="62" x2="275" y2="118"/>
+                </g>
+                <g font-size="11" font-weight="700">
+                  <rect x="58" y="38" width="74" height="24" rx="12" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+                  <text x="95" y="54" text-anchor="middle" fill="#bae6fd">AIRFLOW</text>
+
+                  <rect x="142" y="38" width="66" height="24" rx="12" fill="rgba(244,63,94,0.18)" stroke="#fb7185"/>
+                  <text x="175" y="54" text-anchor="middle" fill="#fecdd3">LIPS</text>
+
+                  <rect x="236" y="38" width="78" height="24" rx="12" fill="rgba(245,185,66,0.18)" stroke="#f5b942"/>
+                  <text x="275" y="54" text-anchor="middle" fill="#fef08a">VALVES</text>
+                </g>
+
+                <!-- Glowing Trumpet -->
+                <path d="M 105 138 L 138 144 L 138 156 L 105 162 Q 115 150 105 138 Z" fill="url(#s5Brass)"/>
+                <rect x="138" y="145" width="260" height="10" rx="5" fill="url(#s5Brass)"/>
+                <path d="M 192 155 L 192 182 Q 192 192 205 192 L 340 192 Q 353 192 353 182 L 353 155" fill="none" stroke="url(#s5Brass)" stroke-width="9"/>
+                <rect x="248" y="118" width="14" height="58" rx="3" fill="url(#s5Brass)"/>
+                <rect x="272" y="118" width="14" height="58" rx="3" fill="url(#s5Brass)"/>
+                <rect x="296" y="118" width="14" height="58" rx="3" fill="url(#s5Brass)"/>
+                <path d="M 392 145 Q 445 143 490 98 L 494 102 L 494 198 L 490 202 Q 445 157 392 155 Z" fill="url(#s5Brass)"/>
+
+                <!-- Expanding Golden Sound Rings -->
+                <path d="M 520 106 Q 558 150 520 194" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round" class="anim-bell-1"/>
+                <path d="M 562 82 Q 618 150 562 218" fill="none" stroke="#f5b942" stroke-width="3.5" stroke-linecap="round" class="anim-bell-2"/>
+                <path d="M 608 58 Q 682 150 608 242" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" class="anim-bell-3"/>
+              </svg>
+            </div>
+
+            <!-- Bottom Row: Stylized Social-Media Comment Bubble + Bold Golden Finale Stamp -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-7 callout-glass rounded-2xl p-4 border border-white/15">
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 mb-1.5">
+                  <span class="w-5 h-5 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 inline-flex items-center justify-center text-[10px] font-bold text-white">@</span>
+                  <span class="font-semibold text-slate-300">Social Media Comment</span>
+                  <span>• Live Performance Clip</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  After the live performance, someone may upload a video to social media, where a comment might ask:
+                  <span class="text-sky-300 font-semibold italic">“How can three buttons do all that?”</span>
+                </p>
+              </div>
+
+              <div class="lg:col-span-5 text-center lg:text-right">
+                <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-200 tracking-tight">
+                  The answer is that the buttons do not work alone.
+                </p>
+                <p class="mt-1 text-xs text-slate-400">
+                  Driven by ${term('airflow')}, buzzing lips, and tube length together.
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. TIMELINE & NAVIGATION CONTROLS
+       * ----------------------------------------------------------------- */
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.title = `Slide ${slide.order}: ${slide.title}`;
+          dot.setAttribute('aria-label', `Go to Slide ${slide.order}`);
+          dot.disabled = !canNavigateTo(idx);
+
+          const active = idx === state.currentIndex;
+          const done = state.completedScenes.has(slide.id);
+
+          dot.className = `h-2.5 rounded-full transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            active
+              ? 'w-9 bg-amber-400 shadow-sm shadow-amber-400/60'
+              : done
+                ? 'w-6 bg-emerald-400 hover:bg-emerald-300'
+                : 'w-6 bg-white/15 disabled:opacity-35'
+          }`;
+          dot.addEventListener('click', () => {
+            state.currentIndex = idx;
+            renderSlide(true);
+          });
+          dom.slideTimeline.appendChild(dot);
+
+          // Exact diamond checkpoint markers strictly after Scene 2, 3, and 5
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id);
+            const diamond = document.createElement('span');
+            diamond.title = passed ? `Checkpoint ${cp.order} passed` : `Checkpoint ${cp.order} required after Slide ${slide.order}`;
+            diamond.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 transition ${
+              passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'
+            }`;
+            dom.slideTimeline.appendChild(diamond);
+          });
+        });
+      }
+
+      function updateNavButtons() {
+        const slide = SLIDES[state.currentIndex];
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        const isLast = state.currentIndex === SLIDES.length - 1;
+        const allDone = state.completedScenes.size === SLIDES.length && state.passedCheckpoints.size === CHECKPOINTS.length;
+
+        dom.prevSlideBtn.disabled = state.currentIndex === 0;
+
+        if (allDone && isLast) {
+          dom.nextSlideBtn.textContent = 'Completed ✓';
+          dom.nextSlideBtn.disabled = true;
+          dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-emerald-500/90 text-xs sm:text-sm font-bold text-slate-950 cursor-default';
+        } else if (pendingCp) {
+          dom.nextSlideBtn.textContent = 'Take Checkpoint ◆';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/25 transition';
+        } else {
+          dom.nextSlideBtn.textContent = isLast ? 'Finish' : 'Next →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition';
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. CHECKPOINT MODAL (SERVER-VALIDATED)
+       * ----------------------------------------------------------------- */
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp;
+        state.selectedAnswer = null;
+        state.reorderList = cp.type === 'REORDER' ? cp.initialOrder.slice() : [];
+
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} • ${cp.type === 'REORDER' ? 'Order the Path' : 'Concept Check'}`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated';
+        dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed';
+        dom.checkpointFeedback.textContent = '';
+
+        dom.submitCheckpointBtn.classList.remove('hidden');
+        dom.continueCheckpointBtn.classList.add('hidden');
+        dom.submitCheckpointBtn.disabled = cp.type !== 'REORDER';
+
+        renderCheckpointInput(cp);
+        dom.checkpointBackdrop.classList.remove('hidden');
+        dom.checkpointBackdrop.classList.add('flex');
+      }
+
+      function closeCheckpointModal() {
+        dom.checkpointBackdrop.classList.add('hidden');
+        dom.checkpointBackdrop.classList.remove('flex');
+        state.activeCheckpoint = null;
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      function renderCheckpointInput(cp) {
+        dom.checkpointInputArea.innerHTML = '';
+        if (cp.type === 'MCQ') {
+          const group = document.createElement('div');
+          group.className = 'flex flex-col gap-2';
+          group.setAttribute('role', 'radiogroup');
+
+          cp.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-left px-4 py-3 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-sm text-slate-100 transition';
+            btn.textContent = opt.label;
+            btn.addEventListener('click', () => {
+              group.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-amber-400', 'bg-amber-400/15');
+                b.classList.add('border-white/10', 'bg-hall-elevated');
+              });
+              btn.classList.remove('border-white/10', 'bg-hall-elevated');
+              btn.classList.add('border-amber-400', 'bg-amber-400/15');
+              state.selectedAnswer = opt.key;
+              dom.submitCheckpointBtn.disabled = false;
+            });
+            group.appendChild(btn);
+          });
+          dom.checkpointInputArea.appendChild(group);
+        } else if (cp.type === 'REORDER') {
+          state.selectedAnswer = state.reorderList.slice();
+          renderReorderList();
+        }
+      }
+
+      function renderReorderList() {
+        dom.checkpointInputArea.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'flex flex-col gap-2';
+
+        state.reorderList.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated text-sm text-slate-100';
+          row.innerHTML = `<span><span class="text-amber-300 font-bold mr-2">${idx + 1}.</span>${item}</span>`;
+
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex items-center gap-1.5';
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          up.addEventListener('click', () => moveReorder(idx, -1));
+
+          const down = document.createElement('button');
+          down.type = 'button';
+          down.textContent = '↓';
+          down.disabled = idx === state.reorderList.length - 1;
+          down.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          down.addEventListener('click', () => moveReorder(idx, 1));
+
+          ctrls.append(up, down);
+          row.appendChild(ctrls);
+          list.appendChild(row);
+        });
+
+        dom.checkpointInputArea.appendChild(list);
+      }
+
+      function moveReorder(idx, delta) {
+        const target = idx + delta;
+        if (target < 0 || target >= state.reorderList.length) return;
+        const copy = state.reorderList.slice();
+        [copy[idx], copy[target]] = [copy[target], copy[idx]];
+        state.reorderList = copy;
+        state.selectedAnswer = copy.slice();
+        renderReorderList();
+      }
+
+      function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint;
+        if (!cp || !state.selectedAnswer) return;
+
+        const res = ServerValidator.validate(cp.id, state.selectedAnswer);
+        dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts}`;
+        dom.checkpointFeedback.textContent = res.feedback;
+        dom.checkpointFeedback.classList.remove('hidden');
+
+        if (res.passed && res.canAdvance) {
+          state.passedCheckpoints.add(cp.id);
+          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+          dom.submitCheckpointBtn.classList.add('hidden');
+          dom.continueCheckpointBtn.classList.remove('hidden');
+          updateProgress();
+          renderTimeline();
+        } else {
+          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+        }
+      }
+
+      function handleContinueCheckpoint() {
+        const slide = SLIDES[state.currentIndex];
+        const nextPending = getNextPendingCheckpoint(slide.id);
+        if (nextPending) {
+          openCheckpointModal(nextPending);
+          return;
+        }
+        closeCheckpointModal();
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. GLOBAL EVENT LISTENERS & KEYBOARD NAVIGATION
+       * ----------------------------------------------------------------- */
+      function handleNext() {
+        const slide = SLIDES[state.currentIndex];
+        state.completedScenes.add(slide.id);
+
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        if (pendingCp) {
+          renderTimeline();
+          updateProgress();
+          openCheckpointModal(pendingCp);
+          return;
+        }
+
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        } else {
+          renderTimeline();
+          updateProgress();
+          updateNavButtons();
+        }
+      }
+
+      function handlePrev() {
+        if (state.currentIndex > 0) {
+          state.currentIndex -= 1;
+          renderSlide(true);
+        }
+      }
+
+      function setDrawer(open) {
+        state.drawerOpen = open;
+        dom.explorationDrawer.classList.toggle('translate-x-full', !open);
+        dom.drawerBackdrop.classList.toggle('hidden', !open);
+        dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      dom.nextSlideBtn.addEventListener('click', handleNext);
+      dom.prevSlideBtn.addEventListener('click', handlePrev);
+
+      dom.toggleConceptsBtn.addEventListener('click', () => setDrawer(!state.drawerOpen));
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false));
+      dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+
+      dom.toggleViBtn.addEventListener('click', () => {
+        state.showVietnamese = !state.showVietnamese;
+        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
+        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
+        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
+        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
+        renderDrawerConcepts();
+        if (state.activePopoverKey) {
+          const data = CONCEPTS[state.activePopoverKey];
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.toggle('hidden', !state.showVietnamese);
+        }
+      });
+
+      dom.toggleSoundBtn.addEventListener('click', () => {
+        const next = !SoundEngine.isEnabled();
+        SoundEngine.setEnabled(next);
+        dom.toggleSoundBtn.setAttribute('aria-pressed', String(next));
+        dom.toggleSoundBtn.textContent = next ? 'Sound: On' : 'Sound: Off';
+        dom.toggleSoundBtn.classList.toggle('border-amber-400/60', next);
+        dom.toggleSoundBtn.classList.toggle('text-amber-200', next);
+        if (next) SoundEngine.playTone(392.0, 0.25, 'sine', 0.05);
+      });
+
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', (e) => {
+        if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) {
+          closeConceptPopover();
+        }
+      });
+
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal);
+      dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint);
+      dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.activeCheckpoint) closeCheckpointModal();
+          else if (state.drawerOpen) setDrawer(false);
+          else if (state.activePopoverKey) closeConceptPopover();
+          return;
+        }
+        // Arrow navigation when modal is closed
+        if (!state.activeCheckpoint) {
+          if (e.key === 'ArrowRight') handleNext();
+          else if (e.key === 'ArrowLeft') handlePrev();
+        }
+      });
+
+      // Initialize directly on Slide 1
+      renderDrawerConcepts();
+      renderSlide(true);
+    })();
+  </script>
+</body>
+</html>
