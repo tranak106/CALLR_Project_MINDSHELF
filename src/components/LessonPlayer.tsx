@@ -71,6 +71,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     readLearnerState,
     () => SERVER_SNAPSHOT,
   );
+  const isSignedIn = Boolean(learner.profile);
   const savedIds = new Set(Object.keys(learner.savedWords));
   const storedProgress = learner.progress[lesson.passage_code];
 
@@ -84,12 +85,14 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   );
 
   useEffect(() => {
+    if (!isSignedIn) return;
     recordLessonProgress(lesson.passage_code, "reading");
-  }, [lesson.passage_code]);
-    const passageCode = lesson.passage_code?.toUpperCase() || "";
+  }, [isSignedIn, lesson.passage_code]);
+  const passageCode = lesson.passage_code?.toUpperCase() || "";
   const hasInteractiveSlide = INTERACTIVE_LESSONS.has(passageCode);
 
   useEffect(() => {
+    if (!isSignedIn) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (
@@ -102,7 +105,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [lesson.passage_code, passageCode]);
+  }, [isSignedIn, lesson.passage_code, passageCode]);
 
 
   const checkpointsForScene = currentScene
@@ -205,6 +208,36 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       (typeof window !== "undefined" ? window.localStorage.getItem("callr_learner_id") : "") ??
       "",
   ).trim();
+
+  if (!isSignedIn) {
+    return (
+      <section
+        aria-label="Sign in required"
+        className="mt-8 rounded-lg border border-rule-strong bg-panel p-8 text-center"
+      >
+        <p className="label">Account required</p>
+        <h2 className="mt-2 font-display text-3xl">Sign in to start this lesson</h2>
+        <p className="mx-auto mt-3 max-w-[54ch] text-sm text-muted">
+          Only logged-in accounts can study lessons, complete checkpoints, take the practice test,
+          and earn medals and accomplishments.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href={`/login?next=${encodeURIComponent(`/read/${lesson.slug}`)}`}
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
+          >
+            Sign in or create account →
+          </Link>
+          <Link
+            href="/"
+            className="label rounded-full border border-rule-strong bg-bg px-4 py-2.5 text-ink hover:border-ink"
+          >
+            ← Back to library
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   if (hasInteractiveSlide && !showPracticePanel) {
     const iframeSrc = `/lessons/${passageCode.toLowerCase()}.html?passage=${passageCode}&learnerId=${encodeURIComponent(learnerId || "guest")}`;

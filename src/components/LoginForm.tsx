@@ -26,7 +26,13 @@ export function LoginForm() {
         setError(res.error);
         return;
       }
-      router.push("/me");
+      const nextParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      const safeNext =
+        nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/me";
+      router.push(safeNext);
     } finally {
       setBusy(false);
     }

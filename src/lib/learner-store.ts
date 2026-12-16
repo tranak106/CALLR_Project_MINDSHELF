@@ -90,13 +90,18 @@ export function readLearnerState(): LearnerState {
     const sig = `${activeKey}::${rawReg}`;
     if (sig === cachedSig) return cachedState;
 
+    if (!activeKey) {
+      cachedSig = sig;
+      cachedState = EMPTY_STATE;
+      return cachedState;
+    }
+
     const reg = rawReg ? (JSON.parse(rawReg) as Record<string, AccountBucket>) : {};
-    const bucketKey = activeKey || GUEST_KEY;
-    const bucket = reg[bucketKey];
+    const bucket = reg[activeKey];
 
     cachedSig = sig;
     cachedState = {
-      profile: activeKey ? { username: bucket?.username ?? activeKey } : null,
+      profile: { username: bucket?.username ?? activeKey },
       progress: bucket?.progress ?? {},
       savedWords: bucket?.savedWords ?? {},
     };
@@ -303,7 +308,7 @@ export function recordLessonProgress(
   status: ProgressStatus,
   quizScore?: number | null,
 ): void {
-  if (!passageCode) return;
+  if (!passageCode || !readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
   const prev = bucket.progress[passageCode];
   const bestScore =
@@ -348,7 +353,7 @@ export function recordLessonProgress(
  * the Practice tab for this learner and syncing `Section: "Learn"` to Apps Script.
  */
 export function recordCheckpointsCompleted(passageCode: string): void {
-  if (!passageCode) return;
+  if (!passageCode || !readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
   const prev = bucket.progress[passageCode];
   if (prev?.checkpoints_completed) return;
@@ -389,7 +394,7 @@ export function recordPracticeAttempt(
   passageCode: string,
   result: { percentage: number; medal: MedalTier; missedIds: string[] },
 ): void {
-  if (!passageCode) return;
+  if (!passageCode || !readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
   const prev = bucket.progress[passageCode];
 
@@ -434,6 +439,7 @@ export function recordPracticeAttempt(
 }
 
 export function saveLearnerWord(word: SavedWord): void {
+  if (!readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
   bucket.savedWords[word.concept_id] = word;
   writeRegistry(reg);
@@ -454,6 +460,7 @@ export function saveLearnerWord(word: SavedWord): void {
 }
 
 export function removeLearnerWord(conceptId: string): void {
+  if (!readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
   delete bucket.savedWords[conceptId];
   writeRegistry(reg);

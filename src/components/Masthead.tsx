@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { NavAuthTab } from "./NavAuthTab";
 
 function Mark() {
   // Three book spines leaning on a shelf line.
@@ -33,12 +34,7 @@ export function Masthead() {
               <path d="M2 4h12M4.5 8h7M7 12h2" strokeLinecap="round" />
             </svg>
           </Link>
-          <Link href="/me" className={roundBtn} aria-label="Your account and progress" title="Account">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4">
-              <circle cx="8" cy="5.5" r="2.6" />
-              <path d="M2.8 14c.6-2.6 2.7-4 5.2-4s4.6 1.4 5.2 4" strokeLinecap="round" />
-            </svg>
-          </Link>
+          <NavAuthTab />
         </nav>
       </div>
     </header>

@@ -53,6 +53,33 @@ export function FlashcardDeck() {
     }
   };
 
+  if (!learner.profile) {
+    return (
+      <div className="mt-10 rounded-lg border border-rule-strong bg-panel p-8 text-center">
+        <p className="label">Account required</p>
+        <h2 className="mt-2 text-3xl">Sign in to review flashcards.</h2>
+        <p className="mx-auto mt-3 max-w-[52ch] text-sm text-muted">
+          Only logged-in accounts can save vocabulary concepts and track Leitner spaced-repetition
+          accomplishments.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/login?next=/review"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
+          >
+            Sign in or create account →
+          </Link>
+          <Link
+            href="/"
+            className="label rounded-full border border-rule-strong bg-bg px-4 py-2.5 text-ink hover:border-ink"
+          >
+            ← Back to library
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (allCards.length === 0) {
     return (
       <div className="mt-10 rounded-lg border border-rule-strong bg-panel p-8 text-center">
