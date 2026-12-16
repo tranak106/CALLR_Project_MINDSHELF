@@ -13,7 +13,12 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- --port 3001",
     url: "http://127.0.0.1:3001",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 60_000,
+    env: {
+      ...process.env,
+      APPS_SCRIPT_DISABLE: "1",
+      GRADE_FALLBACK_ONLY: "1",
+    },
   },
 });

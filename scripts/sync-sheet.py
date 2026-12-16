@@ -258,6 +258,141 @@ def map_diagrams_to_scenes(scenes: list[dict], vocab_rows: list[dict]) -> None:
         sc["diagram_ref"] = " ".join(refs) if refs else f"Visual placeholder for {sc['title']}"
 
 
+def derange_blocks(items: list[str]) -> list[str]:
+    """Deterministically scramble Reorder blocks so options are not already in solved order."""
+    n = len(items)
+    if n <= 1:
+        return list(items)
+    if n == 3:
+        return [items[1], items[2], items[0]]
+    if n == 4:
+        return [items[2], items[0], items[3], items[1]]
+    # General deterministic derangement (rotate by 2 or 1)
+    shift = 2 if n > 2 else 1
+    return items[shift:] + items[:shift]
+
+
+def parse_practise_rows(ws_practise) -> dict[str, list[dict]]:
+    """
+    Parse the 100 rows in `Practise` in exact sheet order (Q01 -> Q10 per passage).
+    Columns:
+      0: PassageCode
+      1: QuestionID
+      2: Category (Vocabulary | Comprehension)
+      3: Type (MCQ | True/False | Gap-fill | Reorder | Comprehension)
+      4: Prompt
+      5: Options (pipe-separated)
+      6: Answer
+      7: Explanation / Feedback
+    """
+    by_code: dict[str, list[dict]] = {}
+    for row in ws_practise.iter_rows(min_row=2, values_only=True):
+        if not row or not row[0] or not row[1]:
+            continue
+        code = str(row[0]).strip()
+        qid = str(row[1]).strip()
+        category = str(row[2] or "Comprehension").strip()
+        raw_type = str(row[3] or "").strip()
+        prompt = str(row[4] or "").strip()
+        raw_opts = row[5]
+        raw_ans = row[6]
+        explanation = str(row[7] or "").strip()
+
+        if raw_type == "MCQ":
+            options = [o.strip() for o in str(raw_opts or "").split("|") if o.strip()]
+            ans_str = str(raw_ans or "").strip()
+            try:
+                correct_idx = next(i for i, o in enumerate(options) if o.lower() == ans_str.lower())
+            except StopIteration as exc:
+                raise ValueError(f"{qid}: MCQ answer {ans_str!r} not in options {options!r}") from exc
+            q_obj = {
+                "id": qid,
+                "kind": "practice",
+                "category": category,
+                "type": "mcq",
+                "after_scene": None,
+                "prompt": prompt,
+                "options": options,
+                "correct_index": correct_idx,
+                "points": 1,
+                "explanation": explanation,
+            }
+        elif raw_type == "True/False":
+            options = ["True", "False"]
+            if isinstance(raw_ans, bool):
+                ans_bool = raw_ans
+            else:
+                ans_bool = str(raw_ans or "").strip().lower() == "true"
+            q_obj = {
+                "id": qid,
+                "kind": "practice",
+                "category": category,
+                "type": "true_false",
+                "after_scene": None,
+                "prompt": prompt,
+                "options": options,
+                "correct_index": 0 if ans_bool else 1,
+                "points": 1,
+                "explanation": explanation,
+            }
+        elif raw_type == "Gap-fill":
+            ans_str = str(raw_ans or "").strip()
+            if not ans_str:
+                raise ValueError(f"{qid}: Gap-fill missing answer")
+            q_obj = {
+                "id": qid,
+                "kind": "practice",
+                "category": category,
+                "type": "gap_fill",
+                "after_scene": None,
+                "prompt": prompt,
+                "options": [],
+                "correct_index": None,
+                "correct_answer": ans_str,
+                "points": 1,
+                "explanation": explanation,
+            }
+        elif raw_type == "Reorder":
+            correct_order = [a.strip() for a in str(raw_ans or "").split("|") if a.strip()]
+            raw_blocks = [o.strip() for o in str(raw_opts or "").split("|") if o.strip()]
+            options = derange_blocks(raw_blocks) if raw_blocks == correct_order else raw_blocks
+            q_obj = {
+                "id": qid,
+                "kind": "practice",
+                "category": category,
+                "type": "ordering",
+                "after_scene": None,
+                "prompt": prompt,
+                "options": options,
+                "correct_order": correct_order,
+                "correct_index": None,
+                "points": 1,
+                "explanation": explanation,
+            }
+        elif raw_type == "Comprehension":
+            rubric = str(raw_ans or "").strip()
+            if not rubric:
+                raise ValueError(f"{qid}: Comprehension missing rubric in Answer column")
+            q_obj = {
+                "id": qid,
+                "kind": "practice",
+                "category": category,
+                "type": "comprehension",
+                "after_scene": None,
+                "prompt": prompt,
+                "options": [],
+                "correct_index": None,
+                "rubric": rubric,
+                "points": 6,
+                "explanation": explanation,
+            }
+        else:
+            raise ValueError(f"{qid}: Unsupported Practise question type {raw_type!r}")
+
+        by_code.setdefault(code, []).append(q_obj)
+    return by_code
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", type=Path, default=None, help="Existing .xlsx export (skips gdrive export)")
@@ -294,7 +429,10 @@ def main() -> None:
             }
         )
 
-    # 2. Learn tab -> themes & lessons
+    # 2. Practise tab -> 10-question practice tests grouped by PassageCode
+    practise_by_code = parse_practise_rows(wb_val["Practise"]) if "Practise" in wb_val.sheetnames else {}
+
+    # 3. Learn tab -> themes & lessons
     ws_learn_val = wb_val["Learn"]
     ws_learn_rich = wb_rich["Learn"]
     ws_learn_link = wb_link["Learn"]
@@ -332,6 +470,7 @@ def main() -> None:
         vocab = concepts_by_code.get(code, [])
         map_diagrams_to_scenes(scenes, vocab)
         questions = parse_questions(iq_plain, bolds, code)
+        practice_questions = practise_by_code.get(code, [])
 
         # Build clean short spine title (first sentence of heading if long)
         short_title = heading.split(".")[0].strip() if "." in heading and len(heading) > 60 else heading
@@ -352,11 +491,12 @@ def main() -> None:
                 "cover_style": SPINE_PALETTE[len(lessons) % len(SPINE_PALETTE)],
                 "media_url": media_url,
                 "media_caption": media_caption,
-                "source_note": f"Synced from Google Sheet english_across_subjects_template_v3 ({code}). Reference video: {media_url or media_caption}",
+                "source_note": f"Synced from Google Sheet MINDSHELF-MASTER_SHEET ({code}). Reference video: {media_url or media_caption}",
                 "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
                 "published": True,
                 "vocab": vocab,
                 "questions": questions,
+                "practice_questions": practice_questions,
             }
         )
 
@@ -371,7 +511,8 @@ def main() -> None:
     for l in lessons:
         print(
             f"  {l['passage_code']}  {l['theme_slug']:11}  {len(l['scenes'])} scenes  "
-            f"{len(l['vocab'])} concepts  {len(l['questions'])} Qs  {l['slug']}"
+            f"{len(l['vocab'])} concepts  {len(l['questions'])} checks  "
+            f"{len(l['practice_questions'])} practice Qs  {l['slug']}"
         )
 
 

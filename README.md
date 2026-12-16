@@ -8,20 +8,20 @@ Lessons are organized as a private library of wooden bookcases — one per subje
 
 ## Features (MVP)
 
-- **2D Library (`/` and `/theme/[slug]`):**
-  - Pure-data `<Bookshelf books={...} onSelect={...} />` component (`src/components/Bookshelf.tsx`) so a Three.js 3D renderer can be swapped in later without changing page or data code.
-  - Vertical book spines styled from `cover_style`, hover lift, completion tick (`✓`), horizontal scrolling on mobile, full keyboard navigation (`←`/`→`/`Home`/`End`, `Enter` to open, `Esc` to close), and theme filtering.
+- **Three.js 3D Library (`/` and `/theme/[slug]`):**
+  - Interactive WebGL oak bookcase (`src/components/Bookshelf3D.tsx`) with procedural wood grain + bump maps, brass bookends, ceramic vases, a vermilion Pixar desk lamp with manual brightness/warmth dock, accessible keyboard navigation, and ivory Info Card showing status and earned **Gold / Silver / Bronze** medals.
 - **Visual Lesson Player (`/read/[slug]`):**
-  - Server-rendered lesson pages with a modular placeholder `<SceneVisual />` stage (`src/components/SceneVisual.tsx`) displaying each scene's title and `DiagramRef` prompt, ready to swap in bespoke graphics or animations later.
-  - Composed scene text shown as synced, toggleable **subtitles** with adjustable font size (`A− / A / A+`), comfortable ~68ch reading measure, and an optional **Full transcript** view.
-- **Inline Checkpoints, 4-Block Ordering & Quiz Scoring:**
-  - Comprehension checkpoints appear after their linked scenes, plus the end-of-lesson Hook/Review question.
-  - Supports both **multiple-choice (MCQ)** and **4-block ordering** questions (e.g. `SCI01`: *lips → mouthpiece → tubing → bell*) graded by exact sequence with immediate explanations.
+  - Server-rendered lesson pages with a modular placeholder `<SceneVisual />` stage (`src/components/SceneVisual.tsx`) displaying each scene's title and `DiagramRef` prompt.
+  - Composed scene text shown as synced, toggleable **subtitles** with adjustable font size (`A− / A / A+`), ~68ch reading measure, and an optional **Full transcript** view.
+- **Inline Scene Checkpoints & Hard-Locked 10-Question Practice Test:**
+  - Formative comprehension checkpoints appear inline beneath each scene (`Learn` tab).
+  - Answering all inline checkpoints unlocks the **10-question Practice Test** (`Practise` tab, 20 points total across **MCQ**, **True/False**, **Gap-fill**, **Reorder**, and **Full-Sentence Comprehension** graded against the sheet's 6-point rubric via Gemini `/api/grade`).
+  - Awards **Gold (`100%`)**, **Silver (`80%+`)**, and **Bronze (`70%+`, pass mark)** accomplishments, and marks any missed/partial items for focused **Repeated Practice (`Retry missed`)**.
 - **Vocabulary Popover (EN + optional VI) & 5-Box Leitner Flashcards (`/review`):**
   - Tap/click any highlighted concept in subtitles, transcript, or the **Concepts worth noticing** strip to view its English definition, toggle the optional Vietnamese gloss, read the passage example, and save to flashcards.
   - 5-box Leitner scheduler (`1, 2, 4, 7, 14` days): correct recall promotes up one box (capped at 5); missed recall returns the card to Box 1.
 - **Username-Only Learner Accounts (`/login`, `/me`):**
-  - Collects **no email address** — learners claim any available unique username (`3–24` characters) and track completed lessons, best quiz scores, and due flashcards on `/me`.
+  - Collects **no email address** — learners claim any available unique username (`3–24` characters) and track completed lessons, best Practice scores, Gold/Silver/Bronze accomplishments, marked-for-practice questions, and due flashcards on `/me`.
 - **Editorial Theme & Accessibility:**
   - Warm paper light theme (`#e7e0d5` / `#1d1b19` / `#fbf8f2`) and dark theme (`#141518` / `#ecebe7` / `#1b1c20`) following `prefers-color-scheme` plus a manual `Auto / Light / Dark` toggle.
   - Respects `prefers-reduced-motion` and passes WCAG AA contrast.
@@ -41,17 +41,18 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. No external database or API keys are required for local development — lessons load from `content/sheet-lessons.json` and learner progress/flashcards persist in browser `localStorage`.
+Open `http://localhost:3000`. Lessons load from `content/sheet-lessons.json` and learner progress/flashcards persist in browser `localStorage` (with optional sync to Google Sheets Apps Script).
 
 ### Environment Variables
 
 | Variable | Required? | Purpose |
 |---|---|---|
-| `APPS_SCRIPT_URL` | Optional | Deployed Google Sheets Apps Script Web App URL. Proxied through `/api/sheet` to avoid browser CORS issues. When omitted, the app runs in local-only mode (`content/sheet-lessons.json` + `localStorage`). |
+| `GEMINI_API_KEY` | Optional (recommended) | Google AI Studio key (`gemini-2.5-flash`) used by `/api/grade` to grade full-sentence Comprehension questions against the `Practise` tab's 6-point rubric (`3 pts understanding + 3 pts wording`). Falls back to deterministic rubric scoring if omitted. |
+| `APPS_SCRIPT_URL` | Optional | Deployed Google Sheets Apps Script Web App URL (`MINDSHELF-MASTER_SHEET`). Proxied through `/api/sheet` to avoid browser CORS issues. When omitted, the app runs in local-only mode. |
 
 ### Deploy to Vercel
 1. Import the GitHub repository in [vercel.com/new](https://vercel.com/new).
-2. *(Optional)* Add `APPS_SCRIPT_URL` under **Project Settings → Environment Variables**.
+2. Add `GEMINI_API_KEY` (and optionally `APPS_SCRIPT_URL`) under **Project Settings → Environment Variables**.
 3. Deploy — Next.js App Router builds and pre-renders all theme and lesson pages automatically.
 
 ---

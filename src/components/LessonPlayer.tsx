@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import type { Lesson, VocabItem } from "@/lib/types";
+import type { Lesson, MedalTier, VocabItem } from "@/lib/types";
 import {
   readLearnerState,
+  recordCheckpointsCompleted,
   recordLessonProgress,
+  recordPracticeAttempt,
   removeLearnerWord,
   saveLearnerWord,
   subscribeLearnerState,
 } from "@/lib/learner-store";
-import { scoreQuiz, type QuizAnswer } from "@/lib/quiz";
+import { MEDAL_THRESHOLDS, scoreQuiz, type QuizAnswer } from "@/lib/quiz";
 import { SceneVisual } from "./SceneVisual";
 import { QuestionCard } from "./QuestionCard";
 import { VocabText } from "./VocabText";
@@ -24,6 +26,21 @@ const FONT_SIZE_CLASS: Record<FontSizeKey, string> = {
   lg: "text-[1.25rem] leading-[1.8]",
 };
 
+const MEDAL_DISPLAY: Record<Exclude<MedalTier, null>, { label: string; badgeClass: string }> = {
+  gold: {
+    label: "Gold · 100%",
+    badgeClass: "border-[#b07d1a] bg-[#fbf3dc] text-[#5c3e00]",
+  },
+  silver: {
+    label: "Silver · 80%+",
+    badgeClass: "border-[#6f7680] bg-[#eef0f3] text-[#23272e]",
+  },
+  bronze: {
+    label: "Bronze · 70%+",
+    badgeClass: "border-[#9c5a2b] bg-[#f8ebe0] text-[#5a2f11]",
+  },
+};
+
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
 
 export interface LessonPlayerProps {
@@ -34,9 +51,17 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [showSubtitles, setShowSubtitles] = useState(true);
   const [showTranscript, setShowTranscript] = useState(false);
-  const [showQuizPanel, setShowQuizPanel] = useState(false);
+  const [showPracticePanel, setShowPracticePanel] = useState(false);
   const [fontSize, setFontSize] = useState<FontSizeKey>("md");
-  const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
+
+  // Inline Learn scene checkpoints (formative checks)
+  const [checkpointAnswers, setCheckpointAnswers] = useState<Record<string, QuizAnswer>>({});
+
+  // 10-question Practice Test answers (strict Q01 -> Q10 order)
+  const [practiceAnswers, setPracticeAnswers] = useState<Record<string, QuizAnswer>>({});
+  const [retryOnlyIds, setRetryOnlyIds] = useState<string[] | null>(null);
+  const [attemptRound, setAttemptRound] = useState(0);
+
   const [activeVocab, setActiveVocab] = useState<VocabItem | null>(null);
 
   const learner = useSyncExternalStore(
@@ -45,9 +70,16 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     () => SERVER_SNAPSHOT,
   );
   const savedIds = new Set(Object.keys(learner.savedWords));
+  const storedProgress = learner.progress[lesson.passage_code];
 
   const scenes = lesson.scenes;
   const currentScene = scenes[sceneIdx] ?? scenes[0];
+  const practiceQuestions = lesson.practice_questions ?? [];
+
+  const passageContext = useMemo(
+    () => scenes.map((s) => `Scene ${s.index} (${s.title}): ${s.text}`).join("\n\n"),
+    [scenes],
+  );
 
   useEffect(() => {
     recordLessonProgress(lesson.passage_code, "reading");
@@ -58,17 +90,68 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     : [];
   const hookQuestions = lesson.questions.filter((q) => q.kind !== "checkpoint");
 
-  const answeredCount = Object.keys(answers).length;
-  const allAnswered = lesson.questions.length > 0 && answeredCount >= lesson.questions.length;
-  const quizResult = scoreQuiz(lesson.questions, answers);
+  const checkpointsAnsweredCount = Object.keys(checkpointAnswers).length;
+  const totalCheckpoints = lesson.questions.length;
+  const practiceUnlocked =
+    Boolean(storedProgress?.checkpoints_completed) ||
+    totalCheckpoints === 0 ||
+    checkpointsAnsweredCount >= totalCheckpoints;
 
-  const handleAnswer = (questionId: string, answer: QuizAnswer) => {
-    const next = { ...answers, [questionId]: answer };
-    setAnswers(next);
-    if (lesson.questions.length > 0 && Object.keys(next).length >= lesson.questions.length) {
-      const score = scoreQuiz(lesson.questions, next);
-      recordLessonProgress(lesson.passage_code, "done", score.percentage);
+  const practiceAnsweredCount = Object.keys(practiceAnswers).length;
+  const allPracticeAnswered =
+    practiceQuestions.length > 0 && practiceAnsweredCount >= practiceQuestions.length;
+  const practiceResult = scoreQuiz(practiceQuestions, practiceAnswers);
+
+  // Persisted missed questions from a previous session (before a new run starts)
+  const persistedMissedIds = useMemo(
+    () => new Set(storedProgress?.missed_question_ids ?? []),
+    [storedProgress?.missed_question_ids],
+  );
+
+  const handleCheckpointAnswer = (questionId: string, answer: QuizAnswer) => {
+    const next = { ...checkpointAnswers, [questionId]: answer };
+    setCheckpointAnswers(next);
+    if (totalCheckpoints > 0 && Object.keys(next).length >= totalCheckpoints) {
+      recordCheckpointsCompleted(lesson.passage_code);
     }
+  };
+
+  const handlePracticeAnswer = (questionId: string, answer: QuizAnswer) => {
+    const next = { ...practiceAnswers, [questionId]: answer };
+    setPracticeAnswers(next);
+
+    if (practiceQuestions.length > 0 && Object.keys(next).length >= practiceQuestions.length) {
+      const result = scoreQuiz(practiceQuestions, next);
+      recordPracticeAttempt(lesson.passage_code, {
+        percentage: result.percentage,
+        medal: result.medal,
+        missedIds: result.missedIds,
+      });
+    }
+  };
+
+  const startRetryMissed = () => {
+    const targetIds =
+      practiceResult.missedIds.length > 0
+        ? practiceResult.missedIds
+        : (storedProgress?.missed_question_ids ?? []);
+    if (targetIds.length === 0) return;
+
+    setPracticeAnswers((prev) => {
+      const next = { ...prev };
+      for (const id of targetIds) {
+        delete next[id];
+      }
+      return next;
+    });
+    setRetryOnlyIds(targetIds);
+    setAttemptRound((r) => r + 1);
+  };
+
+  const retakeFullPractice = () => {
+    setPracticeAnswers({});
+    setRetryOnlyIds(null);
+    setAttemptRound((r) => r + 1);
   };
 
   const handleSaveWord = (item: VocabItem) => {
@@ -85,7 +168,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     });
   };
 
-  const resetQuiz = () => setAnswers({});
+  const visiblePracticeQuestions = retryOnlyIds
+    ? practiceQuestions.filter((q) => retryOnlyIds.includes(q.id))
+    : practiceQuestions;
 
   const canPrev = sceneIdx > 0;
   const canNext = sceneIdx < scenes.length - 1;
@@ -97,7 +182,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 border-y hairline py-3">
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Lesson sections">
           {scenes.map((sc, i) => {
-            const active = i === sceneIdx && !showTranscript && !showQuizPanel;
+            const active = i === sceneIdx && !showTranscript && !showPracticePanel;
             return (
               <button
                 key={sc.index}
@@ -106,7 +191,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 aria-selected={active}
                 onClick={() => {
                   setShowTranscript(false);
-                  setShowQuizPanel(false);
+                  setShowPracticePanel(false);
                   setSceneIdx(i);
                 }}
                 className={[
@@ -120,23 +205,37 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               </button>
             );
           })}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={showQuizPanel}
-            onClick={() => {
-              setShowTranscript(false);
-              setShowQuizPanel(true);
-            }}
-            className={[
-              "label rounded-full border px-3 py-1 transition-colors",
-              showQuizPanel
-                ? "border-accent bg-accent text-on-accent"
-                : "border-rule-strong bg-panel text-ink hover:border-ink",
-            ].join(" ")}
-          >
-            Quiz ({answeredCount}/{lesson.questions.length})
-          </button>
+
+          {practiceQuestions.length > 0 ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={showPracticePanel}
+              disabled={!practiceUnlocked}
+              title={
+                practiceUnlocked
+                  ? "Open 10-question Practice Test"
+                  : `Answer all ${totalCheckpoints} scene checkpoints (${checkpointsAnsweredCount}/${totalCheckpoints}) to unlock Practice`
+              }
+              onClick={() => {
+                if (!practiceUnlocked) return;
+                setShowTranscript(false);
+                setShowPracticePanel(true);
+              }}
+              className={[
+                "label rounded-full border px-3 py-1 transition-colors",
+                !practiceUnlocked
+                  ? "cursor-not-allowed border-rule-strong bg-panel text-muted opacity-60"
+                  : showPracticePanel
+                    ? "border-accent bg-accent text-on-accent"
+                    : "border-rule-strong bg-panel text-ink hover:border-ink",
+              ].join(" ")}
+            >
+              {practiceUnlocked
+                ? `Practice (${practiceAnsweredCount}/${practiceQuestions.length})`
+                : `Locked · Practice (${checkpointsAnsweredCount}/${totalCheckpoints} checks)`}
+            </button>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +259,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 type="button"
                 onClick={() => setFontSize(sz)}
                 aria-pressed={fontSize === sz}
-                aria-label={sz === "sm" ? "A− Small text" : sz === "md" ? "A Medium text" : "A+ Large text"}
+                aria-label={
+                  sz === "sm" ? "A− Small text" : sz === "md" ? "A Medium text" : "A+ Large text"
+                }
                 className={[
                   "rounded-full px-2.5 py-1 font-mono text-xs transition-colors",
                   fontSize === sz ? "bg-ink text-bg" : "text-muted hover:text-ink",
@@ -174,7 +275,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
           <button
             type="button"
             onClick={() => {
-              setShowQuizPanel(false);
+              setShowPracticePanel(false);
               setShowTranscript((v) => !v);
             }}
             aria-pressed={showTranscript}
@@ -186,32 +287,117 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       </div>
 
       {/* Main content area */}
-      {showQuizPanel ? (
+      {showPracticePanel && practiceUnlocked ? (
         <div className="mt-6 space-y-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <p className="label">Comprehension Quiz</p>
-              <h2 className="mt-1 text-3xl">Check your understanding</h2>
+              <p className="label">
+                Practice Test · 10 Questions · 20 Points (Bronze {MEDAL_THRESHOLDS.bronze}% · Silver{" "}
+                {MEDAL_THRESHOLDS.silver}% · Gold {MEDAL_THRESHOLDS.gold}%)
+              </p>
+              <h2 className="mt-1 text-3xl">
+                {retryOnlyIds
+                  ? `Repeated Practice (${retryOnlyIds.length} marked ${
+                      retryOnlyIds.length === 1 ? "question" : "questions"
+                    })`
+                  : "Test vocabulary & passage mastery"}
+              </h2>
             </div>
-            {answeredCount > 0 ? (
-              <button type="button" onClick={resetQuiz} className="label hover:text-ink">
-                Retake quiz
-              </button>
-            ) : null}
+
+            <div className="flex flex-wrap items-center gap-3">
+              {retryOnlyIds ? (
+                <button
+                  type="button"
+                  onClick={() => setRetryOnlyIds(null)}
+                  className="label underline underline-offset-4 hover:text-ink"
+                >
+                  Show all 10 questions
+                </button>
+              ) : null}
+              {practiceAnsweredCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={retakeFullPractice}
+                  className="label hover:text-ink"
+                >
+                  Retake full test
+                </button>
+              ) : null}
+            </div>
           </div>
 
-          {allAnswered ? (
-            <div
-              role="status"
-              className="rounded-lg border border-ink bg-panel p-5 flex flex-wrap items-center justify-between gap-4"
-            >
+          {/* Persisted repeated-practice banner on return visits before starting a fresh run */}
+          {practiceAnsweredCount === 0 && persistedMissedIds.size > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-panel px-5 py-4">
               <div>
-                <p className="label">Lesson completed</p>
-                <p className="mt-1 font-display text-3xl">
-                  Score: {quizResult.correct} / {quizResult.total} ({quizResult.percentage}%)
+                <p className="label text-accent-ink">Marked for repeated practice</p>
+                <p className="mt-0.5 text-sm text-ink">
+                  You have {persistedMissedIds.size} flagged{" "}
+                  {persistedMissedIds.size === 1 ? "question" : "questions"} from your last attempt
+                  {storedProgress?.medal
+                    ? ` (best grade: ${MEDAL_DISPLAY[storedProgress.medal].label})`
+                    : ""}
+                  .
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setRetryOnlyIds(Array.from(persistedMissedIds))}
+                className="rounded-full border border-accent bg-bg px-4 py-1.5 text-xs font-medium text-accent-ink hover:bg-panel"
+              >
+                Focus on {persistedMissedIds.size} marked →
+              </button>
+            </div>
+          ) : null}
+
+          {/* Practice Test score + Gold/Silver/Bronze medal summary */}
+          {allPracticeAnswered ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-ink bg-panel p-5"
+            >
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="label">
+                    {practiceResult.percentage >= MEDAL_THRESHOLDS.bronze
+                      ? "Lesson completed"
+                      : "Below Bronze pass mark (70%)"}
+                  </p>
+                  {practiceResult.medal ? (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium uppercase tracking-wider ${
+                        MEDAL_DISPLAY[practiceResult.medal].badgeClass
+                      }`}
+                    >
+                      {MEDAL_DISPLAY[practiceResult.medal].label}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="font-display text-3xl">
+                  Score: {practiceResult.earnedPoints} / {practiceResult.maxPoints} pts (
+                  {practiceResult.percentage}%)
+                </p>
+                <p className="text-sm text-muted">
+                  {practiceResult.missedIds.length === 0
+                    ? "Every question mastered — Gold accomplishment earned."
+                    : practiceResult.percentage >= MEDAL_THRESHOLDS.bronze
+                      ? `${practiceResult.missedIds.length} ${
+                          practiceResult.missedIds.length === 1 ? "question is" : "questions are"
+                        } marked for repeated practice to climb to a higher medal.`
+                      : `Reach at least ${MEDAL_THRESHOLDS.bronze}% (14/20 pts) to earn Bronze and complete this lesson.`}
+                </p>
+              </div>
+
               <div className="flex flex-wrap gap-2">
+                {practiceResult.missedIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={startRetryMissed}
+                    className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+                  >
+                    Retry missed ({practiceResult.missedIds.length}) →
+                  </button>
+                ) : null}
                 <Link
                   href="/review"
                   className="label rounded-full border border-rule-strong bg-bg px-4 py-2 text-ink hover:border-ink"
@@ -220,7 +406,12 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </Link>
                 <Link
                   href="/"
-                  className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+                  className={[
+                    "rounded-full px-4 py-2 text-sm font-medium",
+                    practiceResult.missedIds.length === 0
+                      ? "bg-accent text-on-accent hover:opacity-90"
+                      : "border border-rule-strong bg-bg text-ink hover:border-ink",
+                  ].join(" ")}
                 >
                   Back to library
                 </Link>
@@ -229,19 +420,22 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
           ) : null}
 
           <div className="space-y-5">
-            {lesson.questions.map((q, idx) => (
-              <QuestionCard
-                key={q.id}
-                question={q}
-                label={
-                  q.kind === "hook"
-                    ? "Hook Question"
-                    : `Question ${idx + 1}${q.after_scene ? ` · Scene ${q.after_scene}` : ""}`
-                }
-                submittedAnswer={answers[q.id]}
-                onSubmit={(ans) => handleAnswer(q.id, ans)}
-              />
-            ))}
+            {visiblePracticeQuestions.map((q) => {
+              const originalIndex = practiceQuestions.findIndex((item) => item.id === q.id);
+              return (
+                <QuestionCard
+                  key={`${q.id}-${attemptRound}`}
+                  question={q}
+                  label={`Task ${String(originalIndex + 1).padStart(2, "0")}`}
+                  submittedAnswer={practiceAnswers[q.id]}
+                  markedForPractice={
+                    practiceAnswers[q.id] === undefined && persistedMissedIds.has(q.id)
+                  }
+                  passageContext={passageContext}
+                  onSubmit={(ans) => handlePracticeAnswer(q.id, ans)}
+                />
+              );
+            })}
           </div>
         </div>
       ) : showTranscript ? (
@@ -266,16 +460,23 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </section>
           ))}
           <div className="border-t hairline pt-6">
-            <button
-              type="button"
-              onClick={() => {
-                setShowTranscript(false);
-                setShowQuizPanel(true);
-              }}
-              className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
-            >
-              Take the quiz ({answeredCount}/{lesson.questions.length}) →
-            </button>
+            {practiceUnlocked ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTranscript(false);
+                  setShowPracticePanel(true);
+                }}
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
+              >
+                Open Practice Test ({practiceAnsweredCount}/{practiceQuestions.length}) →
+              </button>
+            ) : (
+              <p className="label">
+                Complete all {totalCheckpoints} inline scene checkpoints ({checkpointsAnsweredCount}
+                /{totalCheckpoints} answered) in Scene view to unlock the Practice Test.
+              </p>
+            )}
           </div>
         </article>
       ) : currentScene ? (
@@ -323,47 +524,49 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </p>
           )}
 
-          {/* Inline checkpoint(s) tied to this scene */}
+          {/* Inline comprehension checkpoint(s) tied to this scene */}
           {checkpointsForScene.map((q) => (
             <QuestionCard
               key={q.id}
               question={q}
-              label={`Checkpoint after Scene ${currentScene.index}`}
-              submittedAnswer={answers[q.id]}
-              onSubmit={(ans) => handleAnswer(q.id, ans)}
+              label={`Scene ${currentScene.index} Comprehension Check`}
+              submittedAnswer={checkpointAnswers[q.id]}
+              onSubmit={(ans) => handleCheckpointAnswer(q.id, ans)}
             />
           ))}
 
-          {/* Hook / final review question on the last scene */}
+          {/* Hook / final review checkpoint on the last scene */}
           {isLastScene &&
             hookQuestions.map((q) => (
               <QuestionCard
                 key={q.id}
                 question={q}
-                label="Final Review · Hook Question"
-                submittedAnswer={answers[q.id]}
-                onSubmit={(ans) => handleAnswer(q.id, ans)}
+                label="Final Scene · Hook Check"
+                submittedAnswer={checkpointAnswers[q.id]}
+                onSubmit={(ans) => handleCheckpointAnswer(q.id, ans)}
               />
             ))}
 
-          {/* Completion summary if all questions answered */}
-          {allAnswered ? (
+          {/* Practice Test unlock banner once all inline scene checkpoints are answered */}
+          {practiceUnlocked && practiceQuestions.length > 0 && isLastScene ? (
             <div
               role="status"
-              className="rounded-lg border border-ink bg-panel p-5 flex flex-wrap items-center justify-between gap-4"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-ink bg-panel p-5"
             >
               <div>
-                <p className="label">Lesson completed</p>
-                <p className="mt-1 font-display text-3xl">
-                  Score: {quizResult.correct} / {quizResult.total} ({quizResult.percentage}%)
+                <p className="label">All scene checkpoints complete</p>
+                <p className="mt-1 font-display text-2xl">
+                  Practice Test unlocked ({practiceQuestions.length} questions · Bronze / Silver /
+                  Gold)
                 </p>
               </div>
-              <Link
-                href="/"
-                className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+              <button
+                type="button"
+                onClick={() => setShowPracticePanel(true)}
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
               >
-                Back to library →
-              </Link>
+                Start Practice Test →
+              </button>
             </div>
           ) : null}
 
@@ -379,7 +582,8 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </button>
 
             <span className="label">
-              {sceneIdx + 1} / {scenes.length}
+              Scene {sceneIdx + 1} / {scenes.length} · Checks {checkpointsAnsweredCount}/
+              {totalCheckpoints}
             </span>
 
             {canNext ? (
@@ -393,10 +597,15 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => setShowQuizPanel(true)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+                disabled={!practiceUnlocked}
+                onClick={() => {
+                  if (practiceUnlocked) setShowPracticePanel(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Take the quiz ({answeredCount}/{lesson.questions.length}) →
+                {practiceUnlocked
+                  ? `Start Practice Test (${practiceAnsweredCount}/${practiceQuestions.length}) →`
+                  : `Answer checks (${checkpointsAnsweredCount}/${totalCheckpoints}) to unlock Practice`}
               </button>
             )}
           </div>

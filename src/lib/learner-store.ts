@@ -1,6 +1,7 @@
 "use client";
 
-import type { LearnerProfile, LessonProgress, ProgressStatus, SavedWord } from "./types";
+import type { LearnerProfile, LessonProgress, MedalTier, ProgressStatus, SavedWord } from "./types";
+import { computeMedal, higherMedal, MEDAL_THRESHOLDS } from "./quiz";
 
 const REGISTRY_KEY = "ms-accounts-v1";
 const ACTIVE_KEY = "ms-active-user-v1";
@@ -118,7 +119,9 @@ export function subscribeLearnerState(cb: () => void): () => void {
   };
 }
 
-async function postToSheet(payload: Record<string, unknown>): Promise<{ mode?: string; data?: Record<string, unknown> } | null> {
+async function postToSheet(
+  payload: Record<string, unknown>,
+): Promise<{ mode?: string; data?: Record<string, unknown> } | null> {
   try {
     const res = await fetch("/api/sheet", {
       method: "POST",
@@ -138,19 +141,36 @@ export async function checkUsernameAvailable(rawUsername: string): Promise<boole
   const key = normaliseUsername(rawUsername);
   if (!key) return false;
 
-  // Check remote Apps Script DB if configured
-  try {
-    const res = await fetch(`/api/sheet?action=check_username&username=${encodeURIComponent(key)}`);
-    const json = (await res.json()) as { mode?: string; data?: { exists?: boolean } };
-    if (json.mode === "sheet" && json.data && typeof json.data.exists === "boolean") {
-      return !json.data.exists;
-    }
-  } catch {
-    // Fall back to local registry
+  const reg = readRegistry();
+  if (Object.prototype.hasOwnProperty.call(reg, key)) {
+    return false;
   }
 
-  const reg = readRegistry();
-  return !Object.prototype.hasOwnProperty.call(reg, key);
+  // Also check remote Apps Script DB if configured
+  try {
+    const res = await fetch(`/api/sheet?action=learner&username=${encodeURIComponent(key)}`);
+    const json = (await res.json()) as {
+      mode?: string;
+      data?: {
+        exists?: boolean;
+        progress?: unknown[];
+        saved_words?: unknown[];
+      };
+    };
+    if (json.mode === "sheet" && json.data) {
+      if (typeof json.data.exists === "boolean") {
+        return !json.data.exists;
+      }
+      const hasRemoteHistory =
+        (Array.isArray(json.data.progress) && json.data.progress.length > 0) ||
+        (Array.isArray(json.data.saved_words) && json.data.saved_words.length > 0);
+      if (hasRemoteHistory) return false;
+    }
+  } catch {
+    // Fall back to local registry check above
+  }
+
+  return true;
 }
 
 /**
@@ -185,7 +205,12 @@ export async function registerUsername(
   writeRegistry(reg);
   writeActiveKey(key);
 
-  await postToSheet({ action: "register", username: display });
+  await postToSheet({
+    action: "register",
+    learnerId: display,
+    username: display,
+    nickname: display,
+  });
   return { ok: true, profile: { username: display } };
 }
 
@@ -209,17 +234,34 @@ export async function signInUsername(
       mode?: string;
       data?: {
         exists?: boolean;
-        profile?: LearnerProfile;
+        profile?: { username?: string; nickname?: string; learnerId?: string };
         progress?: LessonProgress[];
       };
     };
     if (json.mode === "sheet" && json.data) {
-      if (json.data.exists === false) {
-        return { ok: false, error: `Username "${display}" was not found. Create it first.` };
+      const hasLocal = Boolean(reg[key]);
+      const hasRemoteProgress = Array.isArray(json.data.progress) && json.data.progress.length > 0;
+      if (json.data.exists === false || (!hasLocal && !hasRemoteProgress && json.data.exists !== true)) {
+        return { ok: false, error: `Username "${display}" was not found. Switch to "Create username" to register it.` };
       }
-      const existing = reg[key] ?? { username: json.data.profile?.username ?? display, progress: {}, savedWords: {} };
+      const resolvedName =
+        json.data.profile?.nickname ?? json.data.profile?.username ?? json.data.profile?.learnerId ?? display;
+      const existing = reg[key] ?? { username: resolvedName, progress: {}, savedWords: {} };
       for (const p of json.data.progress ?? []) {
-        existing.progress[p.passage_code] = p;
+        const prev = existing.progress[p.passage_code];
+        const mergedScore =
+          p.quiz_score != null
+            ? prev?.quiz_score != null
+              ? Math.max(prev.quiz_score, p.quiz_score)
+              : p.quiz_score
+            : (prev?.quiz_score ?? null);
+        existing.progress[p.passage_code] = {
+          ...prev,
+          ...p,
+          quiz_score: mergedScore,
+          medal: higherMedal(prev?.medal, mergedScore != null ? computeMedal(mergedScore) : null),
+          checkpoints_completed: prev?.checkpoints_completed || p.status === "done",
+        };
       }
       reg[key] = existing;
       writeRegistry(reg);
@@ -251,11 +293,17 @@ function getOrCreateBucket(): { reg: Record<string, AccountBucket>; key: string;
   return { reg, key, bucket: reg[key] };
 }
 
+function deriveThemeCode(passageCode: string): string {
+  const prefix = passageCode.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+  return prefix || "GEN";
+}
+
 export function recordLessonProgress(
   passageCode: string,
   status: ProgressStatus,
   quizScore?: number | null,
 ): void {
+  if (!passageCode) return;
   const { reg, key, bucket } = getOrCreateBucket();
   const prev = bucket.progress[passageCode];
   const bestScore =
@@ -265,22 +313,122 @@ export function recordLessonProgress(
         : quizScore
       : (prev?.quiz_score ?? null);
   const finalStatus: ProgressStatus = prev?.status === "done" ? "done" : status;
+  const bestMedal = higherMedal(prev?.medal, bestScore != null ? computeMedal(bestScore) : null);
 
   bucket.progress[passageCode] = {
+    ...prev,
     passage_code: passageCode,
     status: finalStatus,
     quiz_score: bestScore,
+    medal: bestMedal,
+    updated_at: new Date().toISOString(),
+  };
+  writeRegistry(reg);
+
+  // Only post remote Learn open once per lesson first visit so we don't spam Attempts on every render
+  if (key !== GUEST_KEY && !prev) {
+    void postToSheet({
+      action: "progress",
+      learnerId: bucket.username,
+      username: bucket.username,
+      themeCode: deriveThemeCode(passageCode),
+      passageCode,
+      passage_code: passageCode,
+      section: "Learn",
+      status: finalStatus,
+      quiz_score: bestScore,
+      score: bestScore,
+      completed: false,
+    });
+  }
+}
+
+/**
+ * Marks all inline Learn scene checkpoints complete for a lesson, permanently unlocking
+ * the Practice tab for this learner and syncing `Section: "Learn"` to Apps Script.
+ */
+export function recordCheckpointsCompleted(passageCode: string): void {
+  if (!passageCode) return;
+  const { reg, key, bucket } = getOrCreateBucket();
+  const prev = bucket.progress[passageCode];
+  if (prev?.checkpoints_completed) return;
+
+  bucket.progress[passageCode] = {
+    ...prev,
+    passage_code: passageCode,
+    status: prev?.status === "done" ? "done" : "reading",
+    quiz_score: prev?.quiz_score ?? null,
+    medal: prev?.medal ?? null,
+    checkpoints_completed: true,
     updated_at: new Date().toISOString(),
   };
   writeRegistry(reg);
 
   if (key !== GUEST_KEY) {
     void postToSheet({
-      action: "progress",
+      action: "saveProgress",
+      learnerId: bucket.username,
       username: bucket.username,
+      themeCode: deriveThemeCode(passageCode),
+      passageCode,
       passage_code: passageCode,
+      section: "Learn",
+      status: "reading",
+      completed: true,
+    });
+  }
+}
+
+/**
+ * Records a 10-question Practice Test submission (or a retry-missed update).
+ * - Keeps highest `quiz_score` and highest `medal` (Gold 100%, Silver >=80%, Bronze >=70%).
+ * - Marks lesson `"done"` once best score reaches Bronze (>=70%).
+ * - Stores `missed_question_ids` so incorrect/imperfect items stay marked for repeated practice.
+ */
+export function recordPracticeAttempt(
+  passageCode: string,
+  result: { percentage: number; medal: MedalTier; missedIds: string[] },
+): void {
+  if (!passageCode) return;
+  const { reg, key, bucket } = getOrCreateBucket();
+  const prev = bucket.progress[passageCode];
+
+  const bestScore =
+    prev?.quiz_score != null ? Math.max(prev.quiz_score, result.percentage) : result.percentage;
+  const bestMedal = higherMedal(prev?.medal, result.medal ?? computeMedal(bestScore));
+  const passed = bestScore >= MEDAL_THRESHOLDS.bronze;
+  const finalStatus: ProgressStatus = prev?.status === "done" || passed ? "done" : "reading";
+  const attempts = (prev?.attempts ?? 0) + 1;
+
+  bucket.progress[passageCode] = {
+    ...prev,
+    passage_code: passageCode,
+    status: finalStatus,
+    quiz_score: bestScore,
+    medal: bestMedal,
+    attempts,
+    checkpoints_completed: true,
+    missed_question_ids: result.missedIds,
+    updated_at: new Date().toISOString(),
+  };
+  writeRegistry(reg);
+
+  if (key !== GUEST_KEY) {
+    void postToSheet({
+      action: "saveProgress",
+      learnerId: bucket.username,
+      username: bucket.username,
+      themeCode: deriveThemeCode(passageCode),
+      passageCode,
+      passage_code: passageCode,
+      section: "Practise",
       status: finalStatus,
+      score: bestScore,
+      scorePercent: bestScore,
       quiz_score: bestScore,
+      medal: bestMedal,
+      attempts,
+      completed: finalStatus === "done",
     });
   }
 }
@@ -293,9 +441,12 @@ export function saveLearnerWord(word: SavedWord): void {
   if (key !== GUEST_KEY) {
     void postToSheet({
       action: "save_word",
+      learnerId: bucket.username,
       username: bucket.username,
       concept_id: word.concept_id,
+      vocabId: word.concept_id,
       passage_code: word.passage_code,
+      passageCode: word.passage_code,
       box: word.box,
       next_review_at: word.next_review_at,
     });
@@ -310,6 +461,7 @@ export function removeLearnerWord(conceptId: string): void {
   if (key !== GUEST_KEY) {
     void postToSheet({
       action: "remove_word",
+      learnerId: bucket.username,
       username: bucket.username,
       concept_id: conceptId,
     });

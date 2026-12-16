@@ -96,6 +96,8 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
             wordCount: l.word_count,
             status: p?.status ?? "unread",
             quizScore: p?.quiz_score ?? null,
+            medal: p?.medal ?? null,
+            missedCount: p?.missed_question_ids?.length ?? 0,
             cover: l.cover_style,
           };
         });

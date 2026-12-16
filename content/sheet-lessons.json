@@ -82,7 +82,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=TjPFZaMe2yw",
       "media_caption": "(213) 3 tips on how to study effectively - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (EDU01). Reference video: https://www.youtube.com/watch?v=TjPFZaMe2yw",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (EDU01). Reference video: https://www.youtube.com/watch?v=TjPFZaMe2yw",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -202,6 +202,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: Struggling to recall activates related knowledge networks, helping the brain integrate the right answer more deeply when revealed"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "EDU01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, trainee surgeons learned to \"stitch arteries.\" What does \"stitch\" mean in this context?",
+          "options": [
+            "Sew or join tissue/blood vessels together",
+            "Cut open a blood vessel",
+            "Measure blood pressure",
+            "Bandage an arm"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Stitch means to sew up a wound or blood vessel using surgical thread."
+        },
+        {
+          "id": "EDU01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Rereading notes creates a \"false sense of mastery.\" What does \"mastery\" mean?",
+          "options": [
+            "Complete command or thorough understanding",
+            "Temporary confusion",
+            "Slow memorization",
+            "Physical exhaustion"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Mastery refers to comprehensive knowledge or skill in a subject."
+        },
+        {
+          "id": "EDU01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which word from the passage means \"studying intensively right before an exam\"?",
+          "options": [
+            "Cramming",
+            "Interleaving",
+            "Retrieving",
+            "Highlighting"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Cram means to study large amounts of information in a short time right before a test."
+        },
+        {
+          "id": "EDU01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "New facts move directly into permanent storage in the hippocampus during study sessions.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "New facts first fire temporary networks in the hippocampus before gradually moving into long-term storage in the neocortex."
+        },
+        {
+          "id": "EDU01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "In Scene 2, struggling for an answer activates related knowledge and helps the brain wire in the correct answer.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Activate means to trigger or stimulate, and \"wire in\" means to connect deeply into neural pathways."
+        },
+        {
+          "id": "EDU01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from the passage: New facts first fire _______ neuron networks in the hippocampus before moving to long-term storage.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "temporary",
+          "points": 1,
+          "explanation": "Temporary describes something lasting for only a limited period of time."
+        },
+        {
+          "id": "EDU01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a phrasal verb from the passage: Spreading practice across four weeks gives the sleeping brain offline time to _______ the skill _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "lock in",
+          "points": 1,
+          "explanation": "Lock in means to fix or secure knowledge permanently in memory."
+        },
+        {
+          "id": "EDU01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Put the stages of effective memory formation in order:",
+          "options": [
+            "Sleeping brain processes offline",
+            "Temporary networks fire in hippocampus",
+            "Long-term storage in neocortex",
+            "Active recall challenges the brain"
+          ],
+          "correct_order": [
+            "Temporary networks fire in hippocampus",
+            "Active recall challenges the brain",
+            "Sleeping brain processes offline",
+            "Long-term storage in neocortex"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Memory consolidation moves from temporary hippocampal firing through active recall and sleep into long-term neocortex storage."
+        },
+        {
+          "id": "EDU01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why does mixing multiple topics together (interleaving) improve learning compared to drilling just one topic? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Briefly forgetting and retrieving ideas strengthens recall and highlights differences between similar concepts | Wording (3 pts): Full sentence using passage vocabulary (e.g., briefly, retrieve, sharpen, differ)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining retrieval and concept differentiation + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "EDU01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "What single change allowed the winning group of trainee surgeons to outperform the other group a month later? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Spreading practice across four weeks instead of cramming in one day gave sleeping brains time to consolidate the skill | Wording (3 pts): Full sentence using passage vocabulary (e.g., trainee, spread, cramming, lock in)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining spaced practice over four weeks and sleep + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -247,7 +405,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=RQW3zC5QaY4",
       "media_caption": "What do all languages have in common? - Cameron Morin - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (EDU02). Reference video: https://www.youtube.com/watch?v=RQW3zC5QaY4",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (EDU02). Reference video: https://www.youtube.com/watch?v=RQW3zC5QaY4",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -367,6 +525,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: No single universal grammar rule—not even recursion—went unchallenged across diverse languages, yet the search proved our brains are biologically equipped for language rather than blank slates"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "EDU02-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, young children can \"invent brand-new sentences.\" What does \"invent\" mean here?",
+          "options": [
+            "Create or produce something original",
+            "Memorize word for word",
+            "Translate from a dictionary",
+            "Copy from adults"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Invent here means generating novel sentences never heard before."
+        },
+        {
+          "id": "EDU02-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "When Chomsky's rules faced \"pushback,\" what did he encounter?",
+          "options": [
+            "Resistance or criticism from other researchers",
+            "Immediate worldwide agreement",
+            "Funding from governments",
+            "Translation errors"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Pushback means opposition or critical resistance to an idea."
+        },
+        {
+          "id": "EDU02-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which verb in Scene 4 means \"to completely defeat or replace an established theory\"?",
+          "options": [
+            "Overturn",
+            "Nest",
+            "Vary",
+            "Emerge"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Overturn means to abolish, invalidate, or reverse a previously accepted belief."
+        },
+        {
+          "id": "EDU02-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "According to Scene 3, linguists confirmed that the Amazonian language Pirahã uses complex recursive sentences.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "In 2005, linguists studying Pirahã reported that it appeared to contain no recursive structures at all."
+        },
+        {
+          "id": "EDU02-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "In Scene 2, languages \"vary\" on whether speakers must state a sentence's subject aloud, meaning they differ in that rule.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Vary means to differ or change across different cases or languages."
+        },
+        {
+          "id": "EDU02-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from the passage: In the early 1950s, _______ Noam Chomsky proposed Universal Grammar.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "linguist",
+          "points": 1,
+          "explanation": "A \"linguist\" is a scientist who studies human language and its structure."
+        },
+        {
+          "id": "EDU02-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a two-word phrase from Scene 4: Behaviorism was the old belief that human minds start as _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "blank slates",
+          "points": 1,
+          "explanation": "A \"blank slate\" refers to a mind without innate, built-in knowledge or rules."
+        },
+        {
+          "id": "EDU02-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order Chomsky's theoretical revisions from earliest to latest:",
+          "options": [
+            "Introduced principles and parameters",
+            "Proposed Universal Grammar",
+            "Proposed recursion rule",
+            "Mapped syntax trees"
+          ],
+          "correct_order": [
+            "Proposed Universal Grammar",
+            "Mapped syntax trees",
+            "Introduced principles and parameters",
+            "Proposed recursion rule"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Chomsky proposed Universal Grammar in the 1950s, used syntax trees, introduced principles and parameters in the 1980s, and proposed recursion in the early 2000s."
+        },
+        {
+          "id": "EDU02-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How did Chomsky's theory change scientists' view of human minds compared to behaviorism? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): It rejected the idea that minds start empty and showed genes build biological machinery for language | Wording (3 pts): Full sentence using passage vocabulary (e.g., overturn, blank slates, biologically, hardwired)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for contrasting innate biological capacity with blank-slate behaviorism + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "EDU02-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why did the Amazonian language Pirahã challenge Chomsky's 2000s hypothesis, and how are newly documented languages affecting linguistics? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Pirahã appeared to lack recursive structures, and newly documented languages continue reshaping linguistics | Wording (3 pts): Full sentence using passage vocabulary (e.g., recursion, nest, documented, reshape)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining Pirahã's lack of recursion and ongoing linguistic research + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -418,7 +734,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=A4cPmHGegKI",
       "media_caption": "MediaCaption 1: \"How greenhouse gases trap heat\": Mặt Trời → Trái Đất → nhiệt bức xạ lên → lớp khí nhà kính giữ lại một phần, một phần thoát ra ngoài. Tôi sẽ vẽ SVG khi sang bước media.\nMediaCaption 2: \"Where a carbon footprint comes from\": ba nguồn (điện, giao thông, thức ăn và rác) dẫn vào một ô \"carbon footprint\".",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (ENV01). Reference video: https://www.youtube.com/watch?v=A4cPmHGegKI",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (ENV01). Reference video: https://www.youtube.com/watch?v=A4cPmHGegKI",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -538,6 +854,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: Many small choices add up because footprints are shared across a community"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "ENV01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, greenhouse gases \"trap heat.\" What does \"trap\" mean?",
+          "options": [
+            "Hold and prevent from escaping",
+            "Cool down rapidly",
+            "Reflect into deep space",
+            "Turn into liquid"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Trap means to catch and retain heat inside Earth's atmosphere."
+        },
+        {
+          "id": "ENV01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "When organisms die, \"decomposers\" release carbon back into the air. What is a decomposer?",
+          "options": [
+            "An organism that breaks down dead matter",
+            "A machine that burns fossil fuels",
+            "A layer of atmospheric gas",
+            "A type of solar panel"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Decomposers (such as fungi and bacteria) break down dead organisms and return carbon to the air."
+        },
+        {
+          "id": "ENV01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which noun in Scene 4 refers to household electrical devices like refrigerators or lamps?",
+          "options": [
+            "Appliances",
+            "Landfills",
+            "Emissions",
+            "Ecosystems"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Appliances are devices or machines designed to perform specific household tasks."
+        },
+        {
+          "id": "ENV01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Natural greenhouse gases are harmful in any amount and prevent life on Earth.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "Greenhouse gases naturally trap heat and keep Earth warm enough for life; only extra human-released gases cause unnatural warming."
+        },
+        {
+          "id": "ENV01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Wasted food buried in landfills generates methane, a potent greenhouse gas.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Landfills are waste disposal sites, and decomposing food waste there generates methane."
+        },
+        {
+          "id": "ENV01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 2: Plants _______ carbon dioxide from the air via photosynthesis.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "absorb",
+          "points": 1,
+          "explanation": "Absorb means to take in or soak up a substance."
+        },
+        {
+          "id": "ENV01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 5: Small, _______ choices significantly lower a community's carbon footprint.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "collective",
+          "points": 1,
+          "explanation": "Collective means done by people acting together as a group."
+        },
+        {
+          "id": "ENV01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Put the steps of the natural carbon cycle in order:",
+          "options": [
+            "Organisms die",
+            "Plants absorb carbon dioxide",
+            "Decomposers release carbon back",
+            "Animals eat plants"
+          ],
+          "correct_order": [
+            "Plants absorb carbon dioxide",
+            "Animals eat plants",
+            "Organisms die",
+            "Decomposers release carbon back"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Carbon moves from the atmosphere into plants, then to animals, and returns via decomposers after death."
+        },
+        {
+          "id": "ENV01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why are greenhouse gas emissions measured in tonnes of carbon dioxide equivalent (CO₂e)? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Different gases trap different amounts of heat, so CO₂e standardizes them for fair comparison | Wording (3 pts): Full sentence using passage vocabulary (e.g., trap, emission, varying)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining differing heat-trapping potency and fair comparison + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "ENV01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How do burning fossil fuels and deforestation disrupt Earth's natural carbon balance? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Burning fossil fuels rapidly adds stored carbon while deforestation removes trees that absorb it, overflowing the atmosphere | Wording (3 pts): Full sentence using passage vocabulary (e.g., fossil fuels, absorb, overflow)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining both extra emissions and reduced absorption + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -583,7 +1057,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=Pz6AQXQGupQ",
       "media_caption": "(213) Where we get our fresh water - Christiana Z. Peppard - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (ENV02). Reference video: https://www.youtube.com/watch?v=Pz6AQXQGupQ",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (ENV02). Reference video: https://www.youtube.com/watch?v=Pz6AQXQGupQ",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -703,6 +1177,162 @@
           "correct_index": 1,
           "explanation": "Correct answer: Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial, and local groundwater management"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "ENV02-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, most fresh water \"cannot simply be scooped up.\" What does \"scoop up\" mean here?",
+          "options": [
+            "Easily collected or gathered directly",
+            "Boiled for drinking",
+            "Frozen into ice",
+            "Pumped into the ocean"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Scoop up means to pick up or gather something quickly and easily."
+        },
+        {
+          "id": "ENV02-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 2, groundwater rests in \"rock crevices and deep caverns.\" What are crevices?",
+          "options": [
+            "Narrow cracks or openings in rock",
+            "Underground rivers of lava",
+            "Frozen mountain peaks",
+            "Man-made water pipes"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Crevices are narrow fissures or cracks in rock formations."
+        },
+        {
+          "id": "ENV02-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which verb in Scene 3 means \"rose or increased rapidly\"?",
+          "options": [
+            "Soared",
+            "Survived",
+            "Rested",
+            "Combined"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Soar means to rise or increase dramatically in level or amount."
+        },
+        {
+          "id": "ENV02-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "All visible rivers, streams, and great lakes combined make up nearly 30% of Earth's fresh water.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "Visible rivers, streams, and lakes make up just 0.3% of fresh water; nearly 30% is underground groundwater."
+        },
+        {
+          "id": "ENV02-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Household habits like drinking, cooking, and bathing account for only 8% of global freshwater use.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Account for means to constitute or represent a specific share (8%)."
+        },
+        {
+          "id": "ENV02-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 2: Up to 70% of Earth's fresh water is locked away in polar ice caps and _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "glaciers",
+          "points": 1,
+          "explanation": "Glaciers are massive, slow-moving bodies of ice formed on land."
+        },
+        {
+          "id": "ENV02-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 4: Agriculture _______ roughly 70% of global fresh water.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "consumes",
+          "points": 1,
+          "explanation": "Consume means to use up a resource."
+        },
+        {
+          "id": "ENV02-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order Earth's freshwater reservoirs from largest to smallest:",
+          "options": [
+            "Underground groundwater",
+            "Visible rivers and lakes",
+            "Polar ice caps and glaciers"
+          ],
+          "correct_order": [
+            "Polar ice caps and glaciers",
+            "Underground groundwater",
+            "Visible rivers and lakes"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Ice caps/glaciers hold ~70%, groundwater holds ~30%, and surface rivers/lakes hold just 0.3%."
+        },
+        {
+          "id": "ENV02-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why is invisible groundwater described as \"civilization's quiet lifeline\"? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Groundwater holds nearly 30% of fresh water underground, far more than the 0.3% in visible rivers and lakes | Wording (3 pts): Full sentence using passage vocabulary (e.g., crevices, caverns, visible, lifeline)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for comparing underground storage (~30%) with surface water (0.3%) + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "ENV02-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Which two sectors consume 92% of global fresh water, and what drives agricultural demand even higher? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Industry uses 22% and agriculture uses 70%, driven higher when rising wealth increases meat-heavy diets | Wording (3 pts): Full sentence using passage vocabulary (e.g., manufacture, consume, soar)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for identifying industry (22%), agriculture (70%), and meat-heavy diets + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -748,7 +1378,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=poE_nNW9-yk",
       "media_caption": "(213) The infamous and ingenious Ho Chi Minh Trail - Cameron Paterson - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (HIS01). Reference video: https://www.youtube.com/watch?v=poE_nNW9-yk",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (HIS01). Reference video: https://www.youtube.com/watch?v=poE_nNW9-yk",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -868,6 +1498,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: Forest-canopy routes, dispersed detours, night driving with lookouts, and rapid community road repairs"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "HIS01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, the Ho Chi Minh Trail was a \"decisive factor\" in the war effort. What does \"decisive\" mean?",
+          "options": [
+            "Crucial in determining the final outcome",
+            "Completely hidden from everyone",
+            "Easy to destroy in one strike",
+            "Temporary and unimportant"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Decisive means having the power to settle an issue or determine a critical outcome."
+        },
+        {
+          "id": "HIS01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Soldiers marched for six months under the jungle \"canopy.\" What is a canopy?",
+          "options": [
+            "The high leafy roof formed by tree branches",
+            "A type of military truck",
+            "An underground tunnel",
+            "A mountain river crossing"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Canopy refers to the upper layer of leaves and branches in a forest that conceals the ground below."
+        },
+        {
+          "id": "HIS01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which noun in Scene 4 describes the cleverness and inventiveness used to repair bombed roads?",
+          "options": [
+            "Ingenuity",
+            "Deception",
+            "Terrain",
+            "Ration"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Ingenuity means the quality of being clever, original, and inventive in solving problems."
+        },
+        {
+          "id": "HIS01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "The Ho Chi Minh Trail was a single straight paved highway built through Vietnam.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "It was never a single exposed highway, but a branching web of jungle footpaths, dirt roads, and river crossings."
+        },
+        {
+          "id": "HIS01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Forces used deception to lure aircraft into bombing rocky mountainsides to create instant crushed gravel.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Lure means to tempt or trick an opponent into moving toward a specific target."
+        },
+        {
+          "id": "HIS01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 2: Soldiers endured malaria, hunger, and dense rainforest _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "terrain",
+          "points": 1,
+          "explanation": "Terrain refers to a stretch of land and its physical features."
+        },
+        {
+          "id": "HIS01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 3: Continuous expansion and detours eventually _______ that six-month journey to just one week.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "shrank",
+          "points": 1,
+          "explanation": "Shrank (past tense of shrink) means became smaller or shorter in duration."
+        },
+        {
+          "id": "HIS01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order the Ho Chi Minh Trail's development chronologically:",
+          "options": [
+            "Widened for night truck convoys",
+            "Started as mountain footpaths",
+            "Detours cut trip to one week",
+            "Six-month treks under canopy"
+          ],
+          "correct_order": [
+            "Started as mountain footpaths",
+            "Six-month treks under canopy",
+            "Widened for night truck convoys",
+            "Detours cut trip to one week"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "The trail began in 1959 as foot tracks, required six-month treks, was widened for trucks by 1965, and was eventually cut to a one-week journey."
+        },
+        {
+          "id": "HIS01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How did night convoys avoid air strikes as heavy bombing intensified after 1965? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Drivers traveled mainly at night or early dawn while lookouts watched the sky for enemy aircraft | Wording (3 pts): Full sentence using passage vocabulary (e.g., convoy, intensify, lookout)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining night/dawn travel and sky lookouts + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "HIS01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How did local village teams and forces quickly repair bomb damage along the trail? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Villagers used wooden doors and beds to bridge craters, and forces tricked bombers into blasting rocks for gravel | Wording (3 pts): Full sentence using passage vocabulary (e.g., ingenuity, crater, lure)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining bridging craters and luring bombers to create gravel + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -913,7 +1701,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=wgbV6DLVezo",
       "media_caption": "(213) How exactly does binary code work? - José Américo N L F de Freitas - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (MAT01). Reference video: https://www.youtube.com/watch?v=wgbV6DLVezo",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (MAT01). Reference video: https://www.youtube.com/watch?v=wgbV6DLVezo",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -1042,6 +1830,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: Because billions of reliable on/off switches can encode numbers, text, color intensities, and sound snapshots whenever paired with clear rulebooks"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "MAT01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, transistors are \"microscopic switches.\" What does \"microscopic\" mean?",
+          "options": [
+            "So tiny they can only be seen with a microscope",
+            "Powered by solar batteries",
+            "Made of liquid crystal",
+            "Visible across a room"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Microscopic means extremely small and invisible to the naked eye."
+        },
+        {
+          "id": "MAT01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Even when electrical voltage \"wobbles\" slightly, two states keep data storage \"rock-solid.\" What does \"wobble\" mean?",
+          "options": [
+            "Fluctuate or shake slightly",
+            "Shut down completely",
+            "Double in speed",
+            "Melt from heat"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Wobble means to move or vary unsteadily from side to side."
+        },
+        {
+          "id": "MAT01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which verb in Scene 4 means \"cuts out or reduces unnecessary data\"?",
+          "options": [
+            "Trims",
+            "Flips",
+            "Guides",
+            "Equals"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Trim means to reduce or remove excess parts to make something smaller or neater."
+        },
+        {
+          "id": "MAT01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "The binary string 01010100 always means the letter \"T\" regardless of the rule or context used.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "A binary sequence has no fixed meaning on its own; in base-2 math it equals 84, while under UTF-8 text rules it represents \"T\"."
+        },
+        {
+          "id": "MAT01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Run-length encoding reduces file size by eliminating repetition when identical pixels sit side by side.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Repetition refers to the recurring pattern of identical data values (such as 30 green pixels in a row)."
+        },
+        {
+          "id": "MAT01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 2: A binary sequence has no fixed meaning on its own—rules supply the _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "context",
+          "points": 1,
+          "explanation": "Context refers to the surrounding rules or framework that determine meaning."
+        },
+        {
+          "id": "MAT01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 3: For sound, pulse-code modulation takes up to 44,000 _______ snapshots per second.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "amplitude",
+          "points": 1,
+          "explanation": "Amplitude measures the strength or height of a sound wave at a given moment."
+        },
+        {
+          "id": "MAT01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Put the steps of digital audio playback in order:",
+          "options": [
+            "Binary guides speaker vibrations",
+            "Capture sound amplitude snapshots",
+            "Listeners hear reconstructed sound",
+            "Store snapshots as binary digits"
+          ],
+          "correct_order": [
+            "Capture sound amplitude snapshots",
+            "Store snapshots as binary digits",
+            "Binary guides speaker vibrations",
+            "Listeners hear reconstructed sound"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Audio is sampled as amplitude snapshots, encoded in binary, and decoded to drive speaker vibrations."
+        },
+        {
+          "id": "MAT01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why do computers rely on just two voltage states (high and low) instead of ten? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Using only two states keeps data reliable even when electrical voltage fluctuates slightly | Wording (3 pts): Full sentence using passage vocabulary (e.g., microscopic, flip, voltage, wobbles, rock-solid)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining error resistance against voltage fluctuations + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "MAT01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How does run-length encoding compress repeated visual data without leaving binary format? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Instead of recording thirty identical pixels separately, it stores \"30 green\" once in 1s and 0s | Wording (3 pts): Full sentence using passage vocabulary (e.g., trim, repetition, identical)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining counting consecutive pixels in binary + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -1052,7 +1998,7 @@
       "short_title": "The Secret Inside the Trumpet: How does it make sounds?",
       "author": "English Across Subjects",
       "word_count": 334,
-      "body_markdown": "Scene 1: Before a school concert, a shiny trumpet rests on a chair. Many people think that its special sound comes from the metal. However, the metal does not start the sound. In fact, if a beginner simply blows into this musical instrument, there may be only a rush of air. So where does the sound start?\n\nScene 2: The answer is the lips. First, a trumpet player presses them together and pushes air through. As a result, the air forces the lips open, and then they close again. This happens so quickly that the muscles cannot be moving them each time. Instead, the lips keep swinging because of their own stretch and the moving air. The small puffs of air then pass through the cup-shaped mouthpiece.\n\nScene 3: Once the buzz enters the trumpet, the air inside the tube starts to vibrate and creates a pitch. Some of the sound leaves the instrument, but some travels back towards the lips. This returning wave helps the lips vibrate at certain speeds. Therefore, the tube prefers certain notes, called the harmonic series. By tightening the lips, a player can jump to a higher note without changing the length of the tube.\n\nScene 4: Even so, some notes are still missing. This is where the three valves help. When a valve is pressed, the air takes a longer road through extra tubing, so the note becomes lower. Pressing more than one valve can make the road even longer. A trombone has the same need, but it usually solves it with a slide instead.\n\nScene 5: All these parts come together on stage, where the bell helps the souand reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
+      "body_markdown": "Scene 1: Before a school concert, a shiny trumpet rests on a chair. Many people think that its special sound comes from the metal. However, the metal does not start the sound. In fact, if a beginner simply blows into this musical instrument, there may be only a rush of air. So where does the sound start?\n\nScene 2: The answer is the lips. First, a trumpet player presses them together and pushes air through. As a result, the air forces the lips open, and then they close again. This happens so quickly that the muscles cannot be moving them each time. Instead, the lips keep swinging because of their own stretch and the moving air. The small puffs of air then pass through the cup-shaped mouthpiece.\n\nScene 3: Once the buzz enters the trumpet, the air inside the tube starts to vibrate and creates a pitch. Some of the sound leaves the instrument, but some travels back towards the lips. This returning wave helps the lips vibrate at certain speeds. Therefore, the tube prefers certain notes, called the harmonic series. By tightening the lips, a player can jump to a higher note without changing the length of the tube.\n\nScene 4: Even so, some notes are still missing. This is where the three valves help. When a valve is pressed, the air takes a longer road through extra tubing, so the note becomes lower. Pressing more than one valve can make the road even longer. A trombone has the same need, but it usually solves it with a slide instead.\n\nScene 5: All these parts come together on stage, where the bell helps the sound reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
       "scenes": [
         {
           "index": 1,
@@ -1081,7 +2027,7 @@
         {
           "index": 5,
           "title": "Scene 5",
-          "text": "All these parts come together on stage, where the bell helps the souand reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
+          "text": "All these parts come together on stage, where the bell helps the sound reach the whole hall. During a music competition, a talented participant must control air, lips and valves at once while every judge listens. After the live performance, someone may upload a video to social media, where a comment might ask, \"How can three buttons do all that?\" The answer is that the buttons do not work alone.",
           "diagram_ref": "Visual placeholder for Scene 5"
         }
       ],
@@ -1093,7 +2039,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=IYHfiQ4R7Bs&list=PLtx-qUNKJwDzLj4inj3BaYgT_iY5tOqg3&index=9",
       "media_caption": "Pitch and vibration: faster vibration gives a higher note; a longer trumpet tube gives a lower note.",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI01). Reference video: https://www.youtube.com/watch?v=IYHfiQ4R7Bs&list=PLtx-qUNKJwDzLj4inj3BaYgT_iY5tOqg3&index=9",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (SCI01). Reference video: https://www.youtube.com/watch?v=IYHfiQ4R7Bs&list=PLtx-qUNKJwDzLj4inj3BaYgT_iY5tOqg3&index=9",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -1219,6 +2165,164 @@
           "correct_index": null,
           "explanation": "Correct order: Lips → mouthpiece → tubing → bell"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "SCI01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 2, the lips keep swinging because of their own \"stretch\" and the moving air. What does \"stretch\" mean here?",
+          "options": [
+            "Elasticity or ability to spring back",
+            "Metal thickness",
+            "Loudness on stage",
+            "Length of the tubing"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Stretch refers to the natural elastic tension of the player's lips."
+        },
+        {
+          "id": "SCI01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "How can a trumpet player jump to a higher note without pressing any valves?",
+          "options": [
+            "By tightening the lips",
+            "By polishing the metal",
+            "By shortening the bell",
+            "By blowing cold air"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Tightening increases lip tension so the lips vibrate faster, producing a higher harmonic note."
+        },
+        {
+          "id": "SCI01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which noun in Scene 5 refers to the wide, flared opening at the end of a trumpet?",
+          "options": [
+            "Bell",
+            "Valve",
+            "Mouthpiece",
+            "Slide"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "The \"bell\" is the flared end of a brass instrument that projects sound out into the room."
+        },
+        {
+          "id": "SCI01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "A trumpet's special musical sound begins because the shiny metal vibrates when a beginner blows into it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "The metal does not start the sound; the sound begins when the player's lips buzz against each other as air passes through."
+        },
+        {
+          "id": "SCI01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Pressing a valve sends air through extra tubing, making the air path longer and the note lower.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Tubing is the system of pipes inside the trumpet; longer tubing produces a lower pitch."
+        },
+        {
+          "id": "SCI01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 5: During a music _______, a talented participant must control air, lips, and valves at once.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "competition",
+          "points": 1,
+          "explanation": "A \"competition\" is an event or contest in which participants perform to be evaluated by judges."
+        },
+        {
+          "id": "SCI01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 5: After the live _______, someone may upload a video to social media.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "performance",
+          "points": 1,
+          "explanation": "A \"performance\" is an act of presenting music or drama before an audience."
+        },
+        {
+          "id": "SCI01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order the physical chain that produces a trumpet note:",
+          "options": [
+            "Air vibrates inside tubing",
+            "Player blows through pressed lips",
+            "Bell projects sound across hall",
+            "Lips buzz into mouthpiece"
+          ],
+          "correct_order": [
+            "Player blows through pressed lips",
+            "Lips buzz into mouthpiece",
+            "Air vibrates inside tubing",
+            "Bell projects sound across hall"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Sound originates at the vibrating lips, enters the mouthpiece, resonates in the tube, and exits through the bell."
+        },
+        {
+          "id": "SCI01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How do a trumpet's three valves lower the musical pitch of a note? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Pressing a valve redirects air through extra tubing, lengthening the air path to produce a lower note | Wording (3 pts): Full sentence using passage vocabulary (e.g., tubing, stretch, tighten)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining longer air path through extra tubing + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "SCI01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How does a trombone change notes without using valves, and how does a trumpet reach higher notes without valves? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): A trombone uses a movable slide to lengthen its tube, while a trumpet player tightens their lips for higher notes | Wording (3 pts): Full sentence using passage vocabulary (e.g., tightening, musical instrument)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining both the trombone slide and lip tightening + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -1264,7 +2368,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=m57cimnJ7fc",
       "media_caption": "(213) Football physics: The \"impossible\" free kick - Erez Garty - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI02). Reference video: https://www.youtube.com/watch?v=m57cimnJ7fc",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (SCI02). Reference video: https://www.youtube.com/watch?v=m57cimnJ7fc",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -1384,6 +2488,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: No; the ball obeys physics because spin creates an air-pressure force (the Magnus effect) that bends its path"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "SCI02-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, the ball seemed to go wide, \"yet mid-flight, it hooked sharply left.\" What does \"hooked\" mean here?",
+          "options": [
+            "Curved suddenly in direction",
+            "Stopped in mid-air",
+            "Bounced off a defender",
+            "Spun backward"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Hook means to curve or bend sharply away from a straight path."
+        },
+        {
+          "id": "SCI02-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "On one side of the ball, the spinning surface \"dragged against oncoming air.\" What does \"oncoming\" mean?",
+          "options": [
+            "Approaching or moving toward the ball",
+            "Moving in the same direction as the spin",
+            "Trapped inside the ball",
+            "Rising upward from the grass"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Oncoming describes something moving directly toward an object."
+        },
+        {
+          "id": "SCI02-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which noun in Scene 2 means \"an observable event or scientific occurrence\"?",
+          "options": [
+            "Phenomenon",
+            "Spiral",
+            "Defender",
+            "Balance"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "A \"phenomenon\" is a notable fact or event observed in nature or physics (here, the Magnus effect)."
+        },
+        {
+          "id": "SCI02-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "According to Newton's first law, a moving football naturally curves in a circle unless a force stops it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "Newton's first law states that an object travels in a straight line unless an outside force acts on it."
+        },
+        {
+          "id": "SCI02-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "An unassisted corner kick is one that curves directly into the goal without another player touching it.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Unassisted means occurring without help or touch from another player."
+        },
+        {
+          "id": "SCI02-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 2: By striking the ball's lower-right corner, Carlos sent it _______ rapidly.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "rotating",
+          "points": 1,
+          "explanation": "Rotating means spinning around a central axis."
+        },
+        {
+          "id": "SCI02-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 4: As air resistance slows the ball, its curve tightens into smaller and smaller _______.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "spirals",
+          "points": 1,
+          "explanation": "Spirals are continuous curves winding around a central point."
+        },
+        {
+          "id": "SCI02-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order the physical steps of the Magnus effect:",
+          "options": [
+            "Pressure pushes ball sideways",
+            "Off-center strike creates rapid spin",
+            "Air resistance slows the curve",
+            "Uneven air pressure forms"
+          ],
+          "correct_order": [
+            "Off-center strike creates rapid spin",
+            "Uneven air pressure forms",
+            "Pressure pushes ball sideways",
+            "Air resistance slows the curve"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "An off-center strike produces spin, creating uneven air pressure that bends the ball sideways until air resistance slows it."
+        },
+        {
+          "id": "SCI02-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How does rapid spin create the sideways push known as the Magnus effect? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): One side drags against oncoming air creating high pressure while the other moves with airflow creating low pressure, pushing the ball sideways | Wording (3 pts): Full sentence using passage vocabulary (e.g., rotate, drag, oncoming, air pressure, phenomenon)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining the high-to-low pressure difference caused by spin + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "SCI02-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why can't an ultra-powerful kick make a football boomerang all the way back to the kicker's feet? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Air resistance slows the ball into tightening spirals until it stops, and returning would require spinning over fifteen times faster | Wording (3 pts): Full sentence using passage vocabulary (e.g., hook, mid-flight, spiral)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining air resistance slowing the ball into spirals and extreme spin limits + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -1429,7 +2691,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=tkxWmh-tFGs",
       "media_caption": "(213) Four ways to understand the Earth's age - Joshua M. Sneideman - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SCI03). Reference video: https://www.youtube.com/watch?v=tkxWmh-tFGs",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (SCI03). Reference video: https://www.youtube.com/watch?v=tkxWmh-tFGs",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -1540,6 +2802,164 @@
           "correct_index": 1,
           "explanation": "Correct answer: Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life"
         }
+      ],
+      "practice_questions": [
+        {
+          "id": "SCI03-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 1, imagine Earth's entire story \"squeezed into one calendar year.\" What does \"squeezed\" mean here?",
+          "options": [
+            "Compressed into a much smaller scale",
+            "Stretched over millions of books",
+            "Divided into equal chapters",
+            "Written backward in time"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Squeeze here means to compress or fit a vast span of time into a compact model."
+        },
+        {
+          "id": "SCI03-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Dinosaurs were \"wiped out by an asteroid two weeks later.\" What does \"wiped out\" mean?",
+          "options": [
+            "Completely destroyed or made extinct",
+            "Pushed into the ocean",
+            "Forced to migrate north",
+            "Hidden underground"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Wipe out is a phrasal verb meaning to eliminate or destroy completely."
+        },
+        {
+          "id": "SCI03-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which verb in Scene 4 means \"developed gradually over generations\"?",
+          "options": [
+            "Evolved",
+            "Vanished",
+            "Occupied",
+            "Estimated"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Evolve means to develop and change gradually over long periods of biological history."
+        },
+        {
+          "id": "SCI03-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "On Earth's one-year calendar, complex multicellular animals appear in early March right after Earth forms.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "Single-celled bacteria appear by March 3, while complex multicellular life does not burst forth until mid-November."
+        },
+        {
+          "id": "SCI03-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "In the one-page-per-year book analogy, modern history occupies less than the final half-inch.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Occupy means to fill or take up a specific amount of space or time."
+        },
+        {
+          "id": "SCI03-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 1: By measuring radioactive decay in ancient rock isotopes, _______ estimate Earth is 4.5 to 4.6 billion years old.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "geologists",
+          "points": 1,
+          "explanation": "Geologists are scientists who study Earth's physical structure, rocks, and history."
+        },
+        {
+          "id": "SCI03-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 4: Dinosaurs appear and _______ in eighth grade on the high school timeline.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "vanish",
+          "points": 1,
+          "explanation": "Vanish means to disappear suddenly or become extinct."
+        },
+        {
+          "id": "SCI03-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order these events on Earth's one-year calendar:",
+          "options": [
+            "Multicellular life bursts forth November",
+            "Earth forms on January 1",
+            "Dinosaurs appear and vanish December",
+            "Single-celled bacteria appear March 3"
+          ],
+          "correct_order": [
+            "Earth forms on January 1",
+            "Single-celled bacteria appear March 3",
+            "Multicellular life bursts forth November",
+            "Dinosaurs appear and vanish December"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Earth forms Jan 1, bacteria appear Mar 3, multicellular life emerges in mid-November, and dinosaurs appear in December."
+        },
+        {
+          "id": "SCI03-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How do geologists determine that Earth formed roughly 4.5 to 4.6 billion years ago? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Scientists measure the rate of radioactive decay inside ancient rock isotopes | Wording (3 pts): Full sentence using passage vocabulary (e.g., geologist, estimate)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for identifying radioactive decay in rock isotopes + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "SCI03-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "If Earth's history were printed at one page per year, how thick would the book be and how much space would modern history take? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): The book would stand 145 miles thick, with Lucy near mile 144 and modern history occupying less than the final half-inch | Wording (3 pts): Full sentence using passage vocabulary (e.g., squeeze, occupy, scale)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for stating 145 miles thickness and under half an inch for modern history + 3 points for accurate vocabulary and full-sentence phrasing."
+        }
       ]
     },
     {
@@ -1585,7 +3005,7 @@
       },
       "media_url": "https://www.youtube.com/watch?v=nBVuemyrMgE",
       "media_caption": "(213) Is salt the most important ingredient in history? - Carolyn Beans - YouTube",
-      "source_note": "Synced from Google Sheet english_across_subjects_template_v3 (SOC01). Reference video: https://www.youtube.com/watch?v=nBVuemyrMgE",
+      "source_note": "Synced from Google Sheet MINDSHELF-MASTER_SHEET (SOC01). Reference video: https://www.youtube.com/watch?v=nBVuemyrMgE",
       "licence_note": "Lesson text adapted for English Across Subjects (CALLR). Verify licence & attribution before public release.",
       "published": true,
       "vocab": [
@@ -1704,6 +3124,164 @@
           ],
           "correct_index": 1,
           "explanation": "Correct answer: Unlike gold, salt was essential for nerve and digestive survival as well as preserving food in regions where natural salt was scarce"
+        }
+      ],
+      "practice_questions": [
+        {
+          "id": "SOC01-Q01",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "In Scene 2, plant-heavy diets \"fell short\" of providing enough salt. What does \"fell short\" mean?",
+          "options": [
+            "Failed to reach a needed amount",
+            "Tasted too salty",
+            "Lasted through the winter",
+            "Cost too much gold"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Fall short means to be insufficient or fail to meet a requirement."
+        },
+        {
+          "id": "SOC01-Q02",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Camel caravans \"hauled slabs of Saharan rock salt\" into West Africa. What does \"hauled\" mean?",
+          "options": [
+            "Transported heavy loads over a distance",
+            "Melted in sunny basins",
+            "Dissolved in river water",
+            "Traded for spices"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Haul means to pull or transport something heavy with effort."
+        },
+        {
+          "id": "SOC01-Q03",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "mcq",
+          "after_scene": null,
+          "prompt": "Which verb in Scene 4 means \"drove or intensified a political uprising\"?",
+          "options": [
+            "Fueled",
+            "Preserved",
+            "Triggered",
+            "Evaporated"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Fuel (used figuratively) means to stimulate, inflame, or intensify an emotion or movement."
+        },
+        {
+          "id": "SOC01-Q04",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "Salt preserved food in ancient times by adding extra water to bacteria cells.",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 1,
+          "points": 1,
+          "explanation": "Salt preserved food by drawing water out of bacteria cells before they could spoil meat or fish."
+        },
+        {
+          "id": "SOC01-Q05",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "true_false",
+          "after_scene": null,
+          "prompt": "In ancient Rome, soldiers' salt allowances likely inspired the English word \"salary.\"",
+          "options": [
+            "True",
+            "False"
+          ],
+          "correct_index": 0,
+          "points": 1,
+          "explanation": "Allowance refers to a regular ration or payment, and \"salary\" comes from \"sal,\" the Latin word for salt."
+        },
+        {
+          "id": "SOC01-Q06",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 1: Sodium _______ nerve cells to fire messages throughout the body.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "triggers",
+          "points": 1,
+          "explanation": "Trigger means to cause an event or physiological process to start."
+        },
+        {
+          "id": "SOC01-Q07",
+          "kind": "practice",
+          "category": "Vocabulary",
+          "type": "gap_fill",
+          "after_scene": null,
+          "prompt": "Complete the sentence with a word from Scene 4: Medieval _______ sat \"above the salt\" at royal banquets.",
+          "options": [],
+          "correct_index": null,
+          "correct_answer": "nobles",
+          "points": 1,
+          "explanation": "Nobles are members of the hereditary upper class or aristocracy."
+        },
+        {
+          "id": "SOC01-Q08",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "ordering",
+          "after_scene": null,
+          "prompt": "Order the historical uses of salt chronologically:",
+          "options": [
+            "Saharan caravans traded salt for gold",
+            "Hunter-gatherers got salt from meat",
+            "Gandhi led 1930 Salt March",
+            "Early farmers evaporated seawater"
+          ],
+          "correct_order": [
+            "Hunter-gatherers got salt from meat",
+            "Early farmers evaporated seawater",
+            "Saharan caravans traded salt for gold",
+            "Gandhi led 1930 Salt March"
+          ],
+          "correct_index": null,
+          "points": 1,
+          "explanation": "Humans progressed from meat-based salt intake to salt production 11,000 years ago, trans-Saharan gold-salt trade, and 20th-century political protests."
+        },
+        {
+          "id": "SOC01-Q09",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "Why do all animals and humans biologically depend on sodium chloride (salt)? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Sodium triggers nerve cells to send signals, and chloride forms stomach acid to digest food | Wording (3 pts): Full sentence using passage vocabulary (e.g., craving, trigger, digest)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining nerve signaling and stomach acid digestion + 3 points for accurate vocabulary and full-sentence phrasing."
+        },
+        {
+          "id": "SOC01-Q10",
+          "kind": "practice",
+          "category": "Comprehension",
+          "type": "comprehension",
+          "after_scene": null,
+          "prompt": "How did salt preserve meat and fish before refrigerators existed? (6 pts: 3 understanding, 3 wording)",
+          "options": [],
+          "correct_index": null,
+          "rubric": "TRUE | Understanding (3 pts): Salt drew water out of bacteria cells so they could not grow and spoil the food | Wording (3 pts): Full sentence using passage vocabulary (e.g., spoil, basin, precious)",
+          "points": 6,
+          "explanation": "Evaluates factual accuracy (TRUE/FALSE) from the student's full sentence: 3 points for explaining dehydration of bacteria cells to prevent spoilage + 3 points for accurate vocabulary and full-sentence phrasing."
         }
       ]
     }

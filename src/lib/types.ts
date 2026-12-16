@@ -61,21 +61,40 @@ export interface VocabItem {
   example_en: string;
 }
 
-export type QuestionKind = "checkpoint" | "hook" | "quiz";
-export type QuestionType = "mcq" | "ordering";
+export type MedalTier = "gold" | "silver" | "bronze" | null;
+
+export type QuestionKind = "checkpoint" | "hook" | "quiz" | "practice";
+export type QuestionType = "mcq" | "true_false" | "gap_fill" | "ordering" | "comprehension";
+
+export interface ComprehensionGrade {
+  answer: string;
+  factualAccuracy: boolean;
+  understandingScore: number;
+  wordingScore: number;
+  totalPoints: number;
+  feedback: string;
+  gradedBy: "gemini" | "fallback";
+}
 
 export interface Question {
   id: string;
   kind: QuestionKind;
+  category?: string;
   type: QuestionType;
   after_scene: number | null;
   prompt: string;
-  /** For MCQ: answer choices. For ordering: the blocks to arrange. */
+  /** For MCQ / True-False: answer choices. For ordering: the blocks to arrange. */
   options: string[];
-  /** For MCQ: 0-based index of the correct option. */
+  /** For MCQ / True-False: 0-based index of the correct option. */
   correct_index: number | null;
+  /** For Gap-fill: target word or phrase. */
+  correct_answer?: string;
   /** For ordering: the target sequence of blocks (case-insensitive match). */
   correct_order?: string[];
+  /** For Comprehension: 6-point grading rubric from the Practise tab's Answer column. */
+  rubric?: string;
+  /** Point weight (1 for objective tasks, 6 for full-sentence Comprehension). */
+  points?: number;
   explanation: string;
 }
 
@@ -98,6 +117,7 @@ export interface Lesson {
   published: boolean;
   vocab: VocabItem[];
   questions: Question[];
+  practice_questions?: Question[];
 }
 
 export interface Catalog {
@@ -114,6 +134,10 @@ export interface LessonProgress {
   passage_code: string;
   status: ProgressStatus;
   quiz_score: number | null;
+  medal?: MedalTier;
+  attempts?: number;
+  checkpoints_completed?: boolean;
+  missed_question_ids?: string[];
   updated_at: string;
 }
 

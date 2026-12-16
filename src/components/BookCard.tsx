@@ -60,7 +60,7 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
       ].join(" ")}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span
             className="inline-block h-3.5 w-2.5 rounded-[2px]"
             style={{ backgroundColor: book.cover.color }}
@@ -76,6 +76,14 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
                 ? `Read · ${book.quizScore}%`
                 : STATUS_LABEL[book.status]}
           </span>
+          {!book.locked && book.medal ? (
+            <span
+              className="rounded-full border px-2 py-0.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider"
+              style={{ borderColor: "rgba(30,30,28,0.3)", color: "#1e1e1c" }}
+            >
+              {book.medal}
+            </span>
+          ) : null}
         </div>
 
         <button
