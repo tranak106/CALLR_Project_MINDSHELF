@@ -1626,6 +1626,15 @@
         if (state.currentIndex < SLIDES.length - 1) {
           state.currentIndex += 1;
           renderSlide(true);
+        } else {
+          ServerValidator.completePassage();
+          updateNavButtons();
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE },
+              window.location.origin
+              );
+          }
         }
       }
 
