@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — SOC01: Explore Salt's Surprising Historical Power</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] }, colors: { hall: { bg: '#080c18', surface: '#0e1526', elevated: '#162038' } } } } };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; background-color: #080c18; color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+    @keyframes slideFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.994); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .concept-term { display: inline; color: #f5b942; font-weight: 600; border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78); padding-bottom: 0.5px; cursor: pointer; border-radius: 3px; }
+    .concept-term:hover, .concept-term:focus-visible { color: #fef08a; background-color: rgba(245, 185, 66, 0.16); outline: none; }
+    .callout-glass { background: rgba(14, 21, 38, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
+    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wider uppercase">SOC01 · Society</span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Explore Salt's Surprising Historical Power</h1>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div></div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+        <button id="toggleSoundBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition">Sound: Off</button>
+        <button id="toggleViBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition">VI: Off</button>
+        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer" class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition">Concepts</button>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(245,185,66,0.09)_0%,rgba(56,189,248,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
+      <section id="presentationStage" aria-live="polite" class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
+    </main>
+
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
+    <aside id="explorationDrawer" aria-label="SOC01 Key Concepts" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <div><h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2><p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p></div>
+        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer" class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
+    </aside>
+
+    <div id="conceptPopover" role="dialog" aria-label="Concept definition" class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-baseline gap-1.5"><span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span><span id="popoverWord" class="text-sm font-bold text-amber-300"></span><span id="popoverPos" class="text-xs text-sky-300"></span></div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <button id="prevSlideBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">← Previous</button>
+      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
+      <button id="nextSlideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition">Next →</button>
+    </footer>
+  </div>
+
+  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2"><span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span><span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span></div>
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+      <div id="checkpointInputArea" class="mb-4"></div>
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button id="closeCheckpointBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">Review Scene</button>
+        <div class="flex items-center gap-2">
+          <button id="submitCheckpointBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">Check Answer</button>
+          <button id="continueCheckpointBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">Continue →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SoundEngine = (() => {
+        let ctx = null, enabled = false;
+        function ensureCtx() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+        function setEnabled(v) { enabled = Boolean(v); if (enabled) ensureCtx(); }
+        function isEnabled() { return enabled; }
+        function playClick(freq = 540) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.045, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.085);
+        }
+        function playChime(success = true) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          (success ? [523.25, 659.25, 783.99] : [240, 196]).forEach((f, idx) => {
+            const o = ac.createOscillator(), g = ac.createGain(), t0 = now + idx * 0.075;
+            o.type = success ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
+          });
+        }
+        return { setEnabled, isEnabled, playClick, playChime };
+      })();
+
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'SOC01').trim().toUpperCase();
+      const RAW_LEARNER = (URL_PARAMS.get('learnerId') || URL_PARAMS.get('userid') || (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') || '').trim();
+      const LEARNER_ID = RAW_LEARNER || 'guest';
+      const API_ENDPOINT = '/api/sheet';
+      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+
+      const badgeEl = document.getElementById('passageBadge');
+      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Society`;
+
+      function saveSessionCache() { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ completedScenes: Array.from(state.completedScenes), passedCheckpoints: Array.from(state.passedCheckpoints), showVietnamese: state.showVietnamese })); } catch {} }
+      function hydrateFromSessionCache() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY); if (!raw) return false; const p = JSON.parse(raw);
+          if (Array.isArray(p.completedScenes)) p.completedScenes.forEach(id => state.completedScenes.add(String(id)));
+          if (Array.isArray(p.passedCheckpoints)) p.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
+          if (typeof p.showVietnamese === 'boolean') state.showVietnamese = p.showVietnamese;
+          return true;
+        } catch { return false; }
+      }
+      function unwrapProxyResponse(j) { return (j && j.mode === 'sheet' && j.data) ? j.data : j; }
+      function applyRemoteExperience(data) {
+        if (!data || typeof data !== 'object') return;
+        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
+        (data.sceneProgress || []).forEach(r => { if (String(r.Status || r.status || '').toLowerCase() === 'completed') state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, '')); });
+        (data.checkpointProgress || []).forEach(r => { const pv = r.Passed ?? r.passed; if (pv === true || String(pv).toUpperCase() === 'Y') state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, '')); });
+        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') state.showVietnamese = data.learnerPreferences.showVietnamese;
+        saveSessionCache(); syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      const ServerValidator = {
+        loadProgress() {
+          if (hydrateFromSessionCache()) { syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons(); }
+          (async () => {
+            try {
+              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
+              const res = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) { applyRemoteExperience(inner.data); return; }
+            } catch {}
+            try {
+              const bp = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
+              const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'getPassageExperience', ...bp, payload: bp }) });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) applyRemoteExperience(inner.data);
+            } catch {}
+          })();
+        },
+        saveScene(id) {
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${id}`, status: 'completed' };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload }) });
+        },
+        async validate(id, ans) {
+          const answer = Array.isArray(ans) ? ans.join(' | ') : String(ans);
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${id}`, answer };
+          const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload }) });
+          const inner = unwrapProxyResponse(await res.json());
+          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Validation failed.');
+          return inner.data;
+        },
+        completePassage() {
+          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'progress', ...payload, payload }) });
+        }
+      };
+
+      const CONCEPTS = {
+        'sodium chloride': { id: 'SOC01-1', word: 'Sodium chloride', pos: 'n.', en: 'A chemical compound commonly known as table salt.', vi: 'Natri clorua, hợp chất hóa học thường được gọi là muối ăn.', ex: '"Every animal depends on salt, or sodium chloride."' },
+        evaporate: { id: 'SOC01-2', word: 'Evaporate', pos: 'v.', en: 'To change from a liquid into a gas, often leaving dissolved substances behind.', vi: 'Bay hơi, quá trình chất lỏng chuyển thành khí, có thể để lại các chất hòa tan.', ex: '"Civilizations began evaporating seawater in sunny basins."' },
+        'preserve food': { id: 'SOC01-3', word: 'Preserve food', pos: 'v. phrase', en: 'To prevent food from spoiling so that it can be stored for longer.', vi: 'Bảo quản thực phẩm, ngăn thực phẩm hư hỏng để kéo dài thời gian sử dụng.', ex: '"Salt preserved food by drawing water out of bacteria cells."' },
+        caravan: { id: 'SOC01-4', word: 'Caravan', pos: 'n.', en: 'A group of people or vehicles travelling together, especially across a desert.', vi: 'Đoàn lữ hành, đoàn người hoặc phương tiện di chuyển cùng nhau, đặc biệt qua sa mạc.', ex: '"Camel caravans hauled slabs of Saharan rock salt into West Africa."' },
+        salary: { id: 'SOC01-5', word: 'Salary', pos: 'n.', en: "Regular payment received for work; the passage connects the word's origin to the Latin word sal.", vi: 'Tiền lương; bài đọc liên hệ nguồn gốc từ này với từ Latin sal, nghĩa là muối.', ex: '"Likely inspired our word salary, from sal, Latin for salt."' },
+        tax: { id: 'SOC01-6', word: 'Tax', pos: 'n.', en: 'Money that people or businesses must pay to the government.', vi: 'Thuế, khoản tiền cá nhân hoặc doanh nghiệp phải nộp cho nhà nước.', ex: '"Unfair French salt taxes fueled the French Revolution."' }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: 'A Craving Built Into Our Cells' },
+        { id: 'S2', order: 2, title: 'Surviving Without Refrigerators' },
+        { id: 'S3', order: 3, title: 'Traded Ounce for Ounce With Gold' },
+        { id: 'S4', order: 4, title: 'Revolutions to Table Shakers' }
+      ];
+
+      const CHECKPOINTS = [
+        { id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ', question: 'Why do human and animal bodies biologically require sodium chloride?', options: [{ key: 'A', label: 'A. It replaces water inside muscle cells' }, { key: 'B', label: 'B. Sodium helps nerve cells fire signals and chloride builds stomach acid for digestion' }, { key: 'C', label: 'C. Humans can only absorb energy from salty plants' }, { key: 'D', label: 'D. It keeps body temperature below freezing' }] },
+        { id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ', question: 'How did salt keep meat, fish, and produce safe before refrigeration?', options: [{ key: 'A', label: 'A. It pulled water out of bacterial cells, killing microbes that cause spoilage' }, { key: 'B', label: 'B. It froze food solid inside underground caves' }, { key: 'C', label: 'C. It blocked oxygen from touching dinner plates' }, { key: 'D', label: 'D. It turned bitter flavours into sugar' }] },
+        { id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ', question: 'What caused salt to shift from a luxury and political flashpoint into an inexpensive everyday seasoning?', options: [{ key: 'A', label: 'A. Humans evolved to stop needing sodium' }, { key: 'B', label: 'B. Twentieth-century industrial mining and newly discovered deposits massively boosted global supply' }, { key: 'C', label: 'C. Governments banned camel caravans across Europe' }, { key: 'D', label: 'D. Anti-clumping additives made salt rarer than gold' }] },
+        { id: 'CP4', afterSceneId: 'S4', order: 4, type: 'MCQ', question: 'Returning to our hook—Could salt once have been more valuable than gold?—what made people in places like West Africa trade gold dust for equal weights of salt?', options: [{ key: 'A', label: 'A. Salt sparkled more brightly than gold in royal jewelry' }, { key: 'B', label: 'B. Unlike gold, salt was essential for nerve and digestive survival as well as preserving food in regions where natural salt was scarce' }, { key: 'C', label: 'C. Gold had no value anywhere before the twentieth century' }, { key: 'D', label: 'D. Only Roman soldiers were legally allowed to own salt' }] }
+      ];
+
+      const state = {
+        currentIndex: 0, completedScenes: new Set(), passedCheckpoints: new Set(), showVietnamese: false, drawerOpen: false, activePopoverKey: null,
+        s1Ion: 'na', s2Method: 'preserve', s3Trade: 'westafrica', s4Era: 'modern',
+        activeCheckpoint: null, selectedAnswer: null
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'), overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'), toggleViBtn: document.getElementById('toggleViBtn'), toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'), drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'), closeDrawerBtn: document.getElementById('closeDrawerBtn'), drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'), popoverId: document.getElementById('popoverId'), popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'), popoverEn: document.getElementById('popoverEn'), popoverVi: document.getElementById('popoverVi'), popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'), slideTimeline: document.getElementById('slideTimeline'), prevSlideBtn: document.getElementById('prevSlideBtn'), nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'), checkpointBadge: document.getElementById('checkpointBadge'), checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'), checkpointInputArea: document.getElementById('checkpointInputArea'), checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'), submitCheckpointBtn: document.getElementById('submitCheckpointBtn'), continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      function term(key, label) { return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`; }
+      function syncViButtonUI() { dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese)); dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off'; dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese); dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese); }
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key]; if (!data) return; state.activePopoverKey = key; SoundEngine.playClick(620);
+        dom.popoverId.textContent = data.id; dom.popoverWord.textContent = data.word; dom.popoverPos.textContent = data.pos; dom.popoverEn.textContent = data.en; dom.popoverEx.textContent = data.ex;
+        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); } else dom.popoverVi.classList.add('hidden');
+        dom.conceptPopover.classList.remove('hidden');
+        const rect = anchorEl.getBoundingClientRect(); const popW = dom.conceptPopover.offsetWidth || 300; const popH = dom.conceptPopover.offsetHeight || 160;
+        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+        let top = rect.bottom + 8; if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
+        dom.conceptPopover.style.left = `${left}px`; dom.conceptPopover.style.top = `${top}px`;
+      }
+      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li'); li.className = 'py-3 first:pt-0 last:pb-0';
+          li.innerHTML = `<div class="flex flex-wrap items-baseline gap-2 mb-1"><span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span><span class="font-bold text-amber-300 text-sm">${c.word}</span><span class="text-xs text-sky-300">${c.pos}</span></div><p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}<p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>`;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
+      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
+      function canNavigateTo(targetIdx) { if (targetIdx <= state.currentIndex) return true; for (let i = 0; i < targetIdx; i++) { const sc = SLIDES[i]; if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false; } return true; }
+      function updateProgress() { const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100)); dom.overallProgressFill.style.width = `${pct}%`; dom.overallProgressText.textContent = `${pct}%`; }
+      function notifyLessonCompleted() { ServerValidator.completePassage().catch(() => {}); if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin); }
+
+      function renderSlide(animate = true) {
+        closeConceptPopover(); const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
+        if (slide.id === 'S1') renderScene1(); else if (slide.id === 'S2') renderScene2(); else if (slide.id === 'S3') renderScene3(); else if (slide.id === 'S4') renderScene4();
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); }));
+        renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      function renderScene1() {
+        const isNa = state.s1Ion === 'na';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 1 of 4 · Biological Necessity</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">A Craving Built Into Our Cells</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">In 2018, rangers airlifted mountain goats chasing hikers for salty sweat! Every animal depends on ${term('sodium chloride')}: <span class="text-sky-300 font-semibold">Sodium (Na⁺)</span> triggers nerve signals, while <span class="text-emerald-300 font-semibold">Chloride (Cl⁻)</span> forms stomach acid to digest food.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Inspect NaCl Roles in the Body</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s1NaBtn" type="button" class="${isNa ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Sodium (Na⁺) → Nerves</button>
+                <button id="s1ClBtn" type="button" class="${!isNa ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Chloride (Cl⁻) → Stomach</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Sodium and chloride biological functions in nerve signaling and stomach digestion">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="65" y="42" width="335" height="142" rx="14" fill="${isNa ? 'rgba(56,189,248,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${isNa ? '#38bdf8' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
+              <text x="232" y="84" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="800">Na⁺ (SODIUM)</text>
+              <text x="232" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Triggers nerve cells to fire electrical signals</text>
+              <text x="232" y="142" text-anchor="middle" fill="#94a3b8" font-size="10.5">Vital for brain, heart, and muscle movement!</text>
+
+              <rect x="440" y="42" width="335" height="142" rx="14" fill="${!isNa ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${!isNa ? '#34d399' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
+              <text x="607" y="84" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="800">Cl⁻ (CHLORIDE)</text>
+              <text x="607" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Forms hydrochloric acid (HCl) in the stomach</text>
+              <text x="607" y="142" text-anchor="middle" fill="#94a3b8" font-size="10.5">Breaks down food and kills harmful microbes!</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Built-In Craving</div><p class="text-xs text-slate-300">${term('sodium chloride', 'Sodium chloride')} powers nerve impulses and stomach acid.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Survival Essential</div><p class="text-xs text-slate-300">Humans and wildlife alike must replenish salt regularly to stay alive.</p></div>
+          </div>`;
+        document.getElementById('s1NaBtn').addEventListener('click', () => { state.s1Ion = 'na'; SoundEngine.playClick(560); renderSlide(false); });
+        document.getElementById('s1ClBtn').addEventListener('click', () => { state.s1Ion = 'cl'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene2() {
+        const isPres = state.s2Method === 'preserve';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 2 of 4 · Harvest &amp; Preservation</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Surviving Without Refrigerators</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">When farming spread ~11,000 years ago, plant diets lacked salt. Civilizations began to ${term('evaporate')} seawater, boil brine, and mine rock salt—and used salt to ${term('preserve food')} by drawing water out of bacteria cells.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Explore Ancient Salt Tech</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s2HarvBtn" type="button" class="${!isPres ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">3 Ways to Harvest</button>
+                <button id="s2PresBtn" type="button" class="${isPres ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">How Salt Kills Bacteria</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Salt harvesting methods and bacterial dehydration for food preservation">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              ${isPres ? `
+                <rect x="75" y="46" width="690" height="134" rx="14" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.8" />
+                <text x="420" y="80" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="800">OSMOSIS: SALT DRAWS WATER OUT OF BACTERIAL CELLS</text>
+                <text x="420" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Bacteria lose water → microbes die → meat &amp; fish stay safe for months without fridges!</text>
+                <text x="420" y="144" text-anchor="middle" fill="#94a3b8" font-size="11">Enabled long sea voyages, winter survival, and growing cities.</text>
+              ` : `
+                <rect x="55" y="48" width="225" height="130" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" /><text x="167" y="96" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">1. EVAPORATE SEA</text><text x="167" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Sunny coastal basins</text>
+                <rect x="307" y="48" width="225" height="130" rx="12" fill="rgba(245,185,66,0.14)" stroke="#f5b942" /><text x="419" y="96" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="800">2. BOIL BRINE</text><text x="419" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Salty river water in China</text>
+                <rect x="559" y="48" width="225" height="130" rx="12" fill="rgba(167,139,250,0.14)" stroke="#a78bfa" /><text x="671" y="96" text-anchor="middle" fill="#ddd6fe" font-size="13" font-weight="800">3. MINE ROCK SALT</text><text x="671" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Underground mines in Austria</text>
+              `}
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Evaporation &amp; Mining</div><p class="text-xs text-slate-300">Ancient societies learned to ${term('evaporate')} seawater and mine rock salt.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Preserving Food</div><p class="text-xs text-slate-300">Salt helped ${term('preserve food')} by dehydrating spoilage bacteria.</p></div>
+          </div>`;
+        document.getElementById('s2HarvBtn').addEventListener('click', () => { state.s2Method = 'harvest'; SoundEngine.playClick(480); renderSlide(false); });
+        document.getElementById('s2PresBtn').addEventListener('click', () => { state.s2Method = 'preserve'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene3() {
+        const isWa = state.s3Trade === 'westafrica';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 3 of 4 · Salt as Currency</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Traded Ounce for Ounce With Gold</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Because life and food depended on it, camel ${term('caravan', 'caravans')} hauled Saharan rock salt into West Africa to trade for equal weights of gold dust. In Rome, soldiers' salt allowances inspired our word ${term('salary')} (from Latin <em>sal</em>).</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Inspect Historical Value</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s3WaBtn" type="button" class="${isWa ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">West Africa (1:1 Gold)</button>
+                <button id="s3RomBtn" type="button" class="${!isWa ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Ancient Rome (Sal → Salary)</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Saharan salt-for-gold trade scale and Roman sal word origin">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              ${isWa ? `
+                <rect x="90" y="54" width="260" height="118" rx="14" fill="rgba(248,250,252,0.12)" stroke="#e2e8f0" stroke-width="2" />
+                <text x="220" y="104" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">1 OUNCE SALT</text>
+                <text x="220" y="132" text-anchor="middle" fill="#cbd5e1" font-size="11">Saharan Rock Slabs</text>
+                <text x="420" y="122" text-anchor="middle" fill="#fde68a" font-size="28" font-weight="800">=</text>
+                <rect x="490" y="54" width="260" height="118" rx="14" fill="rgba(245,185,66,0.18)" stroke="#f5b942" stroke-width="2" />
+                <text x="620" y="104" text-anchor="middle" fill="#fde68a" font-size="18" font-weight="800">1 OUNCE GOLD</text>
+                <text x="620" y="132" text-anchor="middle" fill="#fef08a" font-size="11">West African Gold Dust</text>
+              ` : `
+                <rect x="115" y="48" width="610" height="130" rx="14" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8" />
+                <text x="420" y="94" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="800">Latin “sal” (Salt)  →  English “Salary”</text>
+                <text x="420" y="128" text-anchor="middle" fill="#e2e8f0" font-size="12">Roman soldiers received salt allowances—linking salt directly to pay!</text>
+              `}
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Desert Caravans</div><p class="text-xs text-slate-300">Camel ${term('caravan', 'caravans')} traded essential salt for equal weights of gold.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Word Origin</div><p class="text-xs text-slate-300">Our word ${term('salary')} traces back to Latin <em>sal</em> (salt).</p></div>
+          </div>`;
+        document.getElementById('s3WaBtn').addEventListener('click', () => { state.s3Trade = 'westafrica'; SoundEngine.playClick(560); renderSlide(false); });
+        document.getElementById('s3RomBtn').addEventListener('click', () => { state.s3Trade = 'rome'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene4() {
+        const isMod = state.s4Era === 'modern';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 4 of 4 · Politics to Abundance</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Revolutions to Table Shakers</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Unfair French salt ${term('tax', 'taxes')} fueled the French Revolution, and Gandhi's 1930 Salt March challenged British rule in India—until 20th-century industrial mining made salt cheap enough for every kitchen shaker.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Compare Historical Eras</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s4RevBtn" type="button" class="${!isMod ? 'px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">1789 &amp; 1930: Flashpoint</button>
+                <button id="s4ModBtn" type="button" class="${isMod ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Today: Industrial Mining</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Salt history from revolutions and taxes to abundant industrial mining">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="65" y="42" width="710" height="142" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isMod ? '#34d399' : '#fb7185'}" stroke-width="1.6" />
+              <text x="420" y="80" text-anchor="middle" fill="${isMod ? '#6ee7b7' : '#fda4af'}" font-size="14" font-weight="800">
+                ${isMod ? '20TH-CENTURY INDUSTRIAL MINING = ABUNDANT, CHEAP SALT' : 'SALT TAXES & MONOPOLIES SPARKED REVOLUTIONS'}
+              </text>
+              <text x="420" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">
+                ${isMod ? 'New deposits + industrial extraction turned a rare treasure into an everyday seasoning.' : 'Medieval nobles sat "above the salt"; French gabelle taxes & British monopolies ignited protest.'}
+              </text>
+              <text x="420" y="146" text-anchor="middle" fill="#94a3b8" font-size="11">Click "Finish & Start Practice Test →" below to complete your checkpoints.</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400"><div class="text-[10px] font-bold uppercase text-rose-300">Political Flashpoint</div><p class="text-xs text-slate-300">Unfair salt ${term('tax', 'taxes')} fueled revolutions and Gandhi's 1930 Salt March.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Modern Abundance</div><p class="text-xs text-slate-300">Industrial mining made salt inexpensive for every kitchen shaker.</p></div>
+          </div>`;
+        document.getElementById('s4RevBtn').addEventListener('click', () => { state.s4Era = 'rev'; SoundEngine.playClick(440); renderSlide(false); });
+        document.getElementById('s4ModBtn').addEventListener('click', () => { state.s4Era = 'modern'; SoundEngine.playClick(640); renderSlide(false); });
+      }
+
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const pill = document.createElement('button'); pill.type = 'button'; pill.title = `Scene ${slide.order}: ${slide.title}`; pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`); pill.disabled = !canNavigateTo(idx);
+          const active = idx === state.currentIndex, done = state.completedScenes.has(slide.id);
+          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-amber-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'}`;
+          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
+          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
+          dom.slideTimeline.appendChild(pill);
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id), d = document.createElement('span');
+            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
+            dom.slideTimeline.appendChild(d);
+          });
+        });
+      }
+      function updateNavButtons() { const isLast = state.currentIndex === SLIDES.length - 1; dom.prevSlideBtn.disabled = state.currentIndex === 0; dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →'; dom.nextSlideBtn.disabled = false; }
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp; state.selectedAnswer = null;
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated'; dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed'; dom.checkpointFeedback.textContent = '';
+        dom.submitCheckpointBtn.classList.remove('hidden'); dom.continueCheckpointBtn.classList.add('hidden'); dom.submitCheckpointBtn.disabled = true;
+        dom.checkpointInputArea.innerHTML = '';
+        const group = document.createElement('div'); group.className = 'flex flex-col gap-2'; group.setAttribute('role', 'radiogroup');
+        cp.options.forEach(opt => {
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            SoundEngine.playClick(560);
+            group.querySelectorAll('button').forEach(b => { b.classList.remove('border-amber-400', 'bg-amber-400/15'); b.classList.add('border-white/10', 'bg-hall-elevated'); });
+            btn.classList.remove('border-white/10', 'bg-hall-elevated'); btn.classList.add('border-amber-400', 'bg-amber-400/15');
+            state.selectedAnswer = opt.key; dom.submitCheckpointBtn.disabled = false;
+          });
+          group.appendChild(btn);
+        });
+        dom.checkpointInputArea.appendChild(group); dom.checkpointBackdrop.classList.remove('hidden'); dom.checkpointBackdrop.classList.add('flex');
+      }
+      function closeCheckpointModal() { dom.checkpointBackdrop.classList.add('hidden'); dom.checkpointBackdrop.classList.remove('flex'); state.activeCheckpoint = null; renderTimeline(); updateProgress(); updateNavButtons(); }
+      async function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint; if (!cp || !state.selectedAnswer) return;
+        dom.submitCheckpointBtn.disabled = true; dom.submitCheckpointBtn.textContent = 'Checking…';
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
+          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
+          dom.checkpointFeedback.classList.remove('hidden');
+          if (res.passed && res.canAdvance) {
+            SoundEngine.playChime(true); state.passedCheckpoints.add(cp.id); saveSessionCache();
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden'); dom.continueCheckpointBtn.classList.remove('hidden'); updateProgress(); renderTimeline();
+          } else { SoundEngine.playChime(false); dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.submitCheckpointBtn.disabled = false; }
+        } catch (err) { SoundEngine.playChime(false); dom.checkpointFeedback.textContent = err.message || 'Server validation failed.'; dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.checkpointFeedback.classList.remove('hidden'); dom.submitCheckpointBtn.disabled = false; }
+        finally { dom.submitCheckpointBtn.textContent = 'Check Answer'; }
+      }
+      function handleContinueCheckpoint() { SoundEngine.playClick(600); const slide = SLIDES[state.currentIndex]; const nextPending = getNextPendingCheckpoint(slide.id); if (nextPending) { openCheckpointModal(nextPending); return; } closeCheckpointModal(); if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); } else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); } }
+      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
+      function renderAuthGate() { dom.prevSlideBtn.disabled = true; dom.nextSlideBtn.disabled = true; dom.toggleConceptsBtn.disabled = true; dom.presentationStage.innerHTML = `<div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl"><span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span><h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2><p class="mt-2 text-sm text-slate-300 leading-relaxed">Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.</p><div class="mt-6 flex flex-wrap items-center justify-center gap-3"><a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a><a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a></div></div>`; }
+      function handleNext() { if (!HAS_ACCOUNT) return; SoundEngine.playClick(540); const slide = SLIDES[state.currentIndex]; state.completedScenes.add(slide.id); saveSessionCache(); ServerValidator.saveScene(slide.id).catch(() => {}); const pendingCp = getNextPendingCheckpoint(slide.id); if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; } if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); } else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); } }
+      function handlePrev() { if (!HAS_ACCOUNT) return; if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); } }
+      function setDrawer(open) { state.drawerOpen = open; dom.explorationDrawer.classList.toggle('translate-x-full', !open); dom.drawerBackdrop.classList.toggle('hidden', !open); dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open)); }
+      dom.nextSlideBtn.addEventListener('click', handleNext); dom.prevSlideBtn.addEventListener('click', handlePrev);
+      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false)); dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+      dom.toggleViBtn.addEventListener('click', () => { state.showVietnamese = !state.showVietnamese; SoundEngine.playClick(560); syncViButtonUI(); saveSessionCache(); renderDrawerConcepts(); if (state.activePopoverKey) { dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi; dom.popoverVi.classList.toggle('hidden', !state.showVietnamese); } });
+      dom.toggleSoundBtn.addEventListener('click', () => { const n = !SoundEngine.isEnabled(); SoundEngine.setEnabled(n); dom.toggleSoundBtn.setAttribute('aria-pressed', String(n)); dom.toggleSoundBtn.textContent = n ? 'Sound: On' : 'Sound: Off'; if (n) SoundEngine.playChime(true); });
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal); dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint); dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (state.activeCheckpoint) closeCheckpointModal(); else if (state.drawerOpen) setDrawer(false); else if (state.activePopoverKey) closeConceptPopover(); return; } if (!state.activeCheckpoint && !state.drawerOpen) { if (e.key === 'ArrowRight') handleNext(); else if (e.key === 'ArrowLeft') handlePrev(); } });
+      if (!HAS_ACCOUNT) renderAuthGate(); else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
+    })();
+  </script>
+</body>
+</html>

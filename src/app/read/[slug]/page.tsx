@@ -4,7 +4,18 @@ import { getLessonBySlug, getLessons, getThemeBySlug } from "@/lib/catalog";
 import { LessonPlayer } from "@/components/LessonPlayer";
 
 // Đồng bộ danh sách bài có giao diện slide tương tác với LessonPlayer.tsx
-const INTERACTIVE_LESSONS = new Set(["SCI01", "SCI02", "SCI03", "EDU01", "EDU02"]);
+const INTERACTIVE_LESSONS = new Set([
+  "SCI01",
+  "SCI02",
+  "SCI03",
+  "EDU01",
+  "EDU02",
+  "ENV01",
+  "ENV02",
+  "HIS01",
+  "MAT01",
+  "SOC01",
+]);
 
 export function generateStaticParams() {
   return getLessons().map((l) => ({ slug: l.slug }));

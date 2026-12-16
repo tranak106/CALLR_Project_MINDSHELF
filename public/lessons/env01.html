@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — ENV01: Follow the Carbon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] },
+          colors: { hall: { bg: '#080c18', surface: '#0e1526', elevated: '#162038' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; background-color: #080c18; color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+    @keyframes slideFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.994); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes flowDash { 0% { stroke-dashoffset: 160; } 100% { stroke-dashoffset: 0; } }
+    .anim-flow { stroke-dasharray: 12 10; animation: flowDash 1.5s linear infinite; }
+    .concept-term { display: inline; color: #f5b942; font-weight: 600; border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78); padding-bottom: 0.5px; cursor: pointer; border-radius: 3px; }
+    .concept-term:hover, .concept-term:focus-visible { color: #fef08a; background-color: rgba(245, 185, 66, 0.16); outline: none; }
+    .callout-glass { background: rgba(14, 21, 38, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
+    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold tracking-wider uppercase">ENV01 · Environment</span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Follow the Carbon</h1>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-300"></div>
+          </div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+        <button id="toggleSoundBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition">Sound: Off</button>
+        <button id="toggleViBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition">VI: Off</button>
+        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer" class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition">Concepts</button>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(52,211,153,0.09)_0%,rgba(56,189,248,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
+      <section id="presentationStage" aria-live="polite" class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
+    </main>
+
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
+    <aside id="explorationDrawer" aria-label="ENV01 Key Concepts" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2>
+          <p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p>
+        </div>
+        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer" class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
+    </aside>
+
+    <div id="conceptPopover" role="dialog" aria-label="Concept definition" class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-baseline gap-1.5">
+          <span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span>
+          <span id="popoverWord" class="text-sm font-bold text-amber-300"></span>
+          <span id="popoverPos" class="text-xs text-sky-300"></span>
+        </div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <button id="prevSlideBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">← Previous</button>
+      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
+      <button id="nextSlideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/20 transition">Next →</button>
+    </footer>
+  </div>
+
+  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span>
+        <span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span>
+      </div>
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+      <div id="checkpointInputArea" class="mb-4"></div>
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button id="closeCheckpointBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">Review Scene</button>
+        <div class="flex items-center gap-2">
+          <button id="submitCheckpointBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">Check Answer</button>
+          <button id="continueCheckpointBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">Continue →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SoundEngine = (() => {
+        let ctx = null, enabled = false;
+        function ensureCtx() {
+          if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+        function setEnabled(v) { enabled = Boolean(v); if (enabled) ensureCtx(); }
+        function isEnabled() { return enabled; }
+        function playClick(freq = 540) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.045, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.085);
+        }
+        function playChime(success = true) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          (success ? [523.25, 659.25, 783.99] : [240, 196]).forEach((f, idx) => {
+            const o = ac.createOscillator(), g = ac.createGain(), t0 = now + idx * 0.075;
+            o.type = success ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
+          });
+        }
+        return { setEnabled, isEnabled, playClick, playChime };
+      })();
+
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'ENV01').trim().toUpperCase();
+      const RAW_LEARNER = (URL_PARAMS.get('learnerId') || URL_PARAMS.get('userid') || (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') || '').trim();
+      const LEARNER_ID = RAW_LEARNER || 'guest';
+      const API_ENDPOINT = '/api/sheet';
+      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+
+      const badgeEl = document.getElementById('passageBadge');
+      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Environment`;
+
+      function saveSessionCache() {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ completedScenes: Array.from(state.completedScenes), passedCheckpoints: Array.from(state.passedCheckpoints), showVietnamese: state.showVietnamese })); } catch {}
+      }
+      function hydrateFromSessionCache() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY); if (!raw) return false;
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.completedScenes)) p.completedScenes.forEach(id => state.completedScenes.add(String(id)));
+          if (Array.isArray(p.passedCheckpoints)) p.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
+          if (typeof p.showVietnamese === 'boolean') state.showVietnamese = p.showVietnamese;
+          return true;
+        } catch { return false; }
+      }
+      function unwrapProxyResponse(j) { return (j && j.mode === 'sheet' && j.data) ? j.data : j; }
+      function applyRemoteExperience(data) {
+        if (!data || typeof data !== 'object') return;
+        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
+        (data.sceneProgress || []).forEach(r => { if (String(r.Status || r.status || '').toLowerCase() === 'completed') state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, '')); });
+        (data.checkpointProgress || []).forEach(r => { const pv = r.Passed ?? r.passed; if (pv === true || String(pv).toUpperCase() === 'Y') state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, '')); });
+        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') state.showVietnamese = data.learnerPreferences.showVietnamese;
+        saveSessionCache(); syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      const ServerValidator = {
+        loadProgress() {
+          if (hydrateFromSessionCache()) { syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons(); }
+          (async () => {
+            try {
+              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
+              const res = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) { applyRemoteExperience(inner.data); return; }
+            } catch {}
+            try {
+              const bp = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
+              const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'getPassageExperience', ...bp, payload: bp }) });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) applyRemoteExperience(inner.data);
+            } catch {}
+          })();
+        },
+        saveScene(id) {
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${id}`, status: 'completed' };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload }) });
+        },
+        async validate(id, ans) {
+          const answer = Array.isArray(ans) ? ans.join(' | ') : String(ans);
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${id}`, answer };
+          const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload }) });
+          const inner = unwrapProxyResponse(await res.json());
+          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Validation failed.');
+          return inner.data;
+        },
+        completePassage() {
+          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'progress', ...payload, payload }) });
+        }
+      };
+
+      const CONCEPTS = {
+        'greenhouse gases': { id: 'ENV01-1', word: 'Greenhouse gases', pos: 'n.', en: "Gases that trap heat in Earth's atmosphere.", vi: 'Khí nhà kính giữ nhiệt trong khí quyển Trái Đất.', ex: '"Greenhouse gases like carbon dioxide and methane naturally trap heat."' },
+        photosynthesis: { id: 'ENV01-2', word: 'Photosynthesis', pos: 'n.', en: 'The process by which plants use sunlight to convert carbon dioxide and water into food.', vi: 'Quá trình quang hợp, trong đó thực vật sử dụng ánh sáng để chuyển hóa CO₂ và nước thành chất dinh dưỡng.', ex: '"Plants absorb carbon dioxide via photosynthesis."' },
+        'carbon footprint': { id: 'ENV01-3', word: 'Carbon footprint', pos: 'n.', en: 'The total greenhouse gas emissions caused by an individual, group, or product.', vi: 'Tổng lượng khí nhà kính phát thải bởi một cá nhân, nhóm hoặc sản phẩm.', ex: '"A carbon footprint measures the total greenhouse gas emissions of an individual, group, or product."' },
+        'co2e': { id: 'ENV01-4', word: 'Carbon dioxide equivalent (CO₂e)', pos: 'n.', en: 'A common unit used to compare the warming effects of different greenhouse gases.', vi: 'Đơn vị quy đổi lượng phát thải của các khí nhà kính về mức tương đương CO₂.', ex: '"Emissions are measured in tonnes of carbon dioxide equivalent (CO₂e)."' },
+        deforestation: { id: 'ENV01-5', word: 'Deforestation', pos: 'n.', en: 'The large-scale removal of trees and forests.', vi: 'Nạn phá rừng, việc chặt phá hoặc loại bỏ diện tích rừng trên quy mô lớn.', ex: '"Deforestation reduces the plants that absorb it."' },
+        'sustainable technology': { id: 'ENV01-6', word: 'Sustainable technology', pos: 'n.', en: 'Technology designed to meet human needs while reducing environmental harm.', vi: 'Công nghệ bền vững, hướng đến đáp ứng nhu cầu con người đồng thời giảm tác động môi trường.', ex: '"Sustainable technology, like wind, solar, and biogas, helps cut emissions."' }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: "The planet's blanket" },
+        { id: 'S2', order: 2, title: 'The carbon cycle' },
+        { id: 'S3', order: 3, title: 'Counting the footprint' },
+        { id: 'S4', order: 4, title: 'One day, three sources' },
+        { id: 'S5', order: 5, title: 'Rebalancing' }
+      ];
+
+      const CHECKPOINTS = [
+        { id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ', question: 'Which statement is correct?', options: [{ key: 'A', label: 'A. Greenhouse gases are harmful in any amount' }, { key: 'B', label: 'B. A natural amount of greenhouse gases keeps the Earth warm enough for life' }, { key: 'C', label: 'C. Greenhouse gases only come from factories' }, { key: 'D', label: 'D. Greenhouse gases cool the atmosphere' }] },
+        { id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ', question: 'A tonne of methane and a tonne of carbon dioxide are released. Why is the footprint not simply "2 tonnes of CO₂"?', options: [{ key: 'A', label: 'A. Methane is not a greenhouse gas' }, { key: 'B', label: 'B. The two gases trap different amounts of heat' }, { key: 'C', label: 'C. Carbon dioxide cannot be measured' }, { key: 'D', label: 'D. Methane is always released in smaller amounts' }] },
+        { id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ', question: 'Switching off an unused fan will cut emissions the most when the local electricity comes mainly from...', options: [{ key: 'A', label: 'A. Coal and gas' }, { key: 'B', label: 'B. Wind' }, { key: 'C', label: 'C. Solar panels' }, { key: 'D', label: 'D. It makes no difference anywhere' }] },
+        { id: 'CP4', afterSceneId: 'S5', order: 4, type: 'MCQ', question: 'Which sentence best answers the driving question?', options: [{ key: 'A', label: "A. One person's choice is enough to stop climate change" }, { key: 'B', label: 'B. Many small choices add up because footprints are shared across a community' }, { key: 'C', label: 'C. Only technology can change a footprint' }, { key: 'D', label: 'D. Footprints depend only on transport' }] }
+      ];
+
+      const state = {
+        currentIndex: 0, completedScenes: new Set(), passedCheckpoints: new Set(), showVietnamese: false, drawerOpen: false, activePopoverKey: null,
+        s1Blanket: 'extra', s2Cycle: 'overflow', s3Gas: 'methane', s4Grid: 'coal', s4Action: 'transit', s5Collective: true,
+        activeCheckpoint: null, selectedAnswer: null
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'), overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'), toggleViBtn: document.getElementById('toggleViBtn'), toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'), drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'), closeDrawerBtn: document.getElementById('closeDrawerBtn'), drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'), popoverId: document.getElementById('popoverId'), popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'), popoverEn: document.getElementById('popoverEn'), popoverVi: document.getElementById('popoverVi'), popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'), slideTimeline: document.getElementById('slideTimeline'), prevSlideBtn: document.getElementById('prevSlideBtn'), nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'), checkpointBadge: document.getElementById('checkpointBadge'), checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'), checkpointInputArea: document.getElementById('checkpointInputArea'), checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'), submitCheckpointBtn: document.getElementById('submitCheckpointBtn'), continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      function term(key, label) { return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`; }
+      function syncViButtonUI() {
+        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
+        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
+        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
+        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
+      }
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key]; if (!data) return;
+        state.activePopoverKey = key; SoundEngine.playClick(620);
+        dom.popoverId.textContent = data.id; dom.popoverWord.textContent = data.word; dom.popoverPos.textContent = data.pos; dom.popoverEn.textContent = data.en; dom.popoverEx.textContent = data.ex;
+        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); } else dom.popoverVi.classList.add('hidden');
+        dom.conceptPopover.classList.remove('hidden');
+        const rect = anchorEl.getBoundingClientRect(); const popW = dom.conceptPopover.offsetWidth || 300; const popH = dom.conceptPopover.offsetHeight || 160;
+        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+        let top = rect.bottom + 8; if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
+        dom.conceptPopover.style.left = `${left}px`; dom.conceptPopover.style.top = `${top}px`;
+      }
+      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li'); li.className = 'py-3 first:pt-0 last:pb-0';
+          li.innerHTML = `<div class="flex flex-wrap items-baseline gap-2 mb-1"><span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span><span class="font-bold text-amber-300 text-sm">${c.word}</span><span class="text-xs text-sky-300">${c.pos}</span></div><p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}<p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>`;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
+      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
+      function canNavigateTo(targetIdx) {
+        if (targetIdx <= state.currentIndex) return true;
+        for (let i = 0; i < targetIdx; i++) { const sc = SLIDES[i]; if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false; }
+        return true;
+      }
+      function updateProgress() {
+        const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100));
+        dom.overallProgressFill.style.width = `${pct}%`; dom.overallProgressText.textContent = `${pct}%`;
+      }
+      function notifyLessonCompleted() {
+        ServerValidator.completePassage().catch(() => {});
+        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin);
+      }
+
+      function renderSlide(animate = true) {
+        closeConceptPopover();
+        const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
+        if (slide.id === 'S1') renderScene1();
+        else if (slide.id === 'S2') renderScene2();
+        else if (slide.id === 'S3') renderScene3();
+        else if (slide.id === 'S4') renderScene4();
+        else if (slide.id === 'S5') renderScene5();
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); }));
+        renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      function renderScene1() {
+        const isExtra = state.s1Blanket === 'extra';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 1 of 5 · Atmospheric Heat</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">The Planet's Blanket</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Everyday actions leave an invisible mark on our environment. ${term('greenhouse gases', 'Greenhouse gases')} like carbon dioxide and methane naturally trap heat, keeping Earth warm enough for life. However, human activities release extra gases, causing the planet to warm unnaturally.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Compare Atmospheric Blanket</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s1NatBtn" type="button" class="${!isExtra ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Natural Blanket</button>
+                <button id="s1ExtBtn" type="button" class="${isExtra ? 'px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Extra Human Emissions</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 230" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Earth atmospheric greenhouse blanket comparing natural warmth and excess trapped heat">
+              <rect x="20" y="10" width="800" height="210" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <circle cx="230" cy="122" r="56" fill="#0284c7" stroke="#38bdf8" stroke-width="2" />
+              <circle cx="230" cy="122" r="${isExtra ? 84 : 74}" fill="none" stroke="${isExtra ? '#fb7185' : '#34d399'}" stroke-width="${isExtra ? 10 : 5}" stroke-opacity="0.55" />
+              <text x="230" y="126" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">EARTH</text>
+              <path d="M 85 52 L 175 96" stroke="#facc15" stroke-width="3" class="anim-flow" />
+              <text x="80" y="42" fill="#fde047" font-size="10.5" font-weight="700">SUNLIGHT IN</text>
+              <path d="M 275 88 L 350 48" stroke="${isExtra ? '#fb7185' : '#34d399'}" stroke-width="2.5" stroke-dasharray="5 5" />
+              <text x="360" y="48" fill="${isExtra ? '#fda4af' : '#6ee7b7'}" font-size="10.5" font-weight="700">${isExtra ? 'HEAT TRAPPED (OVERHEATING)' : 'BALANCED HEAT ESCAPE'}</text>
+              <rect x="430" y="68" width="350" height="118" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isExtra ? '#fb7185' : '#34d399'}" stroke-width="1.4" />
+              <text x="452" y="96" fill="${isExtra ? '#fda4af' : '#6ee7b7'}" font-size="12" font-weight="800">${isExtra ? 'THICKER BLANKET = UNNATURAL WARMING' : 'NATURAL BLANKET = HABITABLE EARTH'}</text>
+              <text x="452" y="122" fill="#e2e8f0" font-size="11">${isExtra ? '• Burning fossil fuels adds extra CO₂ and CH₄.' : '• Without any greenhouse gases, Earth would freeze.'}</text>
+              <text x="452" y="144" fill="#e2e8f0" font-size="11">${isExtra ? '• Too much heat stays trapped in the atmosphere.' : '• Natural levels keep temperatures right for life.'}</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Natural Balance</div><p class="text-xs text-slate-300">${term('greenhouse gases', 'Greenhouse gases')} keep Earth warm enough for liquid water and life.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400"><div class="text-[10px] font-bold uppercase text-rose-300">Human Impact</div><p class="text-xs text-slate-300">Extra gases thicken the blanket, causing the planet to warm unnaturally.</p></div>
+          </div>`;
+        document.getElementById('s1NatBtn').addEventListener('click', () => { state.s1Blanket = 'natural'; SoundEngine.playClick(620); renderSlide(false); });
+        document.getElementById('s1ExtBtn').addEventListener('click', () => { state.s1Blanket = 'extra'; SoundEngine.playClick(440); renderSlide(false); });
+      }
+
+      function renderScene2() {
+        const isOverflow = state.s2Cycle === 'overflow';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 2 of 5 · The Bathtub Analogy</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">The Carbon Cycle</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Plants absorb CO₂ via ${term('photosynthesis')}, and decomposers return carbon to the air, keeping nature balanced. However, burning fossil fuels releases ancient carbon rapidly while ${term('deforestation')} shrinks the drain—overflowing the atmosphere like a filling bathtub.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Inspect Carbon Bathtub</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s2BalBtn" type="button" class="${!isOverflow ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Balanced Cycle</button>
+                <button id="s2OverBtn" type="button" class="${isOverflow ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Fossil Fuels + Deforestation</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 230" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Atmospheric bathtub analogy comparing balanced carbon cycle with overflowing fossil fuel emissions">
+              <rect x="20" y="10" width="800" height="210" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="220" y="76" width="400" height="114" rx="14" fill="rgba(8,12,24,0.9)" stroke="#94a3b8" stroke-width="2.5" />
+              <rect x="224" y="${isOverflow ? 84 : 134}" width="392" height="${isOverflow ? 102 : 52}" rx="10" fill="${isOverflow ? 'rgba(251,113,133,0.45)' : 'rgba(56,189,248,0.35)'}" />
+              <text x="420" y="148" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${isOverflow ? 'ATMOSPHERE OVERFLOWING WITH CO₂!' : 'BALANCED ATMOSPHERIC CARBON'}</text>
+              <path d="M 110 42 L 265 42 L 265 76" fill="none" stroke="${isOverflow ? '#fb7185' : '#38bdf8'}" stroke-width="${isOverflow ? 6 : 3}" class="anim-flow" />
+              <text x="72" y="34" fill="${isOverflow ? '#fda4af' : '#7dd3fc'}" font-size="10.5" font-weight="800">${isOverflow ? 'RAPID FOSSIL FUEL TAP (HIGH INFLOW)' : 'NATURAL DECAY TAP'}</text>
+              <path d="M 560 190 L 560 212 L 730 212" fill="none" stroke="#34d399" stroke-width="${isOverflow ? 2 : 5}" class="anim-flow" />
+              <text x="640" y="204" fill="#6ee7b7" font-size="10.5" font-weight="800">${isOverflow ? 'SMALLER FOREST DRAIN (DEFORESTATION)' : 'HEALTHY PHOTOSYNTHESIS DRAIN'}</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Natural Drain</div><p class="text-xs text-slate-300">Plants absorb CO₂ via ${term('photosynthesis')}, while ${term('deforestation')} shrinks that drain.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Ancient Carbon</div><p class="text-xs text-slate-300">Burning fossil fuels dumps millions of years of stored carbon into the air at once.</p></div>
+          </div>`;
+        document.getElementById('s2BalBtn').addEventListener('click', () => { state.s2Cycle = 'balanced'; SoundEngine.playClick(620); renderSlide(false); });
+        document.getElementById('s2OverBtn').addEventListener('click', () => { state.s2Cycle = 'overflow'; SoundEngine.playClick(440); renderSlide(false); });
+      }
+
+      function renderScene3() {
+        const isMethane = state.s3Gas === 'methane';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 3 of 5 · Comparing Gases Fairly</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Counting the Footprint</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">A ${term('carbon footprint')} measures total greenhouse gas emissions. Since different gases trap varying amounts of heat, emissions are measured in tonnes of ${term('co2e', 'CO₂e')} to compare them fairly.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compare 1 Tonne of Gas</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s3Co2Btn" type="button" class="${!isMethane ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">1 Tonne CO₂</button>
+                <button id="s3Ch4Btn" type="button" class="${isMethane ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">1 Tonne Methane (CH₄)</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Comparing heat trapping power of 1 tonne of CO2 versus 1 tonne of methane using CO2e">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <text x="64" y="48" fill="#cbd5e1" font-size="11.5" font-weight="800">WARMING IMPACT SCALE (TONNES OF CO₂ EQUIVALENT — CO₂e)</text>
+              <text x="64" y="92" fill="#7dd3fc" font-size="12" font-weight="700">1t Carbon Dioxide (CO₂)</text>
+              <rect x="260" y="74" width="32" height="26" rx="6" fill="#38bdf8" />
+              <text x="304" y="92" fill="#bae6fd" font-size="12" font-weight="800">= 1 tonne CO₂e</text>
+
+              <text x="64" y="146" fill="#fde68a" font-size="12" font-weight="700">1t Methane (CH₄)</text>
+              <rect x="260" y="128" width="${isMethane ? 440 : 120}" height="26" rx="6" fill="${isMethane ? '#f5b942' : 'rgba(245,185,66,0.35)'}" />
+              <text x="${isMethane ? 712 : 392}" y="146" fill="#fde68a" font-size="12" font-weight="800">≈ 28× more heat (CO₂e)!</text>
+              <text x="64" y="192" fill="#94a3b8" font-size="11">1t CO₂ + 1t Methane ≠ 2t CO₂ — converting to CO₂e lets us compare their real warming effect.</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Why CO₂e Exists</div><p class="text-xs text-slate-300">${term('co2e', 'CO₂e')} converts every greenhouse gas onto one fair heat-trapping scale.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Shared Metric</div><p class="text-xs text-slate-300">Every ${term('carbon footprint')} combines electricity, travel, and food into tonnes of CO₂e.</p></div>
+          </div>`;
+        document.getElementById('s3Co2Btn').addEventListener('click', () => { state.s3Gas = 'co2'; SoundEngine.playClick(480); renderSlide(false); });
+        document.getElementById('s3Ch4Btn').addEventListener('click', () => { state.s3Gas = 'methane'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene4() {
+        const isCoal = state.s4Grid === 'coal';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 4 of 5 · Daily Choices</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">One Day, Three Sources</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Daily emissions come from electricity (especially fossil-fuel grids), transportation (cars vs. transit/cycling), and food waste in landfills (which releases methane).</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Test Switching Off an Unused Fan</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s4CoalBtn" type="button" class="${isCoal ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Local Grid: Coal &amp; Gas</button>
+                <button id="s4WindBtn" type="button" class="${!isCoal ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Local Grid: Wind &amp; Solar</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Three daily emission sources: electricity, transportation, and food waste">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="52" y="38" width="230" height="150" rx="14" fill="${isCoal ? 'rgba(245,185,66,0.14)' : 'rgba(52,211,153,0.14)'}" stroke="${isCoal ? '#f5b942' : '#34d399'}" stroke-width="1.8" />
+              <text x="167" y="68" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">1. HOME ELECTRICITY</text>
+              <text x="167" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11">${isCoal ? 'Powered by Coal & Gas' : 'Powered by Clean Wind'}</text>
+              <text x="167" y="130" text-anchor="middle" fill="${isCoal ? '#fde047' : '#6ee7b7'}" font-size="11.5" font-weight="800">${isCoal ? 'Turning off fan = HUGE cut!' : 'Already low-carbon power'}</text>
+
+              <rect x="305" y="38" width="230" height="150" rx="14" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.6" />
+              <text x="420" y="68" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">2. TRANSPORTATION</text>
+              <text x="420" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11">Bus, train, walking, cycling</text>
+              <text x="420" y="128" text-anchor="middle" fill="#bae6fd" font-size="11">Cuts per-person emissions</text>
+
+              <rect x="558" y="38" width="230" height="150" rx="14" fill="rgba(251,113,133,0.12)" stroke="#fb7185" stroke-width="1.6" />
+              <text x="673" y="68" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="800">3. FOOD &amp; LANDFILLS</text>
+              <text x="673" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11">Wasted food rots → methane</text>
+              <text x="673" y="128" text-anchor="middle" fill="#fecdd3" font-size="11">Saving food cuts CH₄!</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Grid Matters</div><p class="text-xs text-slate-300">Saving electricity cuts the most CO₂ when power comes from coal and gas.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Transit &amp; Food</div><p class="text-xs text-slate-300">Public transit and reducing food waste both shrink daily community emissions.</p></div>
+          </div>`;
+        document.getElementById('s4CoalBtn').addEventListener('click', () => { state.s4Grid = 'coal'; SoundEngine.playClick(460); renderSlide(false); });
+        document.getElementById('s4WindBtn').addEventListener('click', () => { state.s4Grid = 'wind'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene5() {
+        const isCollective = state.s5Collective;
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 5 of 5 · Community Impact</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Rebalancing</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">${term('sustainable technology', 'Sustainable technology')}, like wind, solar, and biogas, helps cut emissions. While no single solution exists, small, collective choices significantly lower a community's ${term('carbon footprint')}.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Scale of Action</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s5SoloBtn" type="button" class="${!isCollective ? 'px-3 py-2 rounded-xl bg-slate-200 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">1 Person Alone</button>
+                <button id="s5CommBtn" type="button" class="${isCollective ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Whole Community + Clean Tech</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Community carbon footprint reduction combining clean technology and collective everyday choices">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <text x="420" y="46" text-anchor="middle" fill="${isCollective ? '#6ee7b7' : '#cbd5e1'}" font-size="13" font-weight="800">
+                ${isCollective ? 'COLLECTIVE CHOICES + SUSTAINABLE TECH = MAJOR COMMUNITY DROP' : 'ONE PERSON ALONE = TINY DENT'}
+              </text>
+              <rect x="90" y="76" width="660" height="36" rx="10" fill="rgba(255,255,255,0.08)" />
+              <rect x="90" y="76" width="${isCollective ? 210 : 620}" height="36" rx="10" fill="${isCollective ? '#34d399' : '#f59e0b'}" />
+              <text x="420" y="99" text-anchor="middle" fill="#080c18" font-size="12" font-weight="800">
+                ${isCollective ? 'Community Footprint Cut Sharply!' : '96% of Community Footprint Unchanged'}
+              </text>
+              <text x="420" y="158" text-anchor="middle" fill="#e2e8f0" font-size="12">Wind + Solar + Biogas + Transit + Less Food Waste → Shared Community Impact</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Clean Tech + Habits</div><p class="text-xs text-slate-300">${term('sustainable technology', 'Sustainable technology')} works best alongside shared daily choices.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Finish Lesson</div><p class="text-xs text-slate-300">Click <strong>Finish &amp; Start Practice Test →</strong> below to complete your final checkpoint!</p></div>
+          </div>`;
+        document.getElementById('s5SoloBtn').addEventListener('click', () => { state.s5Collective = false; SoundEngine.playClick(420); renderSlide(false); });
+        document.getElementById('s5CommBtn').addEventListener('click', () => { state.s5Collective = true; SoundEngine.playClick(640); renderSlide(false); });
+      }
+
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button'; pill.title = `Scene ${slide.order}: ${slide.title}`; pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`); pill.disabled = !canNavigateTo(idx);
+          const active = idx === state.currentIndex, done = state.completedScenes.has(slide.id);
+          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-emerald-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'}`;
+          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
+          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
+          dom.slideTimeline.appendChild(pill);
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id), d = document.createElement('span');
+            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
+            dom.slideTimeline.appendChild(d);
+          });
+        });
+      }
+      function updateNavButtons() {
+        const isLast = state.currentIndex === SLIDES.length - 1;
+        dom.prevSlideBtn.disabled = state.currentIndex === 0;
+        dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →';
+        dom.nextSlideBtn.disabled = false;
+      }
+
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp; state.selectedAnswer = null;
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated'; dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed'; dom.checkpointFeedback.textContent = '';
+        dom.submitCheckpointBtn.classList.remove('hidden'); dom.continueCheckpointBtn.classList.add('hidden'); dom.submitCheckpointBtn.disabled = true;
+        dom.checkpointInputArea.innerHTML = '';
+        const group = document.createElement('div'); group.className = 'flex flex-col gap-2'; group.setAttribute('role', 'radiogroup');
+        cp.options.forEach(opt => {
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            SoundEngine.playClick(560);
+            group.querySelectorAll('button').forEach(b => { b.classList.remove('border-amber-400', 'bg-amber-400/15'); b.classList.add('border-white/10', 'bg-hall-elevated'); });
+            btn.classList.remove('border-white/10', 'bg-hall-elevated'); btn.classList.add('border-amber-400', 'bg-amber-400/15');
+            state.selectedAnswer = opt.key; dom.submitCheckpointBtn.disabled = false;
+          });
+          group.appendChild(btn);
+        });
+        dom.checkpointInputArea.appendChild(group); dom.checkpointBackdrop.classList.remove('hidden'); dom.checkpointBackdrop.classList.add('flex');
+      }
+      function closeCheckpointModal() { dom.checkpointBackdrop.classList.add('hidden'); dom.checkpointBackdrop.classList.remove('flex'); state.activeCheckpoint = null; renderTimeline(); updateProgress(); updateNavButtons(); }
+      async function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint; if (!cp || !state.selectedAnswer) return;
+        dom.submitCheckpointBtn.disabled = true; dom.submitCheckpointBtn.textContent = 'Checking…';
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
+          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
+          dom.checkpointFeedback.classList.remove('hidden');
+          if (res.passed && res.canAdvance) {
+            SoundEngine.playChime(true); state.passedCheckpoints.add(cp.id); saveSessionCache();
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden'); dom.continueCheckpointBtn.classList.remove('hidden'); updateProgress(); renderTimeline();
+          } else {
+            SoundEngine.playChime(false); dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.submitCheckpointBtn.disabled = false;
+          }
+        } catch (err) {
+          SoundEngine.playChime(false); dom.checkpointFeedback.textContent = err.message || 'Server validation failed.'; dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.checkpointFeedback.classList.remove('hidden'); dom.submitCheckpointBtn.disabled = false;
+        } finally { dom.submitCheckpointBtn.textContent = 'Check Answer'; }
+      }
+      function handleContinueCheckpoint() {
+        SoundEngine.playClick(600); const slide = SLIDES[state.currentIndex]; const nextPending = getNextPendingCheckpoint(slide.id);
+        if (nextPending) { openCheckpointModal(nextPending); return; }
+        closeCheckpointModal();
+        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
+        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
+      }
+
+      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
+      function renderAuthGate() {
+        dom.prevSlideBtn.disabled = true; dom.nextSlideBtn.disabled = true; dom.toggleConceptsBtn.disabled = true;
+        dom.presentationStage.innerHTML = `<div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl"><span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span><h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2><p class="mt-2 text-sm text-slate-300 leading-relaxed">Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.</p><div class="mt-6 flex flex-wrap items-center justify-center gap-3"><a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a><a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a></div></div>`;
+      }
+      function handleNext() {
+        if (!HAS_ACCOUNT) return;
+        SoundEngine.playClick(540); const slide = SLIDES[state.currentIndex];
+        state.completedScenes.add(slide.id); saveSessionCache(); ServerValidator.saveScene(slide.id).catch(() => {});
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; }
+        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
+        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
+      }
+      function handlePrev() { if (!HAS_ACCOUNT) return; if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); } }
+      function setDrawer(open) { state.drawerOpen = open; dom.explorationDrawer.classList.toggle('translate-x-full', !open); dom.drawerBackdrop.classList.toggle('hidden', !open); dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open)); }
+
+      dom.nextSlideBtn.addEventListener('click', handleNext); dom.prevSlideBtn.addEventListener('click', handlePrev);
+      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false)); dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+      dom.toggleViBtn.addEventListener('click', () => { state.showVietnamese = !state.showVietnamese; SoundEngine.playClick(560); syncViButtonUI(); saveSessionCache(); renderDrawerConcepts(); if (state.activePopoverKey) { dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi; dom.popoverVi.classList.toggle('hidden', !state.showVietnamese); } });
+      dom.toggleSoundBtn.addEventListener('click', () => { const n = !SoundEngine.isEnabled(); SoundEngine.setEnabled(n); dom.toggleSoundBtn.setAttribute('aria-pressed', String(n)); dom.toggleSoundBtn.textContent = n ? 'Sound: On' : 'Sound: Off'; if (n) SoundEngine.playChime(true); });
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal); dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint); dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { if (state.activeCheckpoint) closeCheckpointModal(); else if (state.drawerOpen) setDrawer(false); else if (state.activePopoverKey) closeConceptPopover(); return; }
+        if (!state.activeCheckpoint && !state.drawerOpen) { if (e.key === 'ArrowRight') handleNext(); else if (e.key === 'ArrowLeft') handlePrev(); }
+      });
+      if (!HAS_ACCOUNT) renderAuthGate(); else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
+    })();
+  </script>
+</body>
+</html>

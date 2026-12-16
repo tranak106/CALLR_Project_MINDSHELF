@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — ENV02: Trace the Journey of Freshwater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] },
+          colors: { hall: { bg: '#080c18', surface: '#0e1526', elevated: '#162038' } }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body { height: 100%; margin: 0; background-color: #080c18; color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+    @keyframes slideFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.994); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .concept-term { display: inline; color: #f5b942; font-weight: 600; border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78); padding-bottom: 0.5px; cursor: pointer; border-radius: 3px; }
+    .concept-term:hover, .concept-term:focus-visible { color: #fef08a; background-color: rgba(245, 185, 66, 0.16); outline: none; }
+    .callout-glass { background: rgba(14, 21, 38, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
+  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
+    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[11px] font-bold tracking-wider uppercase">ENV02 · Environment</span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Trace the Journey of Freshwater</h1>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-300"></div></div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+        <button id="toggleSoundBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition">Sound: Off</button>
+        <button id="toggleViBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition">VI: Off</button>
+        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer" class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition">Concepts</button>
+      </div>
+    </header>
+
+    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(56,189,248,0.1)_0%,rgba(52,211,153,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
+      <section id="presentationStage" aria-live="polite" class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
+    </main>
+
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
+    <aside id="explorationDrawer" aria-label="ENV02 Key Concepts" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <div><h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2><p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p></div>
+        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer" class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
+    </aside>
+
+    <div id="conceptPopover" role="dialog" aria-label="Concept definition" class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-baseline gap-1.5"><span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span><span id="popoverWord" class="text-sm font-bold text-amber-300"></span><span id="popoverPos" class="text-xs text-sky-300"></span></div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <button id="prevSlideBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">← Previous</button>
+      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
+      <button id="nextSlideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition">Next →</button>
+    </footer>
+  </div>
+
+  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2"><span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span><span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span></div>
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+      <div id="checkpointInputArea" class="mb-4"></div>
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button id="closeCheckpointBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">Review Scene</button>
+        <div class="flex items-center gap-2">
+          <button id="submitCheckpointBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">Check Answer</button>
+          <button id="continueCheckpointBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">Continue →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SoundEngine = (() => {
+        let ctx = null, enabled = false;
+        function ensureCtx() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+        function setEnabled(v) { enabled = Boolean(v); if (enabled) ensureCtx(); }
+        function isEnabled() { return enabled; }
+        function playClick(freq = 540) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.045, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.085);
+        }
+        function playChime(success = true) {
+          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
+          (success ? [523.25, 659.25, 783.99] : [240, 196]).forEach((f, idx) => {
+            const o = ac.createOscillator(), g = ac.createGain(), t0 = now + idx * 0.075;
+            o.type = success ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
+          });
+        }
+        return { setEnabled, isEnabled, playClick, playChime };
+      })();
+
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'ENV02').trim().toUpperCase();
+      const RAW_LEARNER = (URL_PARAMS.get('learnerId') || URL_PARAMS.get('userid') || (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') || '').trim();
+      const LEARNER_ID = RAW_LEARNER || 'guest';
+      const API_ENDPOINT = '/api/sheet';
+      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+
+      const badgeEl = document.getElementById('passageBadge');
+      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Environment`;
+
+      function saveSessionCache() { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ completedScenes: Array.from(state.completedScenes), passedCheckpoints: Array.from(state.passedCheckpoints), showVietnamese: state.showVietnamese })); } catch {} }
+      function hydrateFromSessionCache() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY); if (!raw) return false; const p = JSON.parse(raw);
+          if (Array.isArray(p.completedScenes)) p.completedScenes.forEach(id => state.completedScenes.add(String(id)));
+          if (Array.isArray(p.passedCheckpoints)) p.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
+          if (typeof p.showVietnamese === 'boolean') state.showVietnamese = p.showVietnamese;
+          return true;
+        } catch { return false; }
+      }
+      function unwrapProxyResponse(j) { return (j && j.mode === 'sheet' && j.data) ? j.data : j; }
+      function applyRemoteExperience(data) {
+        if (!data || typeof data !== 'object') return;
+        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
+        (data.sceneProgress || []).forEach(r => { if (String(r.Status || r.status || '').toLowerCase() === 'completed') state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, '')); });
+        (data.checkpointProgress || []).forEach(r => { const pv = r.Passed ?? r.passed; if (pv === true || String(pv).toUpperCase() === 'Y') state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, '')); });
+        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') state.showVietnamese = data.learnerPreferences.showVietnamese;
+        saveSessionCache(); syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      const ServerValidator = {
+        loadProgress() {
+          if (hydrateFromSessionCache()) { syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons(); }
+          (async () => {
+            try {
+              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
+              const res = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) { applyRemoteExperience(inner.data); return; }
+            } catch {}
+            try {
+              const bp = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
+              const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'getPassageExperience', ...bp, payload: bp }) });
+              const inner = unwrapProxyResponse(await res.json());
+              if (res.ok && inner && inner.success !== false && inner.data) applyRemoteExperience(inner.data);
+            } catch {}
+          })();
+        },
+        saveScene(id) {
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${id}`, status: 'completed' };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload }) });
+        },
+        async validate(id, ans) {
+          const answer = Array.isArray(ans) ? ans.join(' | ') : String(ans);
+          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${id}`, answer };
+          const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload }) });
+          const inner = unwrapProxyResponse(await res.json());
+          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Validation failed.');
+          return inner.data;
+        },
+        completePassage() {
+          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
+          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'progress', ...payload, payload }) });
+        }
+      };
+
+      const CONCEPTS = {
+        freshwater: { id: 'ENV02-1', word: 'Freshwater', pos: 'n.', en: 'Water containing very little dissolved salt, suitable for many human and ecological uses.', vi: 'Nước ngọt, loại nước có hàm lượng muối hòa tan thấp, phục vụ nhiều nhu cầu của con người và hệ sinh thái.', ex: '"97.5% of all water is salty ocean."' },
+        'ice cap': { id: 'ENV02-2', word: 'Ice cap', pos: 'n.', en: 'A large permanent layer of ice covering an extensive area of land.', vi: 'Chỏm băng, lớp băng lớn tồn tại lâu dài bao phủ một vùng đất rộng.', ex: '"Up to 70% of Earth\'s fresh water is locked away in polar ice caps and glaciers."' },
+        groundwater: { id: 'ENV02-3', word: 'Groundwater', pos: 'n.', en: "Water stored beneath Earth's surface in soil and rock formations.", vi: 'Nước ngầm, nước được lưu trữ dưới bề mặt Trái Đất trong đất và các cấu trúc đá.', ex: '"Nearly 30% of fresh water rests underground in rock crevices and deep caverns."' },
+        'water stress': { id: 'ENV02-4', word: 'Water stress', pos: 'n.', en: 'A condition in which water demand is high relative to the available freshwater resources.', vi: 'Căng thẳng nguồn nước, tình trạng nhu cầu sử dụng nước cao so với lượng nước ngọt sẵn có.', ex: '"Water stress is always local: Seattle is not the Sahara."' },
+        industrialization: { id: 'ENV02-5', word: 'Industrialization', pos: 'n.', en: 'The development and expansion of industries within an economy or region.', vi: 'Công nghiệp hóa, quá trình phát triển và mở rộng các ngành công nghiệp trong nền kinh tế hoặc khu vực.', ex: '"Population growth and industrialization sent freshwater demand soaring."' },
+        'meat-heavy diet': { id: 'ENV02-6', word: 'Meat-heavy diet', pos: 'n. phrase', en: 'A diet in which meat makes up a large proportion of the food consumed.', vi: 'Chế độ ăn nhiều thịt, chế độ ăn có tỷ trọng thịt cao trong tổng lượng thực phẩm tiêu thụ.', ex: '"Rising wealth increases meat-heavy diets that require far more water to produce."' }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: 'Surrounded by Water We Cannot Drink' },
+        { id: 'S2', order: 2, title: 'Frozen Giants and Hidden Underground Stores' },
+        { id: 'S3', order: 3, title: 'A Global Issue That Lives Locally' },
+        { id: 'S4', order: 4, title: 'The Hidden Water Behind Food and Goods' }
+      ];
+
+      const CHECKPOINTS = [
+        { id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ', question: 'Out of all water on Earth, how much is fresh water rather than salty ocean?', options: [{ key: 'A', label: 'A. About 70%' }, { key: 'B', label: 'B. About 30%' }, { key: 'C', label: 'C. Only 2.5%' }, { key: 'D', label: 'D. Just 0.3%' }] },
+        { id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ', question: 'Which source holds far more accessible liquid fresh water for human societies: visible rivers and lakes, or underground groundwater?', options: [{ key: 'A', label: 'A. Rivers and lakes (70% of fresh water)' }, { key: 'B', label: 'B. Groundwater (nearly 30% of fresh water, versus just 0.3% in rivers and lakes)' }, { key: 'C', label: 'C. Both hold equal 50% shares' }, { key: 'D', label: 'D. Polar ice caps supply most daily tap water' }] },
+        { id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ', question: 'Which sector consumes roughly 70% of global fresh water?', options: [{ key: 'A', label: 'A. Household cooking, bathing, and drinking' }, { key: 'B', label: 'B. Microchip and paper factories' }, { key: 'C', label: 'C. Agriculture and food production' }, { key: 'D', label: 'D. Ocean desalination plants' }] },
+        { id: 'CP4', afterSceneId: 'S4', order: 4, type: 'MCQ', question: "What if the world ran out of drinkable water tomorrow?—what does freshwater's journey teach us about preventing a crisis?", options: [{ key: 'A', label: 'A. Turning off bathroom taps alone saves 70% of global water' }, { key: 'B', label: 'B. Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial, and local groundwater management' }, { key: 'C', label: "C. Rivers hold nearly all of Earth's fresh water, so underground rock doesn't matter" }, { key: 'D', label: 'D. Every region on Earth has the exact same local water supply' }] }
+      ];
+
+      const state = {
+        currentIndex: 0, completedScenes: new Set(), passedCheckpoints: new Set(), showVietnamese: false, drawerOpen: false, activePopoverKey: null,
+        s1Slice: 'fresh', s2Store: 'ground', s3Region: 'sahara', s4Sector: 'agri',
+        activeCheckpoint: null, selectedAnswer: null
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'), overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'), toggleViBtn: document.getElementById('toggleViBtn'), toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'), drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'), closeDrawerBtn: document.getElementById('closeDrawerBtn'), drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'), popoverId: document.getElementById('popoverId'), popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'), popoverEn: document.getElementById('popoverEn'), popoverVi: document.getElementById('popoverVi'), popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'), slideTimeline: document.getElementById('slideTimeline'), prevSlideBtn: document.getElementById('prevSlideBtn'), nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'), checkpointBadge: document.getElementById('checkpointBadge'), checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'), checkpointInputArea: document.getElementById('checkpointInputArea'), checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'), submitCheckpointBtn: document.getElementById('submitCheckpointBtn'), continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      function term(key, label) { return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`; }
+      function syncViButtonUI() {
+        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
+        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
+        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
+        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
+      }
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key]; if (!data) return;
+        state.activePopoverKey = key; SoundEngine.playClick(620);
+        dom.popoverId.textContent = data.id; dom.popoverWord.textContent = data.word; dom.popoverPos.textContent = data.pos; dom.popoverEn.textContent = data.en; dom.popoverEx.textContent = data.ex;
+        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); } else dom.popoverVi.classList.add('hidden');
+        dom.conceptPopover.classList.remove('hidden');
+        const rect = anchorEl.getBoundingClientRect(); const popW = dom.conceptPopover.offsetWidth || 300; const popH = dom.conceptPopover.offsetHeight || 160;
+        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+        let top = rect.bottom + 8; if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
+        dom.conceptPopover.style.left = `${left}px`; dom.conceptPopover.style.top = `${top}px`;
+      }
+      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li'); li.className = 'py-3 first:pt-0 last:pb-0';
+          li.innerHTML = `<div class="flex flex-wrap items-baseline gap-2 mb-1"><span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span><span class="font-bold text-amber-300 text-sm">${c.word}</span><span class="text-xs text-sky-300">${c.pos}</span></div><p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}<p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>`;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
+      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
+      function canNavigateTo(targetIdx) {
+        if (targetIdx <= state.currentIndex) return true;
+        for (let i = 0; i < targetIdx; i++) { const sc = SLIDES[i]; if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false; }
+        return true;
+      }
+      function updateProgress() {
+        const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100));
+        dom.overallProgressFill.style.width = `${pct}%`; dom.overallProgressText.textContent = `${pct}%`;
+      }
+      function notifyLessonCompleted() {
+        ServerValidator.completePassage().catch(() => {});
+        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin);
+      }
+
+      function renderSlide(animate = true) {
+        closeConceptPopover();
+        const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
+        if (slide.id === 'S1') renderScene1();
+        else if (slide.id === 'S2') renderScene2();
+        else if (slide.id === 'S3') renderScene3();
+        else if (slide.id === 'S4') renderScene4();
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); }));
+        renderTimeline(); updateProgress(); updateNavButtons();
+      }
+
+      function renderScene1() {
+        const isFresh = state.s1Slice === 'fresh';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 1 of 4 · Earth's Water Budget</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Surrounded by Water We Cannot Drink</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">At birth, our bodies are roughly 75% water, and no human can survive even a week without ${term('freshwater', 'fresh water')}. Yet on our blue planet, <span class="text-amber-300 font-semibold">97.5%</span> of all water is salty ocean—every forest, farm, and city depends on the remaining <span class="text-sky-300 font-semibold">2.5%</span>.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Inspect Global Water Share</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s1OceanBtn" type="button" class="${!isFresh ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">97.5% Salty Ocean</button>
+                <button id="s1FreshBtn" type="button" class="${isFresh ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">2.5% Freshwater</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Earth water split showing 97.5 percent salty ocean and 2.5 percent freshwater">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <text x="64" y="48" fill="#cbd5e1" font-size="11.5" font-weight="800">ALL WATER ON EARTH (100%)</text>
+              <rect x="64" y="70" width="712" height="54" rx="12" fill="rgba(245,185,66,0.2)" stroke="${!isFresh ? '#f5b942' : 'rgba(245,185,66,0.4)'}" stroke-width="2" />
+              <rect x="758" y="70" width="18" height="54" rx="4" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5" />
+              <text x="410" y="102" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="800">97.5% SALTY OCEAN (UNDINKABLE)</text>
+              <rect x="440" y="146" width="336" height="44" rx="12" fill="rgba(8,12,24,0.9)" stroke="#38bdf8" stroke-width="1.4" />
+              <text x="608" y="173" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">ONLY 2.5% IS FRESHWATER!</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Human Dependence</div><p class="text-xs text-slate-300">Our bodies are ~75% water at birth; we need ${term('freshwater', 'fresh water')} every few days.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Tiny Slice</div><p class="text-xs text-slate-300">Out of all water on Earth, only 2.5% is fresh—and most of that is locked up!</p></div>
+          </div>`;
+        document.getElementById('s1OceanBtn').addEventListener('click', () => { state.s1Slice = 'ocean'; SoundEngine.playClick(460); renderSlide(false); });
+        document.getElementById('s1FreshBtn').addEventListener('click', () => { state.s1Slice = 'fresh'; SoundEngine.playClick(620); renderSlide(false); });
+      }
+
+      function renderScene2() {
+        const s = state.s2Store;
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 2 of 4 · Where That 2.5% Hides</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Frozen Giants and Hidden Underground Stores</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Up to 70% of Earth's fresh water is locked in polar ${term('ice cap', 'ice caps')} and glaciers. Visible rivers and lakes hold just <span class="text-amber-300 font-semibold">0.3%</span>! Nearly <span class="text-emerald-300 font-semibold">30%</span> rests underground as ${term('groundwater')}—civilization's quiet lifeline.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Explore the 2.5% Freshwater Reservoirs</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[{ id: 'ice', label: '70% Ice Caps' }, { id: 'ground', label: '~30% Groundwater' }, { id: 'rivers', label: '0.3% Rivers/Lakes' }].map(b => `
+                  <button type="button" data-s2-store="${b.id}" class="${s === b.id ? 'px-2 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-2 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">${b.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Freshwater breakdown: 70 percent ice caps, 30 percent groundwater, 0.3 percent rivers and lakes">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="55" y="42" width="225" height="148" rx="14" fill="${s === 'ice' ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'ice' ? '#38bdf8' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
+              <text x="167" y="84" text-anchor="middle" fill="#bae6fd" font-size="24" font-weight="800">~70%</text>
+              <text x="167" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Polar Ice Caps &amp; Glaciers</text>
+              <text x="167" y="138" text-anchor="middle" fill="#94a3b8" font-size="10.5">Locked away as solid ice</text>
+
+              <rect x="307" y="42" width="225" height="148" rx="14" fill="${s === 'ground' ? 'rgba(52,211,153,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'ground' ? '#34d399' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
+              <text x="419" y="84" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="800">~30%</text>
+              <text x="419" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Underground Groundwater</text>
+              <text x="419" y="138" text-anchor="middle" fill="#a7f3d0" font-size="10.5">Main liquid source in rock crevices!</text>
+
+              <rect x="559" y="42" width="225" height="148" rx="14" fill="${s === 'rivers' ? 'rgba(245,185,66,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'rivers' ? '#f5b942' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
+              <text x="671" y="84" text-anchor="middle" fill="#fde68a" font-size="24" font-weight="800">0.3%</text>
+              <text x="671" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Visible Rivers &amp; Lakes</text>
+              <text x="671" y="138" text-anchor="middle" fill="#94a3b8" font-size="10.5">100× smaller than groundwater!</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Frozen Majority</div><p class="text-xs text-slate-300">Up to 70% of fresh water is frozen in ${term('ice cap', 'ice caps')} and glaciers.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Invisible Lifeline</div><p class="text-xs text-slate-300">${term('groundwater', 'Groundwater')} (~30%) dwarfs visible rivers and lakes (0.3%).</p></div>
+          </div>`;
+        dom.presentationStage.querySelectorAll('[data-s2-store]').forEach(btn => btn.addEventListener('click', () => { state.s2Store = btn.dataset.s2Store; SoundEngine.playClick(560); renderSlide(false); }));
+      }
+
+      function renderScene3() {
+        const isSahara = state.s3Region === 'sahara';
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 3 of 4 · Local Reality &amp; Household Share</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">A Global Issue That Lives Locally</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Population growth and ${term('industrialization')} sent water demand soaring, though ${term('water stress')} is always local: Seattle is not the Sahara. Surprisingly, everyday household habits (drinking, cooking, bathing) are only <span class="text-sky-300 font-semibold">8%</span> of global freshwater use.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compare Local Water Supply</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="s3SeaBtn" type="button" class="${!isSahara ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Seattle (Water-Rich)</button>
+                <button id="s3SahBtn" type="button" class="${isSahara ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Sahara (High Stress)</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Local water stress comparison and 8 percent household freshwater share">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <rect x="55" y="42" width="350" height="142" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isSahara ? '#f5b942' : '#38bdf8'}" stroke-width="1.6" />
+              <text x="230" y="72" text-anchor="middle" fill="${isSahara ? '#fde68a' : '#7dd3fc'}" font-size="13" font-weight="800">${isSahara ? 'SAHARA: EXTREME WATER STRESS' : 'SEATTLE: ABUNDANT RAINFALL'}</text>
+              <text x="230" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11.5">${isSahara ? 'Demand far exceeds local rainfall & recharge.' : 'Local climate supplies steady freshwater.'}</text>
+              <text x="230" y="136" text-anchor="middle" fill="#94a3b8" font-size="11">Water scarcity depends on local geography!</text>
+
+              <rect x="435" y="42" width="350" height="142" rx="14" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.6" />
+              <text x="610" y="72" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">HOUSEHOLD USE: ONLY 8%</text>
+              <rect x="470" y="96" width="280" height="24" rx="8" fill="rgba(255,255,255,0.08)" />
+              <rect x="470" y="96" width="24" height="24" rx="6" fill="#38bdf8" />
+              <text x="610" y="148" text-anchor="middle" fill="#cbd5e1" font-size="11">Cooking, bathing, &amp; drinking = small slice (8%)</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Always Local</div><p class="text-xs text-slate-300">${term('water stress', 'Water stress')} varies wildly by region—Seattle is not the Sahara.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Where Does 92% Go?</div><p class="text-xs text-slate-300">After ${term('industrialization')} and population growth, 92% goes outside homes!</p></div>
+          </div>`;
+        document.getElementById('s3SeaBtn').addEventListener('click', () => { state.s3Region = 'seattle'; SoundEngine.playClick(540); renderSlide(false); });
+        document.getElementById('s3SahBtn').addEventListener('click', () => { state.s3Region = 'sahara'; SoundEngine.playClick(460); renderSlide(false); });
+      }
+
+      function renderScene4() {
+        const sec = state.s4Sector;
+        dom.presentationStage.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 4 of 4 · The Other 92%</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">The Hidden Water Behind Food and Goods</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Where does the other 92% go? Industry uses <span class="text-sky-300 font-semibold">22%</span> (power, paper, microchips). Agriculture consumes roughly <span class="text-emerald-300 font-semibold">70%</span>—especially where rising wealth increases ${term('meat-heavy diet', 'meat-heavy diets')} that require far more water to produce.</p>
+            </div>
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Inspect Global Freshwater Sectors</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[{ id: 'agri', label: '70% Agriculture' }, { id: 'ind', label: '22% Industry' }, { id: 'home', label: '8% Households' }].map(b => `
+                  <button type="button" data-s4-sec="${b.id}" class="${sec === b.id ? 'px-2 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-2 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">${b.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Global freshwater usage chart: 70 percent agriculture, 22 percent industry, 8 percent households">
+              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+              <text x="64" y="46" fill="#cbd5e1" font-size="11.5" font-weight="800">GLOBAL FRESHWATER CONSUMPTION (100%)</text>
+              <rect x="64" y="64" width="498" height="44" rx="8" fill="${sec === 'agri' ? '#34d399' : 'rgba(52,211,153,0.35)'}" />
+              <rect x="568" y="64" width="156" height="44" rx="8" fill="${sec === 'ind' ? '#38bdf8' : 'rgba(56,189,248,0.35)'}" />
+              <rect x="730" y="64" width="56" height="44" rx="8" fill="${sec === 'home' ? '#f5b942' : 'rgba(245,185,66,0.35)'}" />
+              <text x="313" y="91" text-anchor="middle" fill="#080c18" font-size="13" font-weight="800">70% AGRICULTURE</text>
+              <text x="646" y="91" text-anchor="middle" fill="#080c18" font-size="12" font-weight="800">22% IND.</text>
+              <text x="758" y="91" text-anchor="middle" fill="#080c18" font-size="11" font-weight="800">8%</text>
+
+              <rect x="64" y="130" width="722" height="58" rx="12" fill="rgba(8,12,24,0.9)" stroke="rgba(255,255,255,0.14)" />
+              <text x="86" y="156" fill="#6ee7b7" font-size="12" font-weight="800">
+                ${sec === 'agri' ? 'AGRICULTURE (70%): Crops & livestock—meat-heavy diets demand far more water!' : sec === 'ind' ? 'INDUSTRY (22%): Power generation, paper mills, and microchip factories.' : 'HOUSEHOLDS (8%): Drinking, cooking, bathing, and home cleaning.'}
+              </text>
+              <text x="86" y="175" fill="#cbd5e1" font-size="11">Protecting water means smarter food systems, industrial recycling, and local groundwater care.</text>
+            </svg>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Food &amp; Diet</div><p class="text-xs text-slate-300">${term('meat-heavy diet', 'Meat-heavy diets')} drive up the 70% agricultural water footprint.</p></div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Finish Lesson</div><p class="text-xs text-slate-300">Click <strong>Finish &amp; Start Practice Test →</strong> below to complete your checkpoints!</p></div>
+          </div>`;
+        dom.presentationStage.querySelectorAll('[data-s4-sec]').forEach(btn => btn.addEventListener('click', () => { state.s4Sector = btn.dataset.s4Sec; SoundEngine.playClick(560); renderSlide(false); }));
+      }
+
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const pill = document.createElement('button'); pill.type = 'button'; pill.title = `Scene ${slide.order}: ${slide.title}`; pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`); pill.disabled = !canNavigateTo(idx);
+          const active = idx === state.currentIndex, done = state.completedScenes.has(slide.id);
+          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-sky-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'}`;
+          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
+          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
+          dom.slideTimeline.appendChild(pill);
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id), d = document.createElement('span');
+            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
+            dom.slideTimeline.appendChild(d);
+          });
+        });
+      }
+      function updateNavButtons() {
+        const isLast = state.currentIndex === SLIDES.length - 1;
+        dom.prevSlideBtn.disabled = state.currentIndex === 0;
+        dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →';
+        dom.nextSlideBtn.disabled = false;
+      }
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp; state.selectedAnswer = null;
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated'; dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed'; dom.checkpointFeedback.textContent = '';
+        dom.submitCheckpointBtn.classList.remove('hidden'); dom.continueCheckpointBtn.classList.add('hidden'); dom.submitCheckpointBtn.disabled = true;
+        dom.checkpointInputArea.innerHTML = '';
+        const group = document.createElement('div'); group.className = 'flex flex-col gap-2'; group.setAttribute('role', 'radiogroup');
+        cp.options.forEach(opt => {
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            SoundEngine.playClick(560);
+            group.querySelectorAll('button').forEach(b => { b.classList.remove('border-amber-400', 'bg-amber-400/15'); b.classList.add('border-white/10', 'bg-hall-elevated'); });
+            btn.classList.remove('border-white/10', 'bg-hall-elevated'); btn.classList.add('border-amber-400', 'bg-amber-400/15');
+            state.selectedAnswer = opt.key; dom.submitCheckpointBtn.disabled = false;
+          });
+          group.appendChild(btn);
+        });
+        dom.checkpointInputArea.appendChild(group); dom.checkpointBackdrop.classList.remove('hidden'); dom.checkpointBackdrop.classList.add('flex');
+      }
+      function closeCheckpointModal() { dom.checkpointBackdrop.classList.add('hidden'); dom.checkpointBackdrop.classList.remove('flex'); state.activeCheckpoint = null; renderTimeline(); updateProgress(); updateNavButtons(); }
+      async function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint; if (!cp || !state.selectedAnswer) return;
+        dom.submitCheckpointBtn.disabled = true; dom.submitCheckpointBtn.textContent = 'Checking…';
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
+          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
+          dom.checkpointFeedback.classList.remove('hidden');
+          if (res.passed && res.canAdvance) {
+            SoundEngine.playChime(true); state.passedCheckpoints.add(cp.id); saveSessionCache();
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden'); dom.continueCheckpointBtn.classList.remove('hidden'); updateProgress(); renderTimeline();
+          } else {
+            SoundEngine.playChime(false); dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.submitCheckpointBtn.disabled = false;
+          }
+        } catch (err) {
+          SoundEngine.playChime(false); dom.checkpointFeedback.textContent = err.message || 'Server validation failed.'; dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.checkpointFeedback.classList.remove('hidden'); dom.submitCheckpointBtn.disabled = false;
+        } finally { dom.submitCheckpointBtn.textContent = 'Check Answer'; }
+      }
+      function handleContinueCheckpoint() {
+        SoundEngine.playClick(600); const slide = SLIDES[state.currentIndex]; const nextPending = getNextPendingCheckpoint(slide.id);
+        if (nextPending) { openCheckpointModal(nextPending); return; }
+        closeCheckpointModal();
+        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
+        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
+      }
+
+      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
+      function renderAuthGate() {
+        dom.prevSlideBtn.disabled = true; dom.nextSlideBtn.disabled = true; dom.toggleConceptsBtn.disabled = true;
+        dom.presentationStage.innerHTML = `<div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl"><span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span><h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2><p class="mt-2 text-sm text-slate-300 leading-relaxed">Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.</p><div class="mt-6 flex flex-wrap items-center justify-center gap-3"><a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a><a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a></div></div>`;
+      }
+      function handleNext() {
+        if (!HAS_ACCOUNT) return;
+        SoundEngine.playClick(540); const slide = SLIDES[state.currentIndex];
+        state.completedScenes.add(slide.id); saveSessionCache(); ServerValidator.saveScene(slide.id).catch(() => {});
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; }
+        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
+        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
+      }
+      function handlePrev() { if (!HAS_ACCOUNT) return; if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); } }
+      function setDrawer(open) { state.drawerOpen = open; dom.explorationDrawer.classList.toggle('translate-x-full', !open); dom.drawerBackdrop.classList.toggle('hidden', !open); dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open)); }
+
+      dom.nextSlideBtn.addEventListener('click', handleNext); dom.prevSlideBtn.addEventListener('click', handlePrev);
+      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false)); dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+      dom.toggleViBtn.addEventListener('click', () => { state.showVietnamese = !state.showVietnamese; SoundEngine.playClick(560); syncViButtonUI(); saveSessionCache(); renderDrawerConcepts(); if (state.activePopoverKey) { dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi; dom.popoverVi.classList.toggle('hidden', !state.showVietnamese); } });
+      dom.toggleSoundBtn.addEventListener('click', () => { const n = !SoundEngine.isEnabled(); SoundEngine.setEnabled(n); dom.toggleSoundBtn.setAttribute('aria-pressed', String(n)); dom.toggleSoundBtn.textContent = n ? 'Sound: On' : 'Sound: Off'; if (n) SoundEngine.playChime(true); });
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal); dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint); dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { if (state.activeCheckpoint) closeCheckpointModal(); else if (state.drawerOpen) setDrawer(false); else if (state.activePopoverKey) closeConceptPopover(); return; }
+        if (!state.activeCheckpoint && !state.drawerOpen) { if (e.key === 'ArrowRight') handleNext(); else if (e.key === 'ArrowLeft') handlePrev(); }
+      });
+      if (!HAS_ACCOUNT) renderAuthGate(); else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
+    })();
+  </script>
+</body>
+</html>
