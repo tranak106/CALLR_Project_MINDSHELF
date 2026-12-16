@@ -210,8 +210,8 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     const iframeSrc = `/lessons/${passageCode.toLowerCase()}.html?passage=${passageCode}&learnerId=${encodeURIComponent(learnerId)}`;
 
     return (
-      <div className="mt-4 space-y-3">
-        <div className="w-full h-[calc(100dvh-110px)] min-h-[600px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c18]">
+      <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] mt-4 w-screen px-3 sm:px-6">
+        <div className="mx-auto h-[calc(100dvh-84px)] min-h-[640px] w-full max-w-[1600px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c18] shadow-2xl">
           <iframe
             src={iframeSrc}
             title={lesson.title}
@@ -219,8 +219,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             allow="autoplay"
           />
         </div>
+
         {practiceUnlocked && practiceQuestions.length > 0 ? (
-          <div className="flex justify-end">
+          <div className="mx-auto mt-3 flex max-w-[1600px] justify-end">
             <button
               type="button"
               onClick={() => setShowPracticePanel(true)}
@@ -233,6 +234,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       </div>
     );
   }
+
 
   return (
     <div className="mt-8">
