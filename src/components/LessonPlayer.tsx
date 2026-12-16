@@ -18,6 +18,8 @@ import { QuestionCard } from "./QuestionCard";
 import { VocabText } from "./VocabText";
 import { VocabPopover } from "./VocabPopover";
 
+const INTERACTIVE_LESSONS = new Set(["SCI01"]);
+
 type FontSizeKey = "sm" | "md" | "lg";
 
 const FONT_SIZE_CLASS: Record<FontSizeKey, string> = {
@@ -84,6 +86,24 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   useEffect(() => {
     recordLessonProgress(lesson.passage_code, "reading");
   }, [lesson.passage_code]);
+    const passageCode = lesson.passage_code?.toUpperCase() || "";
+  const hasInteractiveSlide = INTERACTIVE_LESSONS.has(passageCode);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (
+        event.data?.type === "CALLR_LESSON_COMPLETED" &&
+        String(event.data?.passageCode || "").toUpperCase() === passageCode
+      ) {
+        recordCheckpointsCompleted(lesson.passage_code);
+        setShowPracticePanel(true); // Tự động mở bài kiểm tra cho BẤT KỲ bài nào
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [lesson.passage_code, passageCode]);
+
 
   const checkpointsForScene = currentScene
     ? lesson.questions.filter((q) => q.kind === "checkpoint" && q.after_scene === currentScene.index)
@@ -186,20 +206,34 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       "",
   ).trim();
 
-  if (lesson.passage_code?.toUpperCase() === "SCI01") {
-    const iframeSrc = `/lessons/sci01.html?passage=SCI01&learnerId=${encodeURIComponent(learnerId)}`;
+  if (hasInteractiveSlide && !showPracticePanel) {
+    const iframeSrc = `/lessons/${passageCode.toLowerCase()}.html?passage=${passageCode}&learnerId=${encodeURIComponent(learnerId)}`;
 
     return (
-      <div className="mt-4 w-full h-[calc(100dvh-96px)] min-h-[600px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c18]">
-        <iframe
-          src={iframeSrc}
-          title={lesson.title || "SCI01: The Secret Inside the Trumpet"}
-          className="h-full w-full border-0"
-          allow="autoplay"
-        />
+      <div className="mt-4 space-y-3">
+        <div className="w-full h-[calc(100dvh-110px)] min-h-[600px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c18]">
+          <iframe
+            src={iframeSrc}
+            title={lesson.title}
+            className="h-full w-full border-0"
+            allow="autoplay"
+          />
+        </div>
+        {practiceUnlocked && practiceQuestions.length > 0 ? (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowPracticePanel(true)}
+              className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
+            >
+              Chuyển sang Bài kiểm tra ({practiceQuestions.length} câu) →
+            </button>
+          </div>
+        ) : null}
       </div>
     );
   }
+
   return (
     <div className="mt-8">
       {/* Player toolbar */}
