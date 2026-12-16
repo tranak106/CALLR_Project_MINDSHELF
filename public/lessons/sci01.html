@@ -1640,7 +1640,7 @@
       /* -------------------------------------------------------------------
        * 10. GLOBAL EVENT LISTENERS & KEYBOARD NAVIGATION
        * ----------------------------------------------------------------- */
-            async function handleNext() {
+     async function handleNext() {
         const slide = SLIDES[state.currentIndex];
         state.completedScenes.add(slide.id);
         await ServerValidator.saveScene(slide.id);
@@ -1668,7 +1668,7 @@
             );
         }
       }
-
+     }
       function handlePrev() {
         if (state.currentIndex > 0) {
           state.currentIndex -= 1;
