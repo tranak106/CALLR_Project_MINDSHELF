@@ -18,7 +18,7 @@ import { QuestionCard } from "./QuestionCard";
 import { VocabText } from "./VocabText";
 import { VocabPopover } from "./VocabPopover";
 
-const INTERACTIVE_LESSONS = new Set(["SCI01"]);
+const INTERACTIVE_LESSONS = new Set(["SCI01", "SCI02"]);
 
 type FontSizeKey = "sm" | "md" | "lg";
 
@@ -206,8 +206,8 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       "",
   ).trim();
 
-if (hasInteractiveSlide && !showPracticePanel) {
-    const iframeSrc = `/lessons/${passageCode.toLowerCase()}.html?passage=${passageCode}&learnerId=${encodeURIComponent(learnerId)}`;
+  if (hasInteractiveSlide && !showPracticePanel) {
+    const iframeSrc = `/lessons/${passageCode.toLowerCase()}.html?passage=${passageCode}&learnerId=${encodeURIComponent(learnerId || "guest")}`;
 
     return (
       <div className="mt-3 w-full">

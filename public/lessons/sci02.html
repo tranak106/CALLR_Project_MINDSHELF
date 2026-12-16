@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — SCI02: Explore the Physics of Football</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            hall: {
+              bg: '#080c18',
+              surface: '#0e1526',
+              elevated: '#162038',
+              emerald: '#34d399',
+              amber: '#f5b942',
+              cyan: '#38bdf8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #080c18;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Slide Transition */
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.994); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Aerodynamic & Trajectory SVG Animations */
+    @keyframes dashFlowFast {
+      0% { stroke-dashoffset: 180; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes dashFlowSlow {
+      0% { stroke-dashoffset: 90; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes ballFlightPath {
+      0% { stroke-dashoffset: 680; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes spinCCW {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+    @keyframes spinCW {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseNet {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.12); }
+    }
+
+    .anim-flow-fast {
+      stroke-dasharray: 18 12;
+      animation: dashFlowFast 0.72s linear infinite;
+    }
+    .anim-flow-med {
+      stroke-dasharray: 16 14;
+      animation: dashFlowFast 1.25s linear infinite;
+    }
+    .anim-flow-slow {
+      stroke-dasharray: 10 16;
+      animation: dashFlowSlow 1.95s linear infinite;
+    }
+    .anim-flight-draw {
+      stroke-dasharray: 680;
+      animation: ballFlightPath 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-net-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseNet 1.6s ease-in-out infinite;
+    }
+
+    /* Clickable Inline Concept Terms */
+    .concept-term {
+      display: inline;
+      color: #f5b942;
+      font-weight: 600;
+      border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78);
+      padding-bottom: 0.5px;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      border-radius: 3px;
+    }
+    .concept-term:hover,
+    .concept-term:focus-visible {
+      color: #fef08a;
+      background-color: rgba(245, 185, 66, 0.16);
+      border-bottom-color: #fef08a;
+      outline: none;
+    }
+
+    /* Glassmorphism Callout Cards */
+    .callout-glass {
+      background: rgba(14, 21, 38, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].pitch-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].pitch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #34d399;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.75);
+      border: 2px solid #080c18;
+    }
+
+    /* Subtle Scrollbar for Drawer / Small Screens */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
+
+    <!-- =================================================================== -->
+    <!-- 1. TOP TOOLBAR                                                      -->
+    <!-- =================================================================== -->
+    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold tracking-wider uppercase">
+          SCI02 · Science
+        </span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+          Explore the Physics of Football
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Overall Progress Bar -->
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-400 transition-all duration-300"></div>
+          </div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button
+          id="toggleSoundBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+        >
+          Sound: Off
+        </button>
+
+        <!-- Vietnamese Toggle -->
+        <button
+          id="toggleViBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        >
+          VI: Off
+        </button>
+
+        <!-- Concepts Drawer Toggle -->
+        <button
+          id="toggleConceptsBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="explorationDrawer"
+          class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          Concepts
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 2. MAIN INTERACTIVE STAGE (FITS VIEWPORT WITHOUT SCROLLBARS)        -->
+    <!-- =================================================================== -->
+    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
+      <!-- Night Stadium Floodlight Ambient Glow -->
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(52,211,153,0.10)_0%,rgba(56,189,248,0.06)_38%,rgba(8,12,24,0)_76%)]"></div>
+
+      <!-- Active Scene Container -->
+      <section
+        id="presentationStage"
+        aria-live="polite"
+        class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"
+      ></section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. KEY CONCEPTS SLIDE-OVER DRAWER                                   -->
+    <!-- =================================================================== -->
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
+    <aside
+      id="explorationDrawer"
+      aria-label="SCI02 Key Concepts"
+      class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col"
+    >
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2>
+          <p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p>
+        </div>
+        <button
+          id="closeDrawerBtn"
+          type="button"
+          aria-label="Close concepts drawer"
+          class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition"
+        >
+          ✕
+        </button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
+    </aside>
+
+    <!-- FLOATING CONCEPT POPOVER -->
+    <div
+      id="conceptPopover"
+      role="dialog"
+      aria-label="Concept definition"
+      class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl"
+    >
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-baseline gap-1.5">
+          <span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span>
+          <span id="popoverWord" class="text-sm font-bold text-amber-300"></span>
+          <span id="popoverPos" class="text-xs text-sky-300"></span>
+        </div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. BOTTOM NAVIGATION & TIMELINE                                     -->
+    <!-- =================================================================== -->
+    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <button
+        id="prevSlideBtn"
+        type="button"
+        class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+      >
+        ← Previous
+      </button>
+
+      <!-- Clickable Scene Progress Pills (1..4) + Checkpoint Status Diamonds -->
+      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
+
+      <button
+        id="nextSlideBtn"
+        type="button"
+        class="px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+      >
+        Next →
+      </button>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 5. SERVER-VALIDATED CHECKPOINT MODAL                                -->
+  <!-- =================================================================== -->
+  <div
+    id="checkpointBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkpointQuestion"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span>
+        <span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span>
+      </div>
+
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+
+      <div id="checkpointInputArea" class="mb-4"></div>
+
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button
+          id="closeCheckpointBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition"
+        >
+          Review Scene
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="submitCheckpointBtn"
+            type="button"
+            disabled
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition"
+          >
+            Check Answer
+          </button>
+          <button
+            id="continueCheckpointBtn"
+            type="button"
+            class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition"
+          >
+            Continue →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- INTERACTIVE PHYSICS ENGINE & OPTIMISTIC SERVER SYNC                 -->
+  <!-- =================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External MP3 Dependencies)
+       * ----------------------------------------------------------------- */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let enabled = false;
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function setEnabled(val) {
+          enabled = Boolean(val);
+          if (enabled) ensureCtx();
+        }
+
+        function isEnabled() { return enabled; }
+
+        function playClick(freq = 520) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        function playKick(curved = true) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+
+          // Low leather boot impact thump
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+
+          // Spinning airflow swish
+          const bufLen = Math.floor(ac.sampleRate * 0.55);
+          const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = Math.random() * 2 - 1;
+          const noise = ac.createBufferSource();
+          noise.buffer = buf;
+
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.value = 2.8;
+          filter.frequency.setValueAtTime(420, now + 0.05);
+          filter.frequency.exponentialRampToValueAtTime(curved ? 1380 : 620, now + 0.45);
+
+          const nGain = ac.createGain();
+          nGain.gain.setValueAtTime(0.001, now);
+          nGain.gain.linearRampToValueAtTime(0.055, now + 0.16);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.54);
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ac.destination);
+          noise.start(now);
+        }
+
+        function playSpinTone(spinVal) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          const baseFreq = 240 + Math.abs(spinVal) * 22;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+
+        function playChime(success = true) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const notes = success ? [523.25, 659.25, 783.99] : [240, 196];
+          notes.forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = success ? 'sine' : 'triangle';
+            const t0 = now + idx * 0.075;
+            osc.frequency.setValueAtTime(f, t0);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.25);
+          });
+        }
+
+        return { setEnabled, isEnabled, playClick, playKick, playSpinTone, playChime };
+      })();
+
+      /* -------------------------------------------------------------------
+       * 2. URL PARAMETERS, SESSION STORAGE & /api/sheet BACKEND CONNECTOR
+       * ----------------------------------------------------------------- */
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'SCI02').trim().toUpperCase();
+      const RAW_LEARNER = (
+        URL_PARAMS.get('learnerId') ||
+        URL_PARAMS.get('userid') ||
+        (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') ||
+        ''
+      ).trim();
+      const LEARNER_ID = RAW_LEARNER || 'guest';
+      const API_ENDPOINT = '/api/sheet';
+      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+
+      const badgeEl = document.getElementById('passageBadge');
+      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Science`;
+
+      function saveSessionCache() {
+        try {
+          sessionStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({
+              completedScenes: Array.from(state.completedScenes),
+              passedCheckpoints: Array.from(state.passedCheckpoints),
+              showVietnamese: state.showVietnamese
+            })
+          );
+        } catch (err) {
+          console.warn('Session cache write skipped:', err);
+        }
+      }
+
+      function hydrateFromSessionCache() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.completedScenes)) {
+            parsed.completedScenes.forEach(id => state.completedScenes.add(String(id)));
+          }
+          if (Array.isArray(parsed.passedCheckpoints)) {
+            parsed.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
+          }
+          if (typeof parsed.showVietnamese === 'boolean') {
+            state.showVietnamese = parsed.showVietnamese;
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function unwrapProxyResponse(json) {
+        return (json && json.mode === 'sheet' && json.data) ? json.data : json;
+      }
+
+      function applyRemoteExperience(data) {
+        if (!data || typeof data !== 'object') return;
+        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
+        (data.sceneProgress || []).forEach(r => {
+          if (String(r.Status || r.status || '').toLowerCase() === 'completed') {
+            state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, ''));
+          }
+        });
+        (data.checkpointProgress || []).forEach(r => {
+          const passedVal = r.Passed ?? r.passed;
+          if (passedVal === true || String(passedVal).toUpperCase() === 'Y') {
+            state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, ''));
+          }
+        });
+        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') {
+          state.showVietnamese = data.learnerPreferences.showVietnamese;
+        }
+        saveSessionCache();
+        syncViButtonUI();
+        renderDrawerConcepts();
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      const ServerValidator = {
+        loadProgress() {
+          // 1. Instant <5ms hydration from sessionStorage
+          const hydrated = hydrateFromSessionCache();
+          if (hydrated) {
+            syncViButtonUI();
+            renderDrawerConcepts();
+            renderTimeline();
+            updateProgress();
+            updateNavButtons();
+          }
+
+          // 2. Non-blocking background sync via /api/sheet
+          (async () => {
+            try {
+              const qs = new URLSearchParams({
+                action: 'getPassageExperience',
+                passageCode: PASSAGE_CODE,
+                learnerId: LEARNER_ID
+              });
+              const getRes = await fetch(`${API_ENDPOINT}?${qs.toString()}`, {
+                method: 'GET',
+                cache: 'no-store'
+              });
+              const getJson = await getRes.json();
+              const getInner = unwrapProxyResponse(getJson);
+              if (getRes.ok && getInner && getInner.success !== false && getInner.data) {
+                applyRemoteExperience(getInner.data);
+                return;
+              }
+            } catch {
+              // Fall through to POST fallback if Apps Script routes getPassageExperience via doPost
+            }
+
+            try {
+              const bodyPayload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
+              const postRes = await fetch(API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                cache: 'no-store',
+                body: JSON.stringify({
+                  action: 'getPassageExperience',
+                  ...bodyPayload,
+                  payload: bodyPayload
+                })
+              });
+              const postJson = await postRes.json();
+              const postInner = unwrapProxyResponse(postJson);
+              if (postRes.ok && postInner && postInner.success !== false && postInner.data) {
+                applyRemoteExperience(postInner.data);
+              }
+            } catch (err) {
+              console.warn('Background progress sync skipped:', err.message);
+            }
+          })();
+        },
+
+        saveScene(shortSceneId) {
+          const sceneId = `${PASSAGE_CODE}-${shortSceneId}`;
+          const payload = {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            sceneId,
+            status: 'completed'
+          };
+          return fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'saveSceneProgress',
+              ...payload,
+              payload
+            })
+          });
+        },
+
+        async validate(shortCheckpointId, submittedAnswer) {
+          const checkpointId = `${PASSAGE_CODE}-${shortCheckpointId}`;
+          const answer = Array.isArray(submittedAnswer)
+            ? submittedAnswer.join(' | ')
+            : String(submittedAnswer);
+          const payload = {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            checkpointId,
+            answer
+          };
+
+          const res = await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            body: JSON.stringify({
+              action: 'submitCheckpointAnswer',
+              ...payload,
+              payload
+            })
+          });
+          const json = await res.json();
+          const inner = unwrapProxyResponse(json);
+          if (!res.ok || inner.success === false) {
+            throw new Error((inner.error && inner.error.message) || 'Checkpoint validation request failed.');
+          }
+          return inner.data;
+        },
+
+        completePassage() {
+          const payload = {
+            username: LEARNER_ID,
+            learnerId: LEARNER_ID,
+            passage_code: PASSAGE_CODE,
+            passageCode: PASSAGE_CODE,
+            status: 'done',
+            quiz_score: null
+          };
+          return fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'progress',
+              ...payload,
+              payload
+            })
+          });
+        }
+      };
+
+      /* -------------------------------------------------------------------
+       * 3. SCI02 CONCEPTS & CHECKPOINT METADATA (STRICT: ZERO ANSWER KEYS)
+       * ----------------------------------------------------------------- */
+      const CONCEPTS = {
+        'free kick': {
+          id: 'SCI02-1',
+          word: 'Free kick',
+          pos: 'n.',
+          en: 'A kick taken after an opposing team commits a foul.',
+          vi: 'Quả đá phạt trực tiếp hoặc gián tiếp sau khi đội đối phương phạm lỗi.',
+          ex: '"Roberto Carlos lined up for a 35-meter free kick."'
+        },
+        "newton's first law": {
+          id: 'SCI02-2',
+          word: "Newton's first law",
+          pos: 'n.',
+          en: 'An object remains at rest or moves in a straight line at constant speed unless acted upon by an external force.',
+          vi: 'Định luật I Newton: vật giữ trạng thái đứng yên hoặc chuyển động thẳng đều nếu không chịu tác dụng của hợp lực bên ngoài.',
+          ex: '"An object travels in a straight line unless a force acts on it."'
+        },
+        spin: {
+          id: 'SCI02-3',
+          word: 'Spin',
+          pos: 'n. / v.',
+          en: 'The rotation of an object around its own axis.',
+          vi: 'Sự xoáy hoặc chuyển động quay của một vật quanh trục của nó.',
+          ex: '"The secret was spin."'
+        },
+        'magnus effect': {
+          id: 'SCI02-4',
+          word: 'Magnus effect',
+          pos: 'n.',
+          en: 'The sideways force experienced by a spinning object moving through a fluid, such as air.',
+          vi: 'Hiệu ứng Magnus: lực làm vật đang xoáy chuyển hướng khi chuyển động trong môi trường chất lưu như không khí.',
+          ex: '"A phenomenon called the Magnus effect."'
+        },
+        'air resistance': {
+          id: 'SCI02-5',
+          word: 'Air resistance',
+          pos: 'n.',
+          en: "A force that opposes an object's movement through air.",
+          vi: 'Lực cản không khí, lực chống lại chuyển động của vật thể trong không khí.',
+          ex: '"As air resistance slows the ball, its curve tightens."'
+        },
+        trajectory: {
+          id: 'SCI02-6',
+          word: 'Trajectory',
+          pos: 'n.',
+          en: 'The curved or straight path followed by a moving object.',
+          vi: 'Quỹ đạo, đường đi của một vật thể đang chuyển động.',
+          ex: '"It hooked sharply left into the net."'
+        }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: 'The "Impossible" Goal' },
+        { id: 'S2', order: 2, title: 'Spin and Uneven Air' },
+        { id: 'S3', order: 3, title: 'A Razor-Thin Balance' },
+        { id: 'S4', order: 4, title: 'Could It Boomerang Back?' }
+      ];
+
+      const CHECKPOINTS = [
+        {
+          id: 'CP1',
+          afterSceneId: 'S1',
+          order: 1,
+          type: 'MCQ',
+          question: "According to Newton's first law, what does the sudden curve of Carlos's free kick prove?",
+          options: [
+            { key: 'A', label: 'A. Heavy objects naturally travel in circles' },
+            { key: 'B', label: 'B. An external force acted on the ball during its flight' },
+            { key: 'C', label: 'C. Gravity stopped pulling on the ball' },
+            { key: 'D', label: 'D. The ball sped up after leaving his foot' }
+          ]
+        },
+        {
+          id: 'CP2',
+          afterSceneId: 'S2',
+          order: 2,
+          type: 'MCQ',
+          question: 'In the Magnus effect, which way does a spinning ball curve?',
+          options: [
+            { key: 'A', label: 'A. Toward the side with higher air pressure' },
+            { key: 'B', label: 'B. Straight upward against gravity' },
+            { key: 'C', label: 'C. Toward the side with lower air pressure, where spin moves with the airflow' },
+            { key: 'D', label: 'D. Opposite to the direction of its spin' }
+          ]
+        },
+        {
+          id: 'CP3',
+          afterSceneId: 'S4',
+          order: 3,
+          type: 'MCQ',
+          question: 'Why can a kicked football never boomerang right back to the kicker?',
+          options: [
+            { key: 'A', label: 'A. Air drag slows it down, tightening its path into a shrinking spiral until it stops' },
+            { key: 'B', label: 'B. Spin disappears the instant the ball rises' },
+            { key: 'C', label: 'C. Air pressure becomes equal on both sides at low speed' },
+            { key: 'D', label: "D. Newton's first law prevents spinning outdoors" }
+          ]
+        },
+        {
+          id: 'CP4',
+          afterSceneId: 'S4',
+          order: 4,
+          type: 'MCQ',
+          question: 'Can a football defy the laws of physics?—which statement best answers the question?',
+          options: [
+            { key: 'A', label: "A. Yes; extreme kicks temporarily break Newton's first law" },
+            { key: 'B', label: 'B. No; the ball obeys physics because spin creates an air-pressure force (the Magnus effect) that bends its path' },
+            { key: 'C', label: 'C. Yes; only hollow balls ignore air resistance' },
+            { key: 'D', label: 'D. No; wind gusts inside stadiums push the ball into the net' }
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 4. APPLICATION STATE
+       * ----------------------------------------------------------------- */
+      const state = {
+        currentIndex: 0,
+        completedScenes: new Set(),
+        passedCheckpoints: new Set(),
+        showVietnamese: false,
+        drawerOpen: false,
+        activePopoverKey: null,
+
+        // Bespoke Per-Scene Simulation State
+        s1Mode: 'carlos',     // 'straight' (no external force) | 'carlos' (1997 curved free kick)
+        s2Spin: 10,           // -12 .. +12 rev/s (+ = counter-clockwise Carlos spin -> curves left/down in view)
+        s3Speed: 112,         // km/h: <95 hooks early, 100..122 sweet-spot goal, >122 curves too late
+        s3Sport: 'football',  // 'football' | 'tennis' | 'baseball' | 'frisbee'
+        s4Multiplier: 15,     // 1x, 6x, 15x Carlos spin
+        s4DragOn: true,       // true = real air resistance spiral, false = hypothetical drag-free circle
+
+        // Active Checkpoint Modal
+        activeCheckpoint: null,
+        selectedAnswer: null,
+        reorderList: []
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'),
+        overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+        toggleViBtn: document.getElementById('toggleViBtn'),
+        toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'),
+        popoverId: document.getElementById('popoverId'),
+        popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'),
+        popoverEn: document.getElementById('popoverEn'),
+        popoverVi: document.getElementById('popoverVi'),
+        popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'),
+        slideTimeline: document.getElementById('slideTimeline'),
+        prevSlideBtn: document.getElementById('prevSlideBtn'),
+        nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'),
+        checkpointBadge: document.getElementById('checkpointBadge'),
+        checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'),
+        checkpointInputArea: document.getElementById('checkpointInputArea'),
+        checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'),
+        submitCheckpointBtn: document.getElementById('submitCheckpointBtn'),
+        continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      /* -------------------------------------------------------------------
+       * 5. INLINE CONCEPT HIGHLIGHTING, POPOVER & CONCEPTS DRAWER
+       * ----------------------------------------------------------------- */
+      function term(key, label) {
+        const safeKey = key.replace(/"/g, '&quot;');
+        return `<button type="button" class="concept-term" data-concept="${safeKey}">${label || key}</button>`;
+      }
+
+      function syncViButtonUI() {
+        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
+        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
+        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
+        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
+      }
+
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key];
+        if (!data) return;
+        state.activePopoverKey = key;
+        SoundEngine.playClick(640);
+
+        dom.popoverId.textContent = data.id;
+        dom.popoverWord.textContent = data.word;
+        dom.popoverPos.textContent = data.pos;
+        dom.popoverEn.textContent = data.en;
+        dom.popoverEx.textContent = data.ex;
+
+        if (state.showVietnamese) {
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.remove('hidden');
+        } else {
+          dom.popoverVi.classList.add('hidden');
+        }
+
+        dom.conceptPopover.classList.remove('hidden');
+
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = dom.conceptPopover.offsetWidth || 300;
+        const popH = dom.conceptPopover.offsetHeight || 160;
+        let left = rect.left + rect.width / 2 - popW / 2;
+        let top = rect.bottom + 8;
+
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
+
+        dom.conceptPopover.style.left = `${left}px`;
+        dom.conceptPopover.style.top = `${top}px`;
+      }
+
+      function closeConceptPopover() {
+        state.activePopoverKey = null;
+        dom.conceptPopover.classList.add('hidden');
+      }
+
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li');
+          li.className = 'py-3 first:pt-0 last:pb-0';
+          li.innerHTML = `
+            <div class="flex flex-wrap items-baseline gap-2 mb-1">
+              <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span>
+              <span class="font-bold text-amber-300 text-sm">${c.word}</span>
+              <span class="text-xs text-sky-300">${c.pos}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>
+            ${state.showVietnamese ? `
+              <p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">
+                ${c.vi}
+              </p>
+            ` : ''}
+            <p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>
+          `;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. PROGRESSION & CHECKPOINT GATING HELPERS
+       * ----------------------------------------------------------------- */
+      function getCheckpointsAfter(sceneId) {
+        return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId);
+      }
+
+      function getNextPendingCheckpoint(sceneId) {
+        return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null;
+      }
+
+      function canNavigateTo(targetIdx) {
+        if (targetIdx <= state.currentIndex) return true;
+        for (let i = 0; i < targetIdx; i++) {
+          const sc = SLIDES[i];
+          if (!state.completedScenes.has(sc.id)) return false;
+          if (getNextPendingCheckpoint(sc.id)) return false;
+        }
+        return true;
+      }
+
+      function updateProgress() {
+        const total = SLIDES.length + CHECKPOINTS.length;
+        const done = state.completedScenes.size + state.passedCheckpoints.size;
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        dom.overallProgressFill.style.width = `${pct}%`;
+        dom.overallProgressText.textContent = `${pct}%`;
+      }
+
+      function notifyLessonCompleted() {
+        ServerValidator.completePassage().catch(err =>
+          console.warn('Background completion sync failed:', err)
+        );
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE },
+            window.location.origin
+          );
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. FOUR BESPOKE INTERACTIVE PHYSICS SCENES
+       * ----------------------------------------------------------------- */
+      function renderSlide(animate = true) {
+        closeConceptPopover();
+        const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
+
+        if (slide.id === 'S1') renderScene1();
+        else if (slide.id === 'S2') renderScene2();
+        else if (slide.id === 'S3') renderScene3();
+        else if (slide.id === 'S4') renderScene4();
+
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConceptPopover(btn.dataset.concept, btn);
+          });
+        });
+
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      /* --- SCENE 1: THE "IMPOSSIBLE" GOAL (1997 35m FREE-KICK SIMULATOR) --- */
+      function renderScene1() {
+        const isCarlos = state.s1Mode === 'carlos';
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Narrative Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-5">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 1 of 4 · Lyon, 1997 (Brazil vs. France)</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                The “Impossible” Goal
+              </h2>
+              <p class="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                In a 1997 match between Brazil and France, Roberto Carlos lined up for a 35-meter ${term('free kick')} with defenders blocking the goal. He struck the ball wide to the right, seemingly out of bounds—yet mid-flight, it ${term('trajectory', 'hooked sharply left')} into the net.
+              </p>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="callout-glass rounded-2xl p-3 sm:p-3.5 border-l-2 border-l-amber-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                  ${term("newton's first law", "Newton's first law")} states that an object travels in a straight line unless a force acts on it.
+                  <span class="text-amber-300 font-semibold">What invisible force bent that ball?</span>
+                </p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button
+                    id="s1BtnStraight"
+                    type="button"
+                    class="${!isCarlos
+                      ? 'px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow transition'
+                      : 'px-3 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 hover:border-white/25 text-xs font-medium transition'}"
+                  >
+                    No Force (Straight)
+                  </button>
+                  <button
+                    id="s1BtnCarlos"
+                    type="button"
+                    class="${isCarlos
+                      ? 'px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow shadow-emerald-400/25 transition'
+                      : 'px-3 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 hover:border-white/25 text-xs font-medium transition'}"
+                  >
+                    1997 Curved Kick
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Top-Down 35m Pitch Simulation SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 250" class="w-full max-w-4xl max-h-[34vh] lg:max-h-[37vh] h-auto" role="img" aria-label="Top-down 35-meter free kick diagram comparing Newton straight-line motion with Roberto Carlos curved trajectory">
+              <defs>
+                <linearGradient id="pitchTurf" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0b241c" />
+                  <stop offset="50%" stop-color="#0f2f24" />
+                  <stop offset="100%" stop-color="#0b241c" />
+                </linearGradient>
+                <marker id="forceArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f5b942" />
+                </marker>
+              </defs>
+
+              <!-- Stadium Pitch Surface & Mow Stripes -->
+              <rect x="20" y="14" width="800" height="222" rx="16" fill="url(#pitchTurf)" stroke="rgba(52,211,153,0.28)" stroke-width="1.5" />
+              <g fill="rgba(52,211,153,0.035)">
+                <rect x="120" y="15" width="80" height="220" />
+                <rect x="280" y="15" width="80" height="220" />
+                <rect x="440" y="15" width="80" height="220" />
+                <rect x="600" y="15" width="80" height="220" />
+              </g>
+
+              <!-- Penalty Box & Goal Net (Right Side) -->
+              <rect x="625" y="42" width="175" height="166" fill="none" stroke="rgba(248,250,252,0.32)" stroke-width="2" />
+              <rect x="740" y="76" width="60" height="98" fill="none" stroke="rgba(248,250,252,0.25)" stroke-width="1.5" />
+              <!-- Goal Frame -->
+              <rect x="798" y="88" width="18" height="74" rx="2" fill="rgba(52,211,153,0.12)" stroke="#f8fafc" stroke-width="2.5" />
+              <circle cx="798" cy="88" r="3.5" fill="#f8fafc" />
+              <circle cx="798" cy="162" r="3.5" fill="#f8fafc" />
+              <text x="774" y="81" text-anchor="end" fill="#94a3b8" font-size="10" font-weight="700">GOAL</text>
+
+              <!-- 35m Distance Marker -->
+              <line x1="110" y1="30" x2="798" y2="30" stroke="rgba(148,163,184,0.3)" stroke-width="1" stroke-dasharray="4 4" />
+              <text x="454" y="26" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="600">35 METERS TO GOAL</text>
+
+              <!-- 4-Player French Defensive Wall -->
+              <g>
+                <rect x="382" y="102" width="18" height="62" rx="9" fill="rgba(59,130,246,0.22)" stroke="#60a5fa" stroke-width="1.5" />
+                <circle cx="391" cy="112" r="5.5" fill="#60a5fa" />
+                <circle cx="391" cy="126" r="5.5" fill="#60a5fa" />
+                <circle cx="391" cy="140" r="5.5" fill="#60a5fa" />
+                <circle cx="391" cy="154" r="5.5" fill="#60a5fa" />
+                <text x="391" y="95" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="700">DEFENDERS</text>
+              </g>
+
+              <!-- Goalkeeper (Fabien Barthez) -->
+              <circle cx="766" cy="122" r="7" fill="#fb7185" stroke="#fecdd3" stroke-width="1.5" />
+              <text x="752" y="125" text-anchor="end" fill="#fda4af" font-size="9.5" font-weight="700">GK</text>
+
+              <!-- Roberto Carlos at Free-Kick Spot -->
+              <circle cx="110" cy="132" r="9" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+              <text x="110" y="156" text-anchor="middle" fill="#fde047" font-size="10.5" font-weight="800">CARLOS</text>
+
+              <!-- Reference Ghost Line: Initial Launch Direction (Wide Right) -->
+              <path d="M 118 132 L 792 222" fill="none" stroke="rgba(56,189,248,0.34)" stroke-width="2" stroke-dasharray="6 6" />
+              <text x="640" y="216" fill="#7dd3fc" font-size="10" font-weight="600">Straight tangent (seemingly out of bounds)</text>
+
+              ${!isCarlos ? `
+                <!-- Active Mode: Newton's 1st Law Straight Line (No sideways force) -->
+                <path d="M 118 132 L 792 222" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" class="anim-flight-draw" />
+                <circle cx="792" cy="222" r="8" fill="#f8fafc" stroke="#38bdf8" stroke-width="3" />
+                <rect x="520" y="172" width="214" height="28" rx="14" fill="rgba(14,21,38,0.92)" stroke="#38bdf8" stroke-width="1.2" />
+                <text x="627" y="190" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">F_ext = 0 → Straight Wide Miss</text>
+              ` : `
+                <!-- Active Mode: Carlos 1997 Banana Curve Hooked Left into Net -->
+                <path d="M 118 132 Q 495 214 798 148" fill="none" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" class="anim-flight-draw" />
+
+                <!-- Mid-Flight Invisible Sideways Force Vectors Pulling Left (Upward on diagram) -->
+                <g>
+                  <line x1="470" y1="184" x2="470" y2="140" stroke="#f5b942" stroke-width="2.5" marker-end="url(#forceArrow)" />
+                  <line x1="590" y1="182" x2="590" y2="136" stroke="#f5b942" stroke-width="2.5" marker-end="url(#forceArrow)" />
+                  <rect x="434" y="110" width="196" height="24" rx="12" fill="rgba(14,21,38,0.92)" stroke="#f5b942" stroke-width="1.2" />
+                  <text x="532" y="126" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="800">INVISIBLE SIDEWAYS FORCE ↑</text>
+                </g>
+
+                <!-- Goal Impact Pulse Inside Top-Right Net -->
+                <circle cx="803" cy="148" r="13" fill="rgba(52,211,153,0.3)" class="anim-net-pulse" />
+                <circle cx="803" cy="148" r="7.5" fill="#f8fafc" stroke="#34d399" stroke-width="2.5" />
+                <text x="786" y="168" text-anchor="end" fill="#6ee7b7" font-size="11" font-weight="800">GOAL!</text>
+              `}
+            </svg>
+          </div>
+
+          <!-- Bottom Physics Takeaway Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-3 border-l-2 border-l-sky-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Without Sideways Force (Newton’s 1st Law)</div>
+              <p class="mt-0.5 text-xs text-slate-300">Launched wide right past the defensive wall, inertia keeps the ball moving along a straight line out of bounds.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-3 border-l-2 border-l-emerald-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Observed Reality (Lyon, 1997)</div>
+              <p class="mt-0.5 text-xs text-slate-300">Because the ball’s ${term('trajectory')} bent mid-air around the wall into the net, an external sideways force MUST have acted on it.</p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s1BtnStraight').addEventListener('click', () => {
+          state.s1Mode = 'straight';
+          SoundEngine.playKick(false);
+          renderSlide(false);
+        });
+        document.getElementById('s1BtnCarlos').addEventListener('click', () => {
+          state.s1Mode = 'carlos';
+          SoundEngine.playKick(true);
+          renderSlide(false);
+        });
+      }
+
+      /* --- SCENE 2: SPIN AND UNEVEN AIR (WIND-TUNNEL MAGNUS EFFECT LAB) --- */
+      function renderScene2() {
+        const spin = state.s2Spin; // -12..+12
+        const absSpin = Math.abs(spin);
+        const hasSpin = absSpin >= 1;
+        // When spin > 0 (Carlos counter-clockwise strike on lower-right corner):
+        // Bottom side in diagram opposes oncoming air -> HIGH pressure; Top side moves with airflow -> LOW pressure -> ball pushed toward Top (Left from kicker's view!)
+        const topIsLow = spin > 0;
+        const forceMag = Math.round((absSpin / 12) * 100);
+        const spinDur = hasSpin ? Math.max(0.32, 2.2 - absSpin * 0.14).toFixed(2) : '0';
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Interactive Spin Control -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+            <div class="lg:col-span-6">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 2 of 4 · Aerodynamic Wind Tunnel</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                Spin and Uneven Air
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                The secret was ${term('spin')}. By striking the ball's lower-right corner, Carlos sent it rotating rapidly as air rushed past both sides.
+              </p>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="callout-glass rounded-2xl p-3 flex flex-col gap-2 border-l-2 border-l-emerald-400">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="s2SpinSlider" class="font-bold uppercase tracking-wider text-emerald-300">Ball Spin Rate &amp; Direction</label>
+                  <span class="font-mono font-bold text-amber-300">
+                    ${spin === 0 ? '0 rev/s (No Spin)' : `${Math.abs(spin)} rev/s (${spin > 0 ? 'Carlos CCW Spin ↺' : 'Reverse CW Spin ↻'})`}
+                  </span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-[11px] text-slate-400 shrink-0">CW ↻</span>
+                  <input id="s2SpinSlider" type="range" min="-12" max="12" step="1" value="${spin}" class="pitch-slider flex-1" aria-label="Ball spin rate" />
+                  <span class="text-[11px] text-emerald-300 font-semibold shrink-0">↺ CCW</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Wind-Tunnel Magnus Diagram -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 246" class="w-full max-w-4xl max-h-[33vh] lg:max-h-[36vh] h-auto" role="img" aria-label="Wind-tunnel diagram of airflow around a spinning football showing high and low air pressure and the Magnus force">
+              <defs>
+                <marker id="magnusHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+                </marker>
+              </defs>
+
+              <!-- Background Tunnel Frame -->
+              <rect x="24" y="12" width="792" height="222" rx="16" fill="rgba(14,21,38,0.68)" stroke="rgba(255,255,255,0.1)" />
+
+              <!-- Flight Direction vs Oncoming Airflow Legend -->
+              <text x="64" y="34" fill="#94a3b8" font-size="10.5" font-weight="700">BALL FLIGHT: ← LEFTWARD   |   ONCOMING AIRFLOW: → RIGHTWARD</text>
+
+              <!-- TOP SIDE STREAMLINES -->
+              <g fill="none" stroke="${!hasSpin ? '#94a3b8' : (topIsLow ? '#38bdf8' : '#f59e0b')}" stroke-width="${!hasSpin ? 2.2 : (topIsLow ? 3 : 2.2)}" class="${!hasSpin ? 'anim-flow-med' : (topIsLow ? 'anim-flow-fast' : 'anim-flow-slow')}">
+                <path d="M 60 66 Q 410 ${!hasSpin ? 40 : (topIsLow ? 28 : 54)} 775 ${!hasSpin ? 66 : (topIsLow ? 84 : 52)}" />
+                <path d="M 60 88 Q 410 ${!hasSpin ? 54 : (topIsLow ? 42 : 68)} 775 ${!hasSpin ? 88 : (topIsLow ? 104 : 70)}" />
+              </g>
+
+              <!-- BOTTOM SIDE STREAMLINES -->
+              <g fill="none" stroke="${!hasSpin ? '#94a3b8' : (!topIsLow ? '#38bdf8' : '#f59e0b')}" stroke-width="${!hasSpin ? 2.2 : (!topIsLow ? 3 : 2.2)}" class="${!hasSpin ? 'anim-flow-med' : (!topIsLow ? 'anim-flow-fast' : 'anim-flow-slow')}">
+                <path d="M 60 162 Q 410 ${!hasSpin ? 196 : (!topIsLow ? 208 : 182)} 775 ${!hasSpin ? 162 : (!topIsLow ? 146 : 180)}" />
+                <path d="M 60 184 Q 410 ${!hasSpin ? 210 : (!topIsLow ? 222 : 196)} 775 ${!hasSpin ? 184 : (!topIsLow ? 166 : 198)}" />
+              </g>
+
+              <!-- TOP PRESSURE BADGE -->
+              <rect x="290" y="18" width="240" height="24" rx="12" fill="rgba(8,12,24,0.9)" stroke="${!hasSpin ? '#64748b' : (topIsLow ? '#38bdf8' : '#f59e0b')}" stroke-width="1.2" />
+              <text x="410" y="34" text-anchor="middle" fill="${!hasSpin ? '#cbd5e1' : (topIsLow ? '#7dd3fc' : '#fcd34d')}" font-size="10.5" font-weight="800">
+                ${!hasSpin ? 'EQUAL AIR PRESSURE (NO SPIN)' : (topIsLow ? 'SPIN WITH AIRFLOW → LOWER PRESSURE (-ΔP)' : 'SPIN AGAINST AIR → HIGHER PRESSURE (+ΔP)')}
+              </text>
+
+              <!-- BOTTOM PRESSURE BADGE -->
+              <rect x="290" y="204" width="240" height="24" rx="12" fill="rgba(8,12,24,0.9)" stroke="${!hasSpin ? '#64748b' : (!topIsLow ? '#38bdf8' : '#f59e0b')}" stroke-width="1.2" />
+              <text x="410" y="220" text-anchor="middle" fill="${!hasSpin ? '#cbd5e1' : (!topIsLow ? '#7dd3fc' : '#fcd34d')}" font-size="10.5" font-weight="800">
+                ${!hasSpin ? 'EQUAL AIR PRESSURE (NO SPIN)' : (!topIsLow ? 'SPIN WITH AIRFLOW → LOWER PRESSURE (-ΔP)' : 'SPIN AGAINST AIR → HIGHER PRESSURE (+ΔP)')}
+              </text>
+
+              <!-- Rotating Football at Center (410, 125) -->
+              <g transform="translate(410, 125)">
+                <g style="${hasSpin ? `animation: ${spin > 0 ? 'spinCCW' : 'spinCW'} ${spinDur}s linear infinite;` : ''}">
+                  <circle cx="0" cy="0" r="44" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5" />
+                  <!-- Classic Pentagon Panels -->
+                  <polygon points="0,-15 14,-5 9,12 -9,12 -14,-5" fill="#0f172a" />
+                  <polygon points="0,-42 10,-33 -10,-33" fill="#0f172a" />
+                  <polygon points="39,-12 31,2 30,-20" fill="#0f172a" />
+                  <polygon points="-39,-12 -30,-20 -31,2" fill="#0f172a" />
+                  <polygon points="24,35 12,30 30,22" fill="#0f172a" />
+                  <polygon points="-24,35 -30,22 -12,30" fill="#0f172a" />
+                  <!-- Spin Curved Indicator Ring -->
+                  <circle cx="0" cy="0" r="32" fill="none" stroke="${hasSpin ? '#34d399' : 'transparent'}" stroke-width="2" stroke-dasharray="12 10" />
+                </g>
+              </g>
+
+              <!-- MAGNUS FORCE VECTOR (Pushes from High Pressure -> Low Pressure) -->
+              ${hasSpin ? `
+                <g>
+                  <line
+                    x1="410"
+                    y1="${topIsLow ? 125 : 125}"
+                    x2="410"
+                    y2="${topIsLow ? (125 - 48 - forceMag * 0.25) : (125 + 48 + forceMag * 0.25)}"
+                    stroke="#34d399"
+                    stroke-width="4.5"
+                    marker-end="url(#magnusHead)"
+                  />
+                  <rect x="476" y="103" width="265" height="44" rx="12" fill="rgba(6,78,59,0.72)" stroke="#34d399" stroke-width="1.5" />
+                  <text x="608" y="121" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="800">MAGNUS FORCE (${forceMag}%): HIGH → LOW</text>
+                  <text x="608" y="137" text-anchor="middle" fill="#ecfdf5" font-size="10.5" font-weight="600">
+                    Ball curves ${topIsLow ? 'LEFT (upward in top view)' : 'RIGHT (downward in top view)'}
+                  </text>
+                </g>
+              ` : `
+                <rect x="488" y="107" width="230" height="36" rx="12" fill="rgba(15,23,42,0.85)" stroke="#64748b" />
+                <text x="603" y="129" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">Zero Spin → Zero Magnus Force</text>
+              `}
+            </svg>
+          </div>
+
+          <!-- Passage Breakdown Callouts -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="callout-glass rounded-xl p-3 border-t-2 border-t-amber-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">1 · High-Pressure Side (+ΔP)</div>
+              <p class="mt-0.5 text-xs text-slate-200 leading-relaxed">
+                On one side, spinning surface dragged against oncoming air, creating <span class="text-amber-300 font-semibold">higher air pressure</span>.
+              </p>
+            </div>
+            <div class="callout-glass rounded-xl p-3 border-t-2 border-t-sky-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">2 · Low-Pressure Side (-ΔP)</div>
+              <p class="mt-0.5 text-xs text-slate-200 leading-relaxed">
+                On the opposite side, the ${term('spin')} moved with the airflow, creating <span class="text-sky-300 font-semibold">lower pressure</span>.
+              </p>
+            </div>
+            <div class="callout-glass rounded-xl p-3 border-t-2 border-t-emerald-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">3 · Sideways Curve</div>
+              <p class="mt-0.5 text-xs text-slate-200 leading-relaxed">
+                Pushed from high to low pressure, the ball curved sideways—a phenomenon called the ${term('magnus effect', 'Magnus effect')}.
+              </p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s2SpinSlider').addEventListener('input', (e) => {
+          state.s2Spin = Number(e.target.value);
+          SoundEngine.playSpinTone(state.s2Spin);
+          renderSlide(false);
+        });
+      }
+
+      /* --- SCENE 3: A RAZOR-THIN BALANCE (SPEED SANDBOX & 1670 NEWTON TENNIS) --- */
+      function renderScene3() {
+        const speed = state.s3Speed; // 65..150 km/h
+        const sport = state.s3Sport;
+        const isSlow = speed < 98;
+        const isFast = speed > 124;
+        const isGoal = !isSlow && !isFast;
+
+        // Compute dynamic quadratic/cubic Bezier endpoint based on launch speed
+        // Start (105, 148), aimed wide right (initial tangent toward y=218 at mid-pitch)
+        // Slower speed -> Magnus force bends ball much earlier/sharper upward (smaller y, shorter x)
+        // Sweet spot (100..124) -> skirts wall (x=380,y=172) and hooks into goal (x=786, y=118..146)
+        // Too fast (>124) -> reaches goal line x=786 while still wide right (y=178..210, curves too late!)
+        const norm = (speed - 65) / (150 - 65); // 0..1
+        const ctrlX = Math.round(310 + norm * 220);
+        const ctrlY = Math.round(182 + norm * 32);
+        const endX = isSlow ? Math.round(560 + ((speed - 65) / 33) * 190) : 792;
+        const endY = isSlow
+          ? Math.round(52 + ((speed - 65) / 33) * 34)
+          : isGoal
+            ? Math.round(104 + ((speed - 98) / 26) * 46)
+            : Math.round(168 + ((speed - 124) / 26) * 44);
+
+        const sportBadges = [
+          { id: 'football', label: 'Banana Kick' },
+          { id: 'tennis', label: '1670 Newton Tennis' },
+          { id: 'baseball', label: 'Baseball Curveball' },
+          { id: 'frisbee', label: 'Frisbee / Corner Kick' }
+        ];
+
+        const statusColor = isGoal ? '#34d399' : (isSlow ? '#f59e0b' : '#fb7185');
+        const statusLabel = isGoal
+          ? `RAZOR-THIN SWEET SPOT (${speed} km/h) — GOAL!`
+          : isSlow
+            ? `TOO SLOW (${speed} km/h) — HOOKS TOO EARLY!`
+            : `TOO FAST (${speed} km/h) — CURVES TOO LATE!`;
+
+        dom.presentationStage.innerHTML = `
+          <!-- Top Narrative & Sport Preset Strip -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 3 of 4 · Speed vs. Curvature Timing</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                A Razor-Thin Balance
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Players attempt this “banana kick” often, and the same physics first noted by Isaac Newton in a 1670 tennis match also curves baseballs, frisbees, and unassisted corner kicks. Still, perfection is rare:
+                <span class="text-amber-300 font-semibold">kick too slowly and the ball hooks too early; kick too fast and it curves too late.</span>
+              </p>
+            </div>
+
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <label for="s3SpeedSlider" class="font-bold uppercase tracking-wider text-sky-300">Test Kick Speed</label>
+                <span class="font-mono font-bold" style="color:${statusColor}">${speed} km/h</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="text-[11px] text-amber-300">Slow</span>
+                <input id="s3SpeedSlider" type="range" min="65" max="150" step="1" value="${speed}" class="pitch-slider flex-1" aria-label="Kick launch speed" />
+                <span class="text-[11px] text-rose-300">Fast</span>
+              </div>
+              <div class="flex flex-wrap gap-1 mt-2">
+                ${sportBadges.map(b => `
+                  <button
+                    type="button"
+                    data-sport="${b.id}"
+                    class="${sport === b.id
+                      ? 'px-2 py-0.5 rounded-md bg-sky-400/20 border border-sky-400/60 text-sky-200 text-[10px] font-bold'
+                      : 'px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-400 hover:text-slate-200 text-[10px]'}"
+                  >${b.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Multi-Trajectory Comparison Arena -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 235" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Comparison of slow, sweet-spot, and fast spinning kick trajectories">
+              <rect x="20" y="10" width="800" height="215" rx="16" fill="#0b1f1a" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- Goal Frame at Right (y = 92..158) -->
+              <rect x="790" y="92" width="18" height="66" rx="2" fill="rgba(52,211,153,0.14)" stroke="#f8fafc" stroke-width="2.5" />
+              <text x="782" y="88" text-anchor="end" fill="#a7f3d0" font-size="10" font-weight="700">TARGET NET (100–124 km/h)</text>
+
+              <!-- Defensive Wall -->
+              <rect x="370" y="110" width="16" height="54" rx="8" fill="rgba(96,165,250,0.25)" stroke="#60a5fa" stroke-width="1.5" />
+              <text x="378" y="103" text-anchor="middle" fill="#93c5fd" font-size="9.5" font-weight="700">WALL</text>
+
+              <!-- Ghost Reference Paths (Too Slow / Sweet Spot / Too Fast) -->
+              <path d="M 105 148 Q 330 184 620 58" fill="none" stroke="rgba(245,158,11,0.25)" stroke-width="2" stroke-dasharray="5 5" />
+              <text x="585" y="48" fill="rgba(252,211,77,0.65)" font-size="9.5" font-weight="600">Too slow → hooks early</text>
+
+              <path d="M 105 148 Q 445 198 792 128" fill="none" stroke="rgba(52,211,153,0.25)" stroke-width="2" stroke-dasharray="5 5" />
+
+              <path d="M 105 148 Q 525 212 792 204" fill="none" stroke="rgba(251,113,133,0.25)" stroke-width="2" stroke-dasharray="5 5" />
+              <text x="645" y="216" fill="rgba(253,164,175,0.7)" font-size="9.5" font-weight="600">Too fast → curves too late</text>
+
+              <!-- Live User-Controlled Trajectory -->
+              <path d="M 105 148 Q ${ctrlX} ${ctrlY} ${endX} ${endY}" fill="none" stroke="${statusColor}" stroke-width="4.5" stroke-linecap="round" />
+
+              <!-- Kicker Origin & Projectile End Marker -->
+              <circle cx="105" cy="148" r="8" fill="#facc15" />
+              <circle cx="${endX}" cy="${endY}" r="8.5" fill="${sport === 'tennis' ? '#bef264' : (sport === 'frisbee' ? '#38bdf8' : '#f8fafc')}" stroke="${statusColor}" stroke-width="3" />
+
+              <!-- Live Verdict Banner -->
+              <rect x="235" y="18" width="370" height="26" rx="13" fill="rgba(8,12,24,0.92)" stroke="${statusColor}" stroke-width="1.4" />
+              <text x="420" y="35" text-anchor="middle" fill="${statusColor}" font-size="11" font-weight="800">${statusLabel}</text>
+            </svg>
+          </div>
+
+          <!-- Bottom 3-Column Timing Breakdown -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
+              <div class="text-[10px] font-bold uppercase text-amber-300">Too Slow (&lt; 98 km/h)</div>
+              <p class="text-xs text-slate-300">The ${term('magnus effect', 'Magnus force')} bends the slow ball prematurely—hooking left before clearing the goal line.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
+              <div class="text-[10px] font-bold uppercase text-emerald-300">Carlos Sweet Spot (~112 km/h)</div>
+              <p class="text-xs text-slate-300">Forward speed clears the wall on the right just as sideways ${term('spin')} bends the ${term('trajectory')} inside the post.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400">
+              <div class="text-[10px] font-bold uppercase text-rose-300">Too Fast (&gt; 124 km/h)</div>
+              <p class="text-xs text-slate-300">High speed reaches the end line in milliseconds—before sideways pressure has enough time to curve it back.</p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s3SpeedSlider').addEventListener('input', (e) => {
+          state.s3Speed = Number(e.target.value);
+          SoundEngine.playClick(340 + state.s3Speed * 2);
+          renderSlide(false);
+        });
+
+        dom.presentationStage.querySelectorAll('[data-sport]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s3Sport = btn.dataset.sport;
+            SoundEngine.playClick(580);
+            renderSlide(false);
+          });
+        });
+      }
+
+      /* --- SCENE 4: COULD IT BOOMERANG BACK? (AIR RESISTANCE SPIRAL SIMULATOR) --- */
+      function renderScene4() {
+        const mult = state.s4Multiplier; // 1, 6, 15
+        const dragOn = state.s4DragOn;
+
+        // Parametric spiral path generator:
+        // With air resistance ON: speed v(t) decays exponentially, so curvature d(theta)/ds increases -> inward shrinking spiral!
+        // With air resistance OFF (mythical vacuum-dragless fluid): constant speed + constant Magnus force -> uniform circular boomerang arc!
+        function buildSpiralPath() {
+          let x = 165;
+          let y = 186;
+          let theta = -0.22; // aimed slightly wide right
+          let speed = 8.4;
+          const pts = [`M ${x.toFixed(1)} ${y.toFixed(1)}`];
+          const steps = dragOn ? (mult === 1 ? 46 : mult === 6 ? 78 : 125) : 92;
+          const omegaFactor = mult === 1 ? 0.014 : mult === 6 ? 0.045 : 0.088;
+
+          for (let i = 1; i <= steps; i++) {
+            if (dragOn) {
+              speed *= 0.968; // Air resistance continuously slows forward speed
+              const dTheta = -(omegaFactor / Math.max(0.24, speed / 8.4));
+              theta += dTheta;
+            } else {
+              theta -= 0.066; // Uniform circle back toward origin
+            }
+            x += Math.cos(theta) * speed * (dragOn ? 0.95 : 0.62);
+            y += Math.sin(theta) * speed * (dragOn ? 0.82 : 0.56);
+            x = Math.max(45, Math.min(795, x));
+            y = Math.max(24, Math.min(212, y));
+            pts.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+            if (dragOn && speed < 0.42) break;
+          }
+          return { d: pts.join(' '), endX: x, endY: y };
+        }
+
+        const sim = buildSpiralPath();
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Narrative -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-rose-400 mb-0.5">Scene 4 of 4 · Limits of Aerodynamics</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                Could It Boomerang Back?
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Could an ultra-powerful kick curve a football all the way back to your feet? <span class="text-rose-300 font-semibold">Sadly, no.</span> As ${term('air resistance')} slows the ball, its curve tightens into smaller and smaller spirals until it stops—and even that would require ${term('spin', 'spinning')} it over fifteen times faster than Carlos's famous kick.
+              </p>
+            </div>
+
+            <!-- Interactive Spin Multiplier & Air Resistance Controls -->
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-rose-400 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Spin Multiplier</span>
+                <div class="flex items-center gap-1">
+                  ${[
+                    { m: 1, label: '1× Carlos' },
+                    { m: 6, label: '6× Pro Rig' },
+                    { m: 15, label: '15× Ultra Spin' }
+                  ].map(item => `
+                    <button
+                      type="button"
+                      data-mult="${item.m}"
+                      class="${mult === item.m
+                        ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold transition'
+                        : 'px-2.5 py-1 rounded-lg bg-hall-elevated border border-white/10 text-slate-300 hover:text-white text-xs transition'}"
+                    >${item.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                <span class="text-xs text-slate-300">Physics Model:</span>
+                <button
+                  id="s4ToggleDragBtn"
+                  type="button"
+                  class="${dragOn
+                    ? 'px-3 py-1 rounded-lg bg-emerald-400/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold transition'
+                    : 'px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs font-bold transition'}"
+                >
+                  ${dragOn ? 'Real Air Resistance: ON (Shrinking Spiral)' : 'Myth Mode: Air Drag OFF (Fake Boomerang)'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Boomerang Myth vs Shrinking Spiral SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 236" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Simulation showing how air resistance turns a high-spin kick into a shrinking spiral instead of a boomerang loop">
+              <rect x="20" y="10" width="800" height="216" rx="16" fill="rgba(14,21,38,0.75)" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- Kicker Position -->
+              <circle cx="165" cy="186" r="9" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+              <text x="165" y="210" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">KICKER'S FEET</text>
+
+              <!-- Ghost Mythical Boomerang Return Loop -->
+              <path d="M 165 186 C 540 220, 560 32, 172 178" fill="none" stroke="rgba(248,113,113,0.26)" stroke-width="2" stroke-dasharray="6 6" />
+              <text x="485" y="42" fill="rgba(252,165,165,0.72)" font-size="10" font-weight="700">Myth: Full boomerang return loop (impossible with air drag)</text>
+
+              <!-- Simulated Ball Path -->
+              <path d="${sim.d}" fill="none" stroke="${dragOn ? '#34d399' : '#fb7185'}" stroke-width="4" stroke-linecap="round" />
+
+              <!-- Stopping / End Point -->
+              <circle cx="${sim.endX.toFixed(1)}" cy="${sim.endY.toFixed(1)}" r="7.5" fill="#f8fafc" stroke="${dragOn ? '#34d399' : '#fb7185'}" stroke-width="3" />
+              <rect x="520" y="172" width="276" height="38" rx="12" fill="rgba(8,12,24,0.9)" stroke="${dragOn ? '#34d399' : '#fb7185'}" stroke-width="1.2" />
+              <text x="658" y="189" text-anchor="middle" fill="${dragOn ? '#6ee7b7' : '#fda4af'}" font-size="10.5" font-weight="800">
+                ${dragOn ? `${mult}× SPIN + AIR DRAG → TIGHTENING SPIRAL STOP` : 'HYPOTHETICAL ZERO DRAG (VIOLATES REAL AIR)'}
+              </text>
+              <text x="658" y="202" text-anchor="middle" fill="#cbd5e1" font-size="9.5">
+                ${dragOn ? 'Radius R = v² / a_Magnus shrinks as air slows v → 0' : 'Without air resistance, air could not create Magnus pressure either!'}
+              </text>
+            </svg>
+          </div>
+
+          <!-- Bottom Synthesis Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
+              <div class="text-[10px] font-bold uppercase text-amber-300">Why the Curve Tightens</div>
+              <p class="text-xs text-slate-200">${term('air resistance', 'Air resistance')} drains forward speed faster than ${term('spin')}, bending the ${term('trajectory')} into smaller and smaller spirals until the ball stops.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
+              <div class="text-[10px] font-bold uppercase text-emerald-300">Driving Question Answered</div>
+              <p class="text-xs text-slate-200">A football never defies physics—${term("newton's first law", "Newton's first law")}, ${term('magnus effect', 'the Magnus effect')}, and ${term('air resistance')} govern every millimeter of flight.</p>
+            </div>
+          </div>
+        `;
+
+        dom.presentationStage.querySelectorAll('[data-mult]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s4Multiplier = Number(btn.dataset.mult);
+            SoundEngine.playKick(true);
+            renderSlide(false);
+          });
+        });
+
+        document.getElementById('s4ToggleDragBtn').addEventListener('click', () => {
+          state.s4DragOn = !state.s4DragOn;
+          SoundEngine.playClick(480);
+          renderSlide(false);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. BOTTOM TIMELINE & NAVIGATION CONTROLS
+       * ----------------------------------------------------------------- */
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.title = `Scene ${slide.order}: ${slide.title}`;
+          pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`);
+          pill.disabled = !canNavigateTo(idx);
+
+          const active = idx === state.currentIndex;
+          const done = state.completedScenes.has(slide.id);
+
+          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
+            active
+              ? 'bg-emerald-400 text-slate-950 shadow shadow-emerald-400/40'
+              : done
+                ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-400/30'
+                : 'bg-white/10 text-slate-400 disabled:opacity-35'
+          }`;
+          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
+          pill.addEventListener('click', () => {
+            SoundEngine.playClick(500);
+            state.currentIndex = idx;
+            renderSlide(true);
+          });
+          dom.slideTimeline.appendChild(pill);
+
+          // Checkpoint indicator diamonds after Scene 1, Scene 2, and Scene 4
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id);
+            const diamond = document.createElement('span');
+            diamond.title = passed
+              ? `Checkpoint ${cp.order} passed`
+              : `Checkpoint ${cp.order} after Scene ${slide.order}`;
+            diamond.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 transition ${
+              passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'
+            }`;
+            dom.slideTimeline.appendChild(diamond);
+          });
+        });
+      }
+
+      function updateNavButtons() {
+        const isLast = state.currentIndex === SLIDES.length - 1;
+        const allDone =
+          state.completedScenes.size === SLIDES.length &&
+          state.passedCheckpoints.size === CHECKPOINTS.length;
+
+        dom.prevSlideBtn.disabled = state.currentIndex === 0;
+
+        if (allDone && isLast) {
+          dom.nextSlideBtn.textContent = 'Finish & Start Practice Test →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/25 transition';
+        } else if (isLast) {
+          dom.nextSlideBtn.textContent = 'Finish & Start Practice Test →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/25 transition';
+        } else {
+          dom.nextSlideBtn.textContent = 'Next →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition';
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. SERVER-VALIDATED CHECKPOINT MODAL
+       * ----------------------------------------------------------------- */
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp;
+        state.selectedAnswer = null;
+        state.reorderList = cp.type === 'REORDER' ? (cp.initialOrder || []).slice() : [];
+
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated';
+        dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed';
+        dom.checkpointFeedback.textContent = '';
+
+        dom.submitCheckpointBtn.classList.remove('hidden');
+        dom.continueCheckpointBtn.classList.add('hidden');
+        dom.submitCheckpointBtn.disabled = cp.type !== 'REORDER';
+
+        renderCheckpointInput(cp);
+        dom.checkpointBackdrop.classList.remove('hidden');
+        dom.checkpointBackdrop.classList.add('flex');
+      }
+
+      function closeCheckpointModal() {
+        dom.checkpointBackdrop.classList.add('hidden');
+        dom.checkpointBackdrop.classList.remove('flex');
+        state.activeCheckpoint = null;
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      function renderCheckpointInput(cp) {
+        dom.checkpointInputArea.innerHTML = '';
+        if (cp.type === 'MCQ') {
+          const group = document.createElement('div');
+          group.className = 'flex flex-col gap-2';
+          group.setAttribute('role', 'radiogroup');
+
+          cp.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
+            btn.textContent = opt.label;
+            btn.addEventListener('click', () => {
+              SoundEngine.playClick(560);
+              group.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-amber-400', 'bg-amber-400/15');
+                b.classList.add('border-white/10', 'bg-hall-elevated');
+              });
+              btn.classList.remove('border-white/10', 'bg-hall-elevated');
+              btn.classList.add('border-amber-400', 'bg-amber-400/15');
+              state.selectedAnswer = opt.key;
+              dom.submitCheckpointBtn.disabled = false;
+            });
+            group.appendChild(btn);
+          });
+          dom.checkpointInputArea.appendChild(group);
+        } else if (cp.type === 'REORDER') {
+          state.selectedAnswer = state.reorderList.slice();
+          renderReorderList();
+        }
+      }
+
+      function renderReorderList() {
+        dom.checkpointInputArea.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'flex flex-col gap-2';
+
+        state.reorderList.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated text-sm text-slate-100';
+          row.innerHTML = `<span><span class="text-amber-300 font-bold mr-2">${idx + 1}.</span>${item}</span>`;
+
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex items-center gap-1.5';
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          up.addEventListener('click', () => moveReorder(idx, -1));
+
+          const down = document.createElement('button');
+          down.type = 'button';
+          down.textContent = '↓';
+          down.disabled = idx === state.reorderList.length - 1;
+          down.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          down.addEventListener('click', () => moveReorder(idx, 1));
+
+          ctrls.append(up, down);
+          row.appendChild(ctrls);
+          list.appendChild(row);
+        });
+
+        dom.checkpointInputArea.appendChild(list);
+      }
+
+      function moveReorder(idx, delta) {
+        const target = idx + delta;
+        if (target < 0 || target >= state.reorderList.length) return;
+        const copy = state.reorderList.slice();
+        [copy[idx], copy[target]] = [copy[target], copy[idx]];
+        state.reorderList = copy;
+        state.selectedAnswer = copy.slice();
+        renderReorderList();
+      }
+
+      async function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint;
+        if (!cp || !state.selectedAnswer) return;
+
+        dom.submitCheckpointBtn.disabled = true;
+        dom.submitCheckpointBtn.textContent = 'Checking…';
+
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
+          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene physics and try again.');
+          dom.checkpointFeedback.classList.remove('hidden');
+
+          if (res.passed && res.canAdvance) {
+            SoundEngine.playChime(true);
+            state.passedCheckpoints.add(cp.id);
+            saveSessionCache();
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden');
+            dom.continueCheckpointBtn.classList.remove('hidden');
+            updateProgress();
+            renderTimeline();
+          } else {
+            SoundEngine.playChime(false);
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+            dom.submitCheckpointBtn.disabled = false;
+          }
+        } catch (err) {
+          SoundEngine.playChime(false);
+          dom.checkpointFeedback.textContent = err.message || 'Server validation failed. Please try again.';
+          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+          dom.checkpointFeedback.classList.remove('hidden');
+          dom.submitCheckpointBtn.disabled = false;
+        } finally {
+          dom.submitCheckpointBtn.textContent = 'Check Answer';
+        }
+      }
+
+      function handleContinueCheckpoint() {
+        SoundEngine.playClick(600);
+        const slide = SLIDES[state.currentIndex];
+        const nextPending = getNextPendingCheckpoint(slide.id);
+        if (nextPending) {
+          openCheckpointModal(nextPending);
+          return;
+        }
+        closeCheckpointModal();
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        } else {
+          renderTimeline();
+          updateProgress();
+          updateNavButtons();
+          notifyLessonCompleted();
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. OPTIMISTIC NAVIGATION & EVENT LISTENERS
+       * ----------------------------------------------------------------- */
+      function handleNext() {
+        SoundEngine.playClick(540);
+        const slide = SLIDES[state.currentIndex];
+
+        // Optimistic scene completion (<5ms) + sessionStorage cache
+        state.completedScenes.add(slide.id);
+        saveSessionCache();
+
+        // Fire background sync without await (keepalive: true)
+        ServerValidator.saveScene(slide.id).catch(err =>
+          console.warn('Background scene sync failed:', err)
+        );
+
+        // Trigger checkpoint modal automatically if current scene has an unpassed checkpoint
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        if (pendingCp) {
+          renderTimeline();
+          updateProgress();
+          openCheckpointModal(pendingCp);
+          return;
+        }
+
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        } else {
+          renderTimeline();
+          updateProgress();
+          updateNavButtons();
+          notifyLessonCompleted();
+        }
+      }
+
+      function handlePrev() {
+        if (state.currentIndex > 0) {
+          SoundEngine.playClick(440);
+          state.currentIndex -= 1;
+          renderSlide(true);
+        }
+      }
+
+      function setDrawer(open) {
+        state.drawerOpen = open;
+        dom.explorationDrawer.classList.toggle('translate-x-full', !open);
+        dom.drawerBackdrop.classList.toggle('hidden', !open);
+        dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      dom.nextSlideBtn.addEventListener('click', handleNext);
+      dom.prevSlideBtn.addEventListener('click', handlePrev);
+
+      dom.toggleConceptsBtn.addEventListener('click', () => {
+        SoundEngine.playClick(580);
+        setDrawer(!state.drawerOpen);
+      });
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false));
+      dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+
+      dom.toggleViBtn.addEventListener('click', () => {
+        state.showVietnamese = !state.showVietnamese;
+        SoundEngine.playClick(560);
+        syncViButtonUI();
+        saveSessionCache();
+        renderDrawerConcepts();
+        if (state.activePopoverKey) {
+          const data = CONCEPTS[state.activePopoverKey];
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.toggle('hidden', !state.showVietnamese);
+        }
+      });
+
+      dom.toggleSoundBtn.addEventListener('click', () => {
+        const next = !SoundEngine.isEnabled();
+        SoundEngine.setEnabled(next);
+        dom.toggleSoundBtn.setAttribute('aria-pressed', String(next));
+        dom.toggleSoundBtn.textContent = next ? 'Sound: On' : 'Sound: Off';
+        dom.toggleSoundBtn.classList.toggle('border-emerald-400/60', next);
+        dom.toggleSoundBtn.classList.toggle('text-emerald-200', next);
+        if (next) SoundEngine.playChime(true);
+      });
+
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', (e) => {
+        if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) {
+          closeConceptPopover();
+        }
+      });
+
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal);
+      dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint);
+      dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.activeCheckpoint) closeCheckpointModal();
+          else if (state.drawerOpen) setDrawer(false);
+          else if (state.activePopoverKey) closeConceptPopover();
+          return;
+        }
+        if (!state.activeCheckpoint && !state.drawerOpen) {
+          if (e.key === 'ArrowRight') handleNext();
+          else if (e.key === 'ArrowLeft') handlePrev();
+        }
+      });
+
+      // Boot immediately on Scene 1 + instant sessionStorage hydration + background server sync
+      renderDrawerConcepts();
+      renderSlide(true);
+      ServerValidator.loadProgress();
+    })();
+  </script>
+</body>
+</html>
