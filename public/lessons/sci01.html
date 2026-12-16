@@ -536,15 +536,28 @@
           });
         },
       
-        async completePassage() {
+        async function completePassage() {
           if (!LEARNER_ID) return;
-          await callBackend('progress', {
+          const payload = {
+            username: LEARNER_ID,
             learnerId: LEARNER_ID,
             passage_code: PASSAGE_CODE,
-            status: 'done'
+            passageCode: PASSAGE_CODE,
+            status: 'done',
+            quiz_score: null
+          };
+          await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'progress',
+              ...payload,
+              payload
+            })
           });
         }
-      };
+
 
 
       /* -------------------------------------------------------------------
