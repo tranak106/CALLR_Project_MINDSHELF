@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { getLessonBySlug, getLessons, getThemeBySlug } from "@/lib/catalog";
 import { LessonPlayer } from "@/components/LessonPlayer";
 
+// Đồng bộ danh sách bài có giao diện slide tương tác với LessonPlayer.tsx
+const INTERACTIVE_LESSONS = new Set(["SCI01"]);
+
 export function generateStaticParams() {
   return getLessons().map((l) => ({ slug: l.slug }));
 }
@@ -23,30 +26,68 @@ export default async function ReadLessonPage({ params }: PageProps<"/read/[slug]
   if (!lesson) notFound();
 
   const theme = getThemeBySlug(lesson.theme_slug);
+  const isInteractive = INTERACTIVE_LESSONS.has(lesson.passage_code?.toUpperCase() || "");
 
   return (
-    <div className="mx-auto max-w-4xl px-5 pt-10">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2">
-        <Link href="/" className="label hover:text-ink">
-          Library
-        </Link>
-        <span className="label" aria-hidden="true">/</span>
-        {theme ? (
-          <Link href={`/theme/${theme.slug}`} className="label hover:text-ink">
-            {theme.title}
-          </Link>
-        ) : null}
-        <span className="label" aria-hidden="true">/</span>
-        <span className="label text-ink">{lesson.passage_code}</span>
-      </nav>
+    <div
+      className={
+        isInteractive
+          ? "mx-auto w-full max-w-[1600px] px-3 pt-4 sm:px-6"
+          : "mx-auto max-w-4xl px-5 pt-10"
+      }
+    >
+      {isInteractive ? (
+        /* Header & Title mở rộng đồng bộ chiều ngang & thu gọn chiều cao cho bài Interactive */
+        <header className="flex flex-wrap items-end justify-between gap-3 border-b hairline pb-3">
+          <div>
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2">
+              <Link href="/" className="label hover:text-ink">
+                Library
+              </Link>
+              <span className="label" aria-hidden="true">/</span>
+              {theme ? (
+                <Link href={`/theme/${theme.slug}`} className="label hover:text-ink">
+                  {theme.title}
+                </Link>
+              ) : null}
+              <span className="label" aria-hidden="true">/</span>
+              <span className="label text-ink">{lesson.passage_code}</span>
+            </nav>
 
-      <header className="mt-5">
-        <p className="label">
-          {theme?.title ?? lesson.theme_slug} · {lesson.scenes.length} scenes · {lesson.word_count} words ·{" "}
-          {lesson.vocab.length} concepts
-        </p>
-        <h1 className="mt-2.5 text-4xl sm:text-5xl leading-tight">{lesson.title}</h1>
-      </header>
+            <h1 className="mt-1.5 text-2xl sm:text-3xl leading-tight">{lesson.title}</h1>
+          </div>
+
+          <p className="label">
+            {theme?.title ?? lesson.theme_slug} · {lesson.scenes.length} scenes · {lesson.word_count} words ·{" "}
+            {lesson.vocab.length} concepts
+          </p>
+        </header>
+      ) : (
+        /* Header mặc định cho các bài đọc văn bản thông thường */
+        <>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2">
+            <Link href="/" className="label hover:text-ink">
+              Library
+            </Link>
+            <span className="label" aria-hidden="true">/</span>
+            {theme ? (
+              <Link href={`/theme/${theme.slug}`} className="label hover:text-ink">
+                {theme.title}
+              </Link>
+            ) : null}
+            <span className="label" aria-hidden="true">/</span>
+            <span className="label text-ink">{lesson.passage_code}</span>
+          </nav>
+
+          <header className="mt-5">
+            <p className="label">
+              {theme?.title ?? lesson.theme_slug} · {lesson.scenes.length} scenes · {lesson.word_count} words ·{" "}
+              {lesson.vocab.length} concepts
+            </p>
+            <h1 className="mt-2.5 text-4xl sm:text-5xl leading-tight">{lesson.title}</h1>
+          </header>
+        </>
+      )}
 
       <LessonPlayer lesson={lesson} />
 
