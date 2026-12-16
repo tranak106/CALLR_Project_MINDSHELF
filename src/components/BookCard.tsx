@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { MEDAL_META, resolveMedal } from "@/lib/quiz";
 import type { BookshelfItem } from "./Bookshelf";
 
 interface BookCardProps {
@@ -76,14 +77,33 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
                 ? `Read · ${book.quizScore}%`
                 : STATUS_LABEL[book.status]}
           </span>
-          {!book.locked && book.medal ? (
-            <span
-              className="rounded-full border px-2 py-0.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider"
-              style={{ borderColor: "rgba(30,30,28,0.3)", color: "#1e1e1c" }}
-            >
-              {book.medal}
-            </span>
-          ) : null}
+          {(() => {
+            const medal =
+              !book.locked && book.status === "done"
+                ? resolveMedal(book.medal, book.quizScore)
+                : !book.locked
+                  ? book.medal ?? null
+                  : null;
+            if (!medal) return null;
+            const meta = MEDAL_META[medal];
+            return (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider"
+                style={{
+                  borderColor: meta.badgeBorder,
+                  backgroundColor: meta.badgeBg,
+                  color: meta.badgeText,
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2 w-2 rounded-full border"
+                  style={{ backgroundColor: meta.fill, borderColor: meta.rim }}
+                />
+                {meta.label}
+              </span>
+            );
+          })()}
         </div>
 
         <button

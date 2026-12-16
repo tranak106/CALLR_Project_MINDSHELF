@@ -2,6 +2,8 @@
 
 import * as THREE from "three";
 import type { BookshelfItem } from "@/components/Bookshelf";
+import type { MedalTier } from "@/lib/types";
+import { MEDAL_META, resolveMedal } from "@/lib/quiz";
 
 /** Deterministic PRNG for repeatable wood grain & subtle noise. */
 function mulberry32(seed: number) {
@@ -190,6 +192,86 @@ export function createPageBlockTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/** Draws a crisp metallic Gold / Silver / Bronze medal with ribbon on a 2D canvas. */
+function drawMedalEmblem(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  tier: Exclude<MedalTier, null>,
+) {
+  const meta = MEDAL_META[tier];
+  ctx.save();
+
+  // Ribbon V-tails above the medal
+  const ribW = radius * 0.48;
+  const ribTop = cy - radius * 1.45;
+  ctx.fillStyle = meta.ribbon;
+  ctx.beginPath();
+  ctx.moveTo(cx - ribW * 1.25, ribTop);
+  ctx.lineTo(cx - ribW * 0.25, ribTop);
+  ctx.lineTo(cx, cy - radius * 0.55);
+  ctx.lineTo(cx - ribW * 0.75, cy - radius * 0.4);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(cx + ribW * 1.25, ribTop);
+  ctx.lineTo(cx + ribW * 0.25, ribTop);
+  ctx.lineTo(cx, cy - radius * 0.55);
+  ctx.lineTo(cx + ribW * 0.75, cy - radius * 0.4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Metallic disc gradient
+  const grad = ctx.createRadialGradient(
+    cx - radius * 0.3,
+    cy - radius * 0.3,
+    radius * 0.12,
+    cx,
+    cy,
+    radius,
+  );
+  grad.addColorStop(0, meta.highlight);
+  grad.addColorStop(0.65, meta.fill);
+  grad.addColorStop(1, meta.rim);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Outer rim + inner ring
+  ctx.lineWidth = Math.max(2, radius * 0.12);
+  ctx.strokeStyle = meta.rim;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.72, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(1, radius * 0.06);
+  ctx.strokeStyle = "rgba(255,255,255,0.48)";
+  ctx.stroke();
+
+  // 5-point star inside the medal
+  ctx.beginPath();
+  const spikes = 5;
+  const outerR = radius * 0.46;
+  const innerR = radius * 0.21;
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = meta.rim;
+  ctx.fill();
+
+  ctx.restore();
+}
+
 /** Generates a crisp editorial book spine CanvasTexture (supports upright & locked books). */
 export function createBookSpineTexture(book: BookshelfItem): THREE.CanvasTexture {
   const w = 180;
@@ -297,7 +379,9 @@ export function createBookSpineTexture(book: BookshelfItem): THREE.CanvasTexture
   ctx.fillText(display, 0, 0);
   ctx.restore();
 
-  // Bottom code + lock/check glyph
+  // Bottom code + lock / medal / check glyph
+  const medal = !isLocked && book.status === "done" ? resolveMedal(book.medal, book.quizScore) : null;
+
   ctx.fillStyle = ink;
   ctx.globalAlpha = 0.88;
   ctx.textAlign = "center";
@@ -310,6 +394,12 @@ export function createBookSpineTexture(book: BookshelfItem): THREE.CanvasTexture
     ctx.beginPath();
     ctx.arc(w / 2, h - 82, 9, Math.PI, 0);
     ctx.stroke();
+  } else if (medal) {
+    ctx.globalAlpha = 1;
+    drawMedalEmblem(ctx, w / 2, h - 84, 21, medal);
+    ctx.fillStyle = ink;
+    ctx.globalAlpha = 0.88;
+    ctx.font = '500 20px "IBM Plex Mono", ui-monospace, monospace';
   } else if (book.status === "done") {
     ctx.font = '600 24px "Inter", sans-serif';
     ctx.fillText("✓", w / 2, h - 72);
@@ -356,8 +446,16 @@ export function createBookCoverTexture(book: BookshelfItem): THREE.CanvasTexture
   ctx.font = '500 18px "IBM Plex Mono", monospace';
   ctx.fillText(book.code, 42, 64);
 
+  // Medal emblem in top-right of front cover when completed
+  const medal = !book.locked && book.status === "done" ? resolveMedal(book.medal, book.quizScore) : null;
+  if (medal) {
+    ctx.globalAlpha = 1;
+    drawMedalEmblem(ctx, w - 62, 66, 22, medal);
+  }
+
   // Wrapped title
   ctx.globalAlpha = 1;
+  ctx.fillStyle = book.cover.ink;
   ctx.font = book.locked
     ? '500 28px "IBM Plex Mono", monospace'
     : '400 42px "Instrument Serif", Georgia, serif';

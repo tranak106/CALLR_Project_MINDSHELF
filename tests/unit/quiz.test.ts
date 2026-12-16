@@ -3,6 +3,8 @@ import {
   computeMedal,
   higherMedal,
   isQuestionCorrect,
+  MEDAL_META,
+  resolveMedal,
   scoreQuiz,
   type QuizAnswer,
 } from "@/lib/quiz";
@@ -153,5 +155,22 @@ describe("quiz scoring across 5 question types and medal tiers", () => {
     );
     expect(complete.factualAccuracy).toBe(true);
     expect(complete.totalPoints).toBe(6);
+  });
+});
+
+describe("landing-page medal resolution", () => {
+  it("prefers the stored medal and falls back to the quiz score", () => {
+    expect(resolveMedal("gold", 72)).toBe("gold");
+    expect(resolveMedal(null, 100)).toBe("gold");
+    expect(resolveMedal(undefined, 85)).toBe("silver");
+    expect(resolveMedal(null, 70)).toBe("bronze");
+    expect(resolveMedal(null, 69)).toBeNull();
+    expect(resolveMedal(undefined, null)).toBeNull();
+  });
+
+  it("exposes labels for every medal tier", () => {
+    expect(MEDAL_META.gold.label).toBe("Gold");
+    expect(MEDAL_META.silver.label).toBe("Silver");
+    expect(MEDAL_META.bronze.label).toBe("Bronze");
   });
 });

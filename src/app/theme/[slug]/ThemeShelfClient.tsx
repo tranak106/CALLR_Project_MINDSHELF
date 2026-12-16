@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Lesson, Theme } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState } from "@/lib/learner-store";
+import { resolveMedal } from "@/lib/quiz";
 import { Bookshelf, type BookshelfItem } from "@/components/Bookshelf";
 import { BookCard } from "@/components/BookCard";
 
@@ -29,7 +30,7 @@ export function ThemeShelfClient({ theme, lessons }: { theme: Theme; lessons: Le
       wordCount: l.word_count,
       status: p?.status ?? "unread",
       quizScore: p?.quiz_score ?? null,
-      medal: p?.medal ?? null,
+      medal: resolveMedal(p?.medal, p?.quiz_score),
       missedCount: p?.missed_question_ids?.length ?? 0,
       cover: l.cover_style,
     };

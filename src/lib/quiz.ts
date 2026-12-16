@@ -55,6 +55,57 @@ export function higherMedal(a: MedalTier | undefined, b: MedalTier | undefined):
   return rankA >= rankB ? (a ?? null) : (b ?? null);
 }
 
+export const MEDAL_META: Record<
+  Exclude<MedalTier, null>,
+  {
+    label: string;
+    fill: string;
+    highlight: string;
+    rim: string;
+    ribbon: string;
+    badgeBg: string;
+    badgeBorder: string;
+    badgeText: string;
+  }
+> = {
+  gold: {
+    label: "Gold",
+    fill: "#f0b92b",
+    highlight: "#ffe680",
+    rim: "#8a5a00",
+    ribbon: "#b91c1c",
+    badgeBg: "#fbf3dc",
+    badgeBorder: "#b07d1a",
+    badgeText: "#6b4700",
+  },
+  silver: {
+    label: "Silver",
+    fill: "#cfd6df",
+    highlight: "#f3f6fa",
+    rim: "#5b6470",
+    ribbon: "#2563eb",
+    badgeBg: "#eef0f3",
+    badgeBorder: "#6f7680",
+    badgeText: "#23272e",
+  },
+  bronze: {
+    label: "Bronze",
+    fill: "#cd7f32",
+    highlight: "#f0b175",
+    rim: "#6e3811",
+    ribbon: "#166534",
+    badgeBg: "#f8ebe0",
+    badgeBorder: "#9c5a2b",
+    badgeText: "#5a2f11",
+  },
+};
+
+export function resolveMedal(medal: MedalTier | undefined, quizScore: number | null | undefined): MedalTier {
+  if (medal) return medal;
+  if (quizScore != null) return computeMedal(quizScore);
+  return null;
+}
+
 export function normaliseGapAnswer(raw: string): string {
   return raw
     .trim()

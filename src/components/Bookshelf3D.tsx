@@ -12,6 +12,7 @@ import {
   createPageBlockTexture,
 } from "@/lib/bookshelf-textures";
 import { createPixarLamp, type PixarLampRig } from "@/lib/pixar-lamp";
+import { MEDAL_META, resolveMedal } from "@/lib/quiz";
 import type { BookshelfGroup, BookshelfItem } from "./Bookshelf";
 
 export interface BookshelfStageRow {
@@ -1086,36 +1087,68 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
 
       {/* Priority Delta D: Cursor-following hover tooltip (offset 18px) */}
       {tooltip && tooltipPos && !selectedId ? (
-        <div
-          role="tooltip"
-          style={{
-            left: `${tooltipPos.left}px`,
-            top: `${tooltipPos.top}px`,
-            backgroundColor: "#efeee8",
-            color: "#1e1e1c",
-            borderRadius: "12px",
-            boxShadow: "0 12px 28px rgba(0, 0, 0, 0.28)",
-          }}
-          className="pointer-events-none fixed z-50 w-[290px] max-w-[calc(100vw-2rem)] p-4"
-        >
-          <span
-            className="inline-block rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium"
-            style={{ borderColor: "rgba(30,30,28,0.22)", color: "rgba(30,30,28,0.75)" }}
-          >
-            {tooltip.book.locked
-              ? "Locked"
-              : tooltip.book.status === "done" && tooltip.book.quizScore != null
-                ? `Read · ${tooltip.book.quizScore}%`
-                : STATUS_LABEL[tooltip.book.status]}
-          </span>
-          <p className="mt-2 font-display text-xl leading-snug text-[#1e1e1c]">
-            {tooltip.book.locked ? "TO BE UPDATED" : tooltip.book.title}
-          </p>
-          <p className="mt-1 font-sans text-xs" style={{ color: "rgba(30,30,28,0.7)" }}>
-            {tooltip.themeLabel} · {tooltip.book.code}
-            {!tooltip.book.locked ? ` · ${tooltip.book.sceneCount} scenes` : ""}
-          </p>
-        </div>
+        (() => {
+          const medal =
+            !tooltip.book.locked && tooltip.book.status === "done"
+              ? resolveMedal(tooltip.book.medal, tooltip.book.quizScore)
+              : null;
+          const medalStyle = medal ? MEDAL_META[medal] : null;
+          return (
+            <div
+              role="tooltip"
+              style={{
+                left: `${tooltipPos.left}px`,
+                top: `${tooltipPos.top}px`,
+                backgroundColor: "#efeee8",
+                color: "#1e1e1c",
+                borderRadius: "12px",
+                boxShadow: "0 12px 28px rgba(0, 0, 0, 0.28)",
+              }}
+              className="pointer-events-none fixed z-50 w-[290px] max-w-[calc(100vw-2rem)] p-4"
+            >
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium"
+                style={
+                  medalStyle
+                    ? {
+                        borderColor: medalStyle.badgeBorder,
+                        backgroundColor: medalStyle.badgeBg,
+                        color: medalStyle.badgeText,
+                      }
+                    : {
+                        borderColor: "rgba(30,30,28,0.22)",
+                        color: "rgba(30,30,28,0.75)",
+                      }
+                }
+              >
+                {medalStyle ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2.5 w-2.5 rounded-full border"
+                    style={{
+                      backgroundColor: medalStyle.fill,
+                      borderColor: medalStyle.rim,
+                    }}
+                  />
+                ) : null}
+                {tooltip.book.locked
+                  ? "Locked"
+                  : tooltip.book.status === "done" && tooltip.book.quizScore != null
+                    ? medalStyle
+                      ? `Read ${tooltip.book.quizScore}% - ${medalStyle.label}`
+                      : `Read · ${tooltip.book.quizScore}%`
+                    : STATUS_LABEL[tooltip.book.status]}
+              </span>
+              <p className="mt-2 font-display text-xl leading-snug text-[#1e1e1c]">
+                {tooltip.book.locked ? "TO BE UPDATED" : tooltip.book.title}
+              </p>
+              <p className="mt-1 font-sans text-xs" style={{ color: "rgba(30,30,28,0.7)" }}>
+                {tooltip.themeLabel} · {tooltip.book.code}
+                {!tooltip.book.locked ? ` · ${tooltip.book.sceneCount} scenes` : ""}
+              </p>
+            </div>
+          );
+        })()
       ) : null}
     </div>
   );
