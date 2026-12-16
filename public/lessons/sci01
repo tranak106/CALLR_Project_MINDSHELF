@@ -451,59 +451,101 @@
         return { setEnabled, isEnabled, playTone, playWhoosh };
       })();
 
-      /* -------------------------------------------------------------------
-       * 2. SIMULATED SERVER-SIDE CHECKPOINT VALIDATOR (AnswerKeys Encapsulated)
-       * ----------------------------------------------------------------- */
-      const ServerValidator = (() => {
-        const SECRET_KEYS = {
-          CP1: {
-            answer: 'B',
-            explanation: 'Correct! The metal does not start the sound—the player must buzz their pressed lips to send rapid puffs of air into the mouthpiece.'
-          },
-          CP2: {
-            answer: 'C',
-            explanation: 'Correct! The returning wave bounces back to the lips and helps them vibrate at preferred harmonic speeds.'
-          },
-          CP3: {
-            answer: 'C',
-            explanation: 'Correct! Tightening the lips jumps between harmonics while the three valves lengthen the tubing—lip changes and tube length work together.'
-          },
-          CP4: {
-            answer: ['Lips', 'Mouthpiece', 'Tubing', 'Bell'],
-            explanation: 'Correct! Sound begins at the buzzing lips, enters the mouthpiece, vibrates through the tubing, and projects out of the bell.'
-          }
-        };
-
-        const attemptsMap = {};
-
-        function validate(checkpointId, submittedAnswer) {
-          const rec = SECRET_KEYS[checkpointId];
-          if (!rec) return { passed: false, canAdvance: false, attempts: 0, feedback: 'Unknown checkpoint.' };
-
-          attemptsMap[checkpointId] = (attemptsMap[checkpointId] || 0) + 1;
-          const attempts = attemptsMap[checkpointId];
-
-          let passed = false;
-          if (Array.isArray(rec.answer)) {
-            passed = Array.isArray(submittedAnswer) &&
-              submittedAnswer.length === rec.answer.length &&
-              rec.answer.every((v, i) => v === submittedAnswer[i]);
-          } else {
-            passed = String(submittedAnswer).trim().toUpperCase() === rec.answer;
-          }
-
-          return {
-            passed,
-            canAdvance: passed,
-            attempts,
-            feedback: passed
-              ? rec.explanation
-              : 'Not quite yet. Review the visual slide and try again.'
-          };
+   /* -------------------------------------------------------------------
+ * 2. LIVE BACKEND CONNECTOR (/api/sheet -> Apps Script VisualStageService)
+ * ----------------------------------------------------------------- */
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const LEARNER_ID = (
+        URL_PARAMS.get('learnerId') ||
+        URL_PARAMS.get('userid') ||
+        localStorage.getItem('callr_learner_id') ||
+        ''
+      ).trim();
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'SCI01').trim().toUpperCase();
+      const API_ENDPOINT = '/api/sheet';
+      
+      async function callBackend(action, payload) {
+        const res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, payload }),
+          cache: 'no-store'
+        });
+        const json = await res.json();
+        // Unwraps Next.js proxy wrapper { mode: "sheet", data: { success, data } } if present
+        const inner = (json && json.mode === 'sheet' && json.data) ? json.data : json;
+        if (!res.ok || inner.success === false) {
+          throw new Error((inner.error && inner.error.message) || 'Backend request failed.');
         }
+        return inner.data;
+      }
+      
+      const ServerValidator = {
+        async loadProgress() {
+          if (!LEARNER_ID) return;
+          try {
+            const data = await callBackend('getPassageExperience', {
+              learnerId: LEARNER_ID,
+              passageCode: PASSAGE_CODE
+            });
+            (data.sceneProgress || []).forEach(r => {
+              if (String(r.Status).toLowerCase() === 'completed') {
+                // Maps 'SCI01-S1' -> 'S1'
+                state.completedScenes.add(String(r.SceneID).replace(/^SCI01-/, ''));
+              }
+            });
+            (data.checkpointProgress || []).forEach(r => {
+              if (r.Passed === true) {
+                // Maps 'SCI01-CP1' -> 'CP1'
+                state.passedCheckpoints.add(String(r.CheckpointID).replace(/^SCI01-/, ''));
+              }
+            });
+            if (data.learnerPreferences && data.learnerPreferences.showVietnamese) {
+              state.showVietnamese = true;
+            }
+            renderDrawerConcepts();
+            renderSlide(false);
+          } catch (err) {
+            console.warn('Could not load saved progress:', err.message);
+          }
+        },
+      
+        async saveScene(shortSceneId) {
+          if (!LEARNER_ID) return;
+          await callBackend('saveSceneProgress', {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            sceneId: `${PASSAGE_CODE}-${shortSceneId}`, // Sends 'SCI01-S1'..'SCI01-S5'
+            status: 'completed'
+          });
+        },
+      
+        async validate(shortCheckpointId, submittedAnswer) {
+          if (!LEARNER_ID) {
+            return { passed: false, canAdvance: false, attempts: 0, feedback: 'Please sign in with your LearnerID first.' };
+          }
+          const answerPayload = Array.isArray(submittedAnswer)
+            ? submittedAnswer.join(' | ')
+            : String(submittedAnswer);
+      
+          return await callBackend('submitCheckpointAnswer', {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            checkpointId: `${PASSAGE_CODE}-${shortCheckpointId}`, // Sends 'SCI01-CP1'..'SCI01-CP4'
+            answer: answerPayload
+          });
+        },
+      
+        async completePassage() {
+          if (!LEARNER_ID) return;
+          await callBackend('progress', {
+            learnerId: LEARNER_ID,
+            passage_code: PASSAGE_CODE,
+            status: 'done'
+          });
+        }
+      };
 
-        return { validate };
-      })();
 
       /* -------------------------------------------------------------------
        * 3. SCI01 CONCEPTS & FRONTEND METADATA (ZERO ANSWER KEYS)
@@ -1538,26 +1580,40 @@
         renderReorderList();
       }
 
-      function handleSubmitCheckpoint() {
+      async function handleSubmitCheckpoint() {
         const cp = state.activeCheckpoint;
         if (!cp || !state.selectedAnswer) return;
 
-        const res = ServerValidator.validate(cp.id, state.selectedAnswer);
-        dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts}`;
-        dom.checkpointFeedback.textContent = res.feedback;
-        dom.checkpointFeedback.classList.remove('hidden');
+        dom.submitCheckpointBtn.disabled = true;
+        dom.submitCheckpointBtn.textContent = 'Checking…';
 
-        if (res.passed && res.canAdvance) {
-          state.passedCheckpoints.add(cp.id);
-          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
-          dom.submitCheckpointBtn.classList.add('hidden');
-          dom.continueCheckpointBtn.classList.remove('hidden');
-          updateProgress();
-          renderTimeline();
-        } else {
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts}`;
+          dom.checkpointFeedback.textContent = res.feedback;
+          dom.checkpointFeedback.classList.remove('hidden');
+
+          if (res.passed && res.canAdvance) {
+            state.passedCheckpoints.add(cp.id);
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden');
+            dom.continueCheckpointBtn.classList.remove('hidden');
+            updateProgress();
+            renderTimeline();
+          } else {
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+            dom.submitCheckpointBtn.disabled = false;
+          }
+        } catch (err) {
+          dom.checkpointFeedback.textContent = err.message || 'Server validation failed. Please try again.';
           dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+          dom.checkpointFeedback.classList.remove('hidden');
+          dom.submitCheckpointBtn.disabled = false;
+        } finally {
+          dom.submitCheckpointBtn.textContent = 'Check Answer';
         }
       }
+
 
       function handleContinueCheckpoint() {
         const slide = SLIDES[state.currentIndex];
@@ -1576,9 +1632,10 @@
       /* -------------------------------------------------------------------
        * 10. GLOBAL EVENT LISTENERS & KEYBOARD NAVIGATION
        * ----------------------------------------------------------------- */
-      function handleNext() {
+            async function handleNext() {
         const slide = SLIDES[state.currentIndex];
         state.completedScenes.add(slide.id);
+        await ServerValidator.saveScene(slide.id);
 
         const pendingCp = getNextPendingCheckpoint(slide.id);
         if (pendingCp) {
@@ -1592,6 +1649,7 @@
           state.currentIndex += 1;
           renderSlide(true);
         } else {
+          await ServerValidator.completePassage();
           renderTimeline();
           updateProgress();
           updateNavButtons();
@@ -1671,6 +1729,7 @@
       // Initialize directly on Slide 1
       renderDrawerConcepts();
       renderSlide(true);
+      ServerValidator.loadProgress();
     })();
   </script>
 </body>
