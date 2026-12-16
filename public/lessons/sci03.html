@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CALLR — SCI03: Uncover the Age of Our Planet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            hall: {
+              bg: '#080c18',
+              surface: '#0e1526',
+              elevated: '#162038',
+              amber: '#f5b942',
+              cyan: '#38bdf8',
+              emerald: '#34d399',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #080c18;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Slide Transition */
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.994); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .slide-enter {
+      animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Deep-Time & Isotope Animations */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.1); }
+    }
+    @keyframes orbitDrift {
+      0% { stroke-dashoffset: 220; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes meteorStreak {
+      0% { transform: translate(0, 0); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(-44px, 34px); opacity: 0; }
+    }
+
+    .anim-pulse-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseGlow 1.9s ease-in-out infinite;
+    }
+    .anim-orbit-flow {
+      stroke-dasharray: 14 10;
+      animation: orbitDrift 2.2s linear infinite;
+    }
+    .anim-meteor {
+      animation: meteorStreak 1.6s ease-in infinite;
+    }
+
+    /* Clickable Inline Concept Terms */
+    .concept-term {
+      display: inline;
+      color: #f5b942;
+      font-weight: 600;
+      border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78);
+      padding-bottom: 0.5px;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      border-radius: 3px;
+    }
+    .concept-term:hover,
+    .concept-term:focus-visible {
+      color: #fef08a;
+      background-color: rgba(245, 185, 66, 0.16);
+      border-bottom-color: #fef08a;
+      outline: none;
+    }
+
+    /* Glassmorphism Callout Cards */
+    .callout-glass {
+      background: rgba(14, 21, 38, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].time-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.15);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].time-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #f5b942;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.75);
+      border: 2px solid #080c18;
+    }
+
+    /* Subtle Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
+
+    <!-- =================================================================== -->
+    <!-- 1. TOP TOOLBAR                                                      -->
+    <!-- =================================================================== -->
+    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wider uppercase">
+          SCI03 · Science
+        </span>
+        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+          Uncover the Age of Our Planet
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Overall Progress Bar -->
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
+          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div>
+          </div>
+          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button
+          id="toggleSoundBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          Sound: Off
+        </button>
+
+        <!-- Vietnamese Toggle -->
+        <button
+          id="toggleViBtn"
+          type="button"
+          aria-pressed="false"
+          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        >
+          VI: Off
+        </button>
+
+        <!-- Concepts Drawer Toggle -->
+        <button
+          id="toggleConceptsBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="explorationDrawer"
+          class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          Concepts
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 2. MAIN INTERACTIVE STAGE                                           -->
+    <!-- =================================================================== -->
+    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
+      <!-- Cosmic Deep-Time Ambient Glow -->
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(245,185,66,0.09)_0%,rgba(56,189,248,0.06)_38%,rgba(8,12,24,0)_76%)]"></div>
+
+      <!-- Active Scene Container -->
+      <section
+        id="presentationStage"
+        aria-live="polite"
+        class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"
+      ></section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. KEY CONCEPTS SLIDE-OVER DRAWER                                   -->
+    <!-- =================================================================== -->
+    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
+    <aside
+      id="explorationDrawer"
+      aria-label="SCI03 Key Concepts"
+      class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col"
+    >
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2>
+          <p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p>
+        </div>
+        <button
+          id="closeDrawerBtn"
+          type="button"
+          aria-label="Close concepts drawer"
+          class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition"
+        >
+          ✕
+        </button>
+      </div>
+      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
+    </aside>
+
+    <!-- FLOATING CONCEPT POPOVER -->
+    <div
+      id="conceptPopover"
+      role="dialog"
+      aria-label="Concept definition"
+      class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl"
+    >
+      <div class="flex items-start justify-between gap-2 mb-1.5">
+        <div class="flex flex-wrap items-baseline gap-1.5">
+          <span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span>
+          <span id="popoverWord" class="text-sm font-bold text-amber-300"></span>
+          <span id="popoverPos" class="text-xs text-sky-300"></span>
+        </div>
+        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
+      </div>
+      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
+      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 4. BOTTOM NAVIGATION & TIMELINE                                     -->
+    <!-- =================================================================== -->
+    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
+      <button
+        id="prevSlideBtn"
+        type="button"
+        class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+      >
+        ← Previous
+      </button>
+
+      <!-- Clickable Scene Progress Pills (1..4) + Checkpoint Status Diamonds -->
+      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
+
+      <button
+        id="nextSlideBtn"
+        type="button"
+        class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+      >
+        Next →
+      </button>
+    </footer>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 5. SERVER-VALIDATED CHECKPOINT MODAL                                -->
+  <!-- =================================================================== -->
+  <div
+    id="checkpointBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkpointQuestion"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span>
+        <span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span>
+      </div>
+
+      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
+
+      <div id="checkpointInputArea" class="mb-4"></div>
+
+      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
+
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+        <button
+          id="closeCheckpointBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition"
+        >
+          Review Scene
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="submitCheckpointBtn"
+            type="button"
+            disabled
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition"
+          >
+            Check Answer
+          </button>
+          <button
+            id="continueCheckpointBtn"
+            type="button"
+            class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition"
+          >
+            Continue →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- DEEP-TIME ENGINE & OPTIMISTIC SERVER SYNC                           -->
+  <!-- =================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External MP3 Dependencies)
+       * ----------------------------------------------------------------- */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let enabled = false;
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function setEnabled(val) {
+          enabled = Boolean(val);
+          if (enabled) ensureCtx();
+        }
+
+        function isEnabled() { return enabled; }
+
+        function playClick(freq = 540) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.085);
+        }
+
+        function playGeigerPulse(step = 1) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280 + step * 75, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.05, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        function playBellRing() {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          [880, 1318.5].forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.03);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.03 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.42);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + idx * 0.03);
+            osc.stop(now + idx * 0.03 + 0.44);
+          });
+        }
+
+        function playChime(success = true) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const notes = success ? [440, 554.37, 659.25] : [233.08, 196];
+          notes.forEach((f, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = success ? 'sine' : 'triangle';
+            const t0 = now + idx * 0.075;
+            osc.frequency.setValueAtTime(f, t0);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.25);
+          });
+        }
+
+        return { setEnabled, isEnabled, playClick, playGeigerPulse, playBellRing, playChime };
+      })();
+
+      /* -------------------------------------------------------------------
+       * 2. URL PARAMETERS, SESSION STORAGE & /api/sheet BACKEND CONNECTOR
+       * ----------------------------------------------------------------- */
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'SCI03').trim().toUpperCase();
+      const RAW_LEARNER = (
+        URL_PARAMS.get('learnerId') ||
+        URL_PARAMS.get('userid') ||
+        (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') ||
+        ''
+      ).trim();
+      const LEARNER_ID = RAW_LEARNER || 'guest';
+      const API_ENDPOINT = '/api/sheet';
+      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+
+      const badgeEl = document.getElementById('passageBadge');
+      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Science`;
+
+      function saveSessionCache() {
+        try {
+          sessionStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({
+              completedScenes: Array.from(state.completedScenes),
+              passedCheckpoints: Array.from(state.passedCheckpoints),
+              showVietnamese: state.showVietnamese
+            })
+          );
+        } catch (err) {
+          console.warn('Session cache write skipped:', err);
+        }
+      }
+
+      function hydrateFromSessionCache() {
+        try {
+          const raw = sessionStorage.getItem(CACHE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.completedScenes)) {
+            parsed.completedScenes.forEach(id => state.completedScenes.add(String(id)));
+          }
+          if (Array.isArray(parsed.passedCheckpoints)) {
+            parsed.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
+          }
+          if (typeof parsed.showVietnamese === 'boolean') {
+            state.showVietnamese = parsed.showVietnamese;
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function unwrapProxyResponse(json) {
+        return (json && json.mode === 'sheet' && json.data) ? json.data : json;
+      }
+
+      function applyRemoteExperience(data) {
+        if (!data || typeof data !== 'object') return;
+        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
+        (data.sceneProgress || []).forEach(r => {
+          if (String(r.Status || r.status || '').toLowerCase() === 'completed') {
+            state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, ''));
+          }
+        });
+        (data.checkpointProgress || []).forEach(r => {
+          const passedVal = r.Passed ?? r.passed;
+          if (passedVal === true || String(passedVal).toUpperCase() === 'Y') {
+            state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, ''));
+          }
+        });
+        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') {
+          state.showVietnamese = data.learnerPreferences.showVietnamese;
+        }
+        saveSessionCache();
+        syncViButtonUI();
+        renderDrawerConcepts();
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      const ServerValidator = {
+        loadProgress() {
+          // 1. Instant <5ms hydration from sessionStorage
+          const hydrated = hydrateFromSessionCache();
+          if (hydrated) {
+            syncViButtonUI();
+            renderDrawerConcepts();
+            renderTimeline();
+            updateProgress();
+            updateNavButtons();
+          }
+
+          // 2. Non-blocking background sync via /api/sheet
+          (async () => {
+            try {
+              const qs = new URLSearchParams({
+                action: 'getPassageExperience',
+                passageCode: PASSAGE_CODE,
+                learnerId: LEARNER_ID
+              });
+              const getRes = await fetch(`${API_ENDPOINT}?${qs.toString()}`, {
+                method: 'GET',
+                cache: 'no-store'
+              });
+              const getJson = await getRes.json();
+              const getInner = unwrapProxyResponse(getJson);
+              if (getRes.ok && getInner && getInner.success !== false && getInner.data) {
+                applyRemoteExperience(getInner.data);
+                return;
+              }
+            } catch {
+              // Fall through to POST fallback
+            }
+
+            try {
+              const bodyPayload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
+              const postRes = await fetch(API_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                cache: 'no-store',
+                body: JSON.stringify({
+                  action: 'getPassageExperience',
+                  ...bodyPayload,
+                  payload: bodyPayload
+                })
+              });
+              const postJson = await postRes.json();
+              const postInner = unwrapProxyResponse(postJson);
+              if (postRes.ok && postInner && postInner.success !== false && postInner.data) {
+                applyRemoteExperience(postInner.data);
+              }
+            } catch (err) {
+              console.warn('Background progress sync skipped:', err.message);
+            }
+          })();
+        },
+
+        saveScene(shortSceneId) {
+          const sceneId = `${PASSAGE_CODE}-${shortSceneId}`;
+          const payload = {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            sceneId,
+            status: 'completed'
+          };
+          return fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'saveSceneProgress',
+              ...payload,
+              payload
+            })
+          });
+        },
+
+        async validate(shortCheckpointId, submittedAnswer) {
+          const checkpointId = `${PASSAGE_CODE}-${shortCheckpointId}`;
+          const answer = Array.isArray(submittedAnswer)
+            ? submittedAnswer.join(' | ')
+            : String(submittedAnswer);
+          const payload = {
+            learnerId: LEARNER_ID,
+            passageCode: PASSAGE_CODE,
+            checkpointId,
+            answer
+          };
+
+          const res = await fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            cache: 'no-store',
+            body: JSON.stringify({
+              action: 'submitCheckpointAnswer',
+              ...payload,
+              payload
+            })
+          });
+          const json = await res.json();
+          const inner = unwrapProxyResponse(json);
+          if (!res.ok || inner.success === false) {
+            throw new Error((inner.error && inner.error.message) || 'Checkpoint validation request failed.');
+          }
+          return inner.data;
+        },
+
+        completePassage() {
+          const payload = {
+            username: LEARNER_ID,
+            learnerId: LEARNER_ID,
+            passage_code: PASSAGE_CODE,
+            passageCode: PASSAGE_CODE,
+            status: 'done',
+            quiz_score: null
+          };
+          return fetch(API_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              action: 'progress',
+              ...payload,
+              payload
+            })
+          });
+        }
+      };
+
+      /* -------------------------------------------------------------------
+       * 3. SCI03 CONCEPTS & CHECKPOINT METADATA (STRICT: ZERO ANSWER KEYS)
+       * ----------------------------------------------------------------- */
+      const CONCEPTS = {
+        'radioactive decay': {
+          id: 'SCI03-1',
+          word: 'Radioactive decay',
+          pos: 'n.',
+          en: 'The process in which unstable atomic nuclei release energy and particles over time.',
+          vi: 'Sự phân rã phóng xạ, quá trình hạt nhân nguyên tử không ổn định giải phóng năng lượng và hạt theo thời gian.',
+          ex: '"By measuring radioactive decay in ancient rock isotopes."'
+        },
+        isotope: {
+          id: 'SCI03-2',
+          word: 'Isotope',
+          pos: 'n.',
+          en: 'One of two or more forms of an element with the same number of protons but different numbers of neutrons.',
+          vi: 'Đồng vị, các dạng nguyên tử của cùng một nguyên tố có số proton giống nhau nhưng số neutron khác nhau.',
+          ex: '"Ancient rock isotopes."'
+        },
+        'cambrian explosion': {
+          id: 'SCI03-3',
+          word: 'Cambrian Explosion',
+          pos: 'n.',
+          en: 'A period when many major groups of complex animal life appeared in the fossil record over a relatively short geological interval.',
+          vi: 'Bùng nổ kỷ Cambri, giai đoạn nhiều nhóm động vật phức tạp xuất hiện trong hồ sơ hóa thạch trong một khoảng thời gian địa chất tương đối ngắn.',
+          ex: '"Complex multicellular life finally bursts forth in mid-November during the Cambrian Explosion."'
+        },
+        'multicellular organism': {
+          id: 'SCI03-4',
+          word: 'Multicellular organism',
+          pos: 'n.',
+          en: 'A living thing made up of more than one cell.',
+          vi: 'Sinh vật đa bào, sinh vật được cấu tạo từ nhiều tế bào.',
+          ex: '"Multicellular organisms evolve in seventh grade."'
+        },
+        'hominid fossil': {
+          id: 'SCI03-5',
+          word: 'Hominid fossil',
+          pos: 'n.',
+          en: 'Preserved remains or traces of an ancient human or human-relative species.',
+          vi: 'Hóa thạch thuộc nhóm người và các loài có quan hệ tiến hóa gần với con người.',
+          ex: '"The 3.2-million-year-old hominid fossil named Lucy appears near mile 144."'
+        }
+      };
+
+      const SLIDES = [
+        { id: 'S1', order: 1, title: 'Shrinking Billions into One Year' },
+        { id: 'S2', order: 2, title: 'Late Arrivals on the Calendar' },
+        { id: 'S3', order: 3, title: 'A Book Stretching Toward Space' },
+        { id: 'S4', order: 4, title: 'Your First Day of High School' }
+      ];
+
+      const CHECKPOINTS = [
+        {
+          id: 'CP1',
+          afterSceneId: 'S1',
+          order: 1,
+          type: 'MCQ',
+          question: 'On the single-year Earth calendar, what kind of life dominates from March until early November?',
+          options: [
+            { key: 'A', label: 'A. Dinosaurs and early reptiles' },
+            { key: 'B', label: 'B. Single-celled organisms only' },
+            { key: 'C', label: 'C. Forests and flowering plants' },
+            { key: 'D', label: 'D. Early human ancestors' }
+          ]
+        },
+        {
+          id: 'CP2',
+          afterSceneId: 'S2',
+          order: 2,
+          type: 'MCQ',
+          question: 'In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?',
+          options: [
+            { key: 'A', label: 'A. Six months, from June to December' },
+            { key: 'B', label: 'B. About two weeks in mid-December' },
+            { key: 'C', label: "C. Four seconds on New Year's Eve" },
+            { key: 'D', label: 'D. From March 3 until November 16' }
+          ]
+        },
+        {
+          id: 'CP3',
+          afterSceneId: 'S4',
+          order: 3,
+          type: 'MCQ',
+          question: 'In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?',
+          options: [
+            { key: 'A', label: 'A. Halfway through the timeline' },
+            { key: 'B', label: 'B. Right after multicellular life begins' },
+            { key: 'C', label: 'C. Only in the tiniest fraction at the very end' },
+            { key: 'D', label: 'D. Spread evenly across the last quarter' }
+          ]
+        },
+        {
+          id: 'CP4',
+          afterSceneId: 'S4',
+          order: 4,
+          type: 'MCQ',
+          question: 'What if Earth is 4.5 billion years old?—what big idea do these analogies reveal?',
+          options: [
+            { key: 'A', label: "A. Human civilization has existed for nearly a third of Earth's history" },
+            { key: 'B', label: 'B. Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life' },
+            { key: 'C', label: 'C. Dinosaurs lived alongside early humans just before the last ice age' },
+            { key: 'D', label: 'D. Rock isotopes can only measure the past few thousand years' }
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 4. APPLICATION STATE
+       * ----------------------------------------------------------------- */
+      const state = {
+        currentIndex: 0,
+        completedScenes: new Set(),
+        passedCheckpoints: new Set(),
+        showVietnamese: false,
+        drawerOpen: false,
+        activePopoverKey: null,
+
+        // Bespoke Per-Scene Simulation State
+        s1MonthIdx: 2,        // 0: Jan 1, 1: Mar 3, 2: Spring–Autumn Microbial Era, 3: Nov 11
+        s1ShowIsotope: true,  // Isotope decay clock overlay
+        s2StopIdx: 3,         // 0: Mid-Nov Cambrian, 1: Dec 10 Dinosaurs, 2: Dec 24 Asteroid, 3: Dec 31 Midnight
+        s3Mile: 145,          // 0..145 miles (144 = Lucy, 145 = Modern history < 0.5 in)
+        s4StageIdx: 4,        // 0: Birth (Earth), 1: 7th Grade, 2: 8th Grade, 3: -16m Ice Age, 4: -1.3s Bell
+
+        // Active Checkpoint Modal
+        activeCheckpoint: null,
+        selectedAnswer: null,
+        reorderList: []
+      };
+
+      const dom = {
+        overallProgressFill: document.getElementById('overallProgressFill'),
+        overallProgressText: document.getElementById('overallProgressText'),
+        toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+        toggleViBtn: document.getElementById('toggleViBtn'),
+        toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
+        presentationStage: document.getElementById('presentationStage'),
+        drawerBackdrop: document.getElementById('drawerBackdrop'),
+        explorationDrawer: document.getElementById('explorationDrawer'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        drawerConceptList: document.getElementById('drawerConceptList'),
+        conceptPopover: document.getElementById('conceptPopover'),
+        popoverId: document.getElementById('popoverId'),
+        popoverWord: document.getElementById('popoverWord'),
+        popoverPos: document.getElementById('popoverPos'),
+        popoverEn: document.getElementById('popoverEn'),
+        popoverVi: document.getElementById('popoverVi'),
+        popoverEx: document.getElementById('popoverEx'),
+        closePopoverBtn: document.getElementById('closePopoverBtn'),
+        slideTimeline: document.getElementById('slideTimeline'),
+        prevSlideBtn: document.getElementById('prevSlideBtn'),
+        nextSlideBtn: document.getElementById('nextSlideBtn'),
+        checkpointBackdrop: document.getElementById('checkpointBackdrop'),
+        checkpointBadge: document.getElementById('checkpointBadge'),
+        checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
+        checkpointQuestion: document.getElementById('checkpointQuestion'),
+        checkpointInputArea: document.getElementById('checkpointInputArea'),
+        checkpointFeedback: document.getElementById('checkpointFeedback'),
+        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'),
+        submitCheckpointBtn: document.getElementById('submitCheckpointBtn'),
+        continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
+      };
+
+      /* -------------------------------------------------------------------
+       * 5. INLINE CONCEPT HIGHLIGHTING, POPOVER & CONCEPTS DRAWER
+       * ----------------------------------------------------------------- */
+      function term(key, label) {
+        const safeKey = key.replace(/"/g, '&quot;');
+        return `<button type="button" class="concept-term" data-concept="${safeKey}">${label || key}</button>`;
+      }
+
+      function syncViButtonUI() {
+        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
+        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
+        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
+        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
+      }
+
+      function openConceptPopover(key, anchorEl) {
+        const data = CONCEPTS[key];
+        if (!data) return;
+        state.activePopoverKey = key;
+        SoundEngine.playClick(620);
+
+        dom.popoverId.textContent = data.id;
+        dom.popoverWord.textContent = data.word;
+        dom.popoverPos.textContent = data.pos;
+        dom.popoverEn.textContent = data.en;
+        dom.popoverEx.textContent = data.ex;
+
+        if (state.showVietnamese) {
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.remove('hidden');
+        } else {
+          dom.popoverVi.classList.add('hidden');
+        }
+
+        dom.conceptPopover.classList.remove('hidden');
+
+        const rect = anchorEl.getBoundingClientRect();
+        const popW = dom.conceptPopover.offsetWidth || 300;
+        const popH = dom.conceptPopover.offsetHeight || 160;
+        let left = rect.left + rect.width / 2 - popW / 2;
+        let top = rect.bottom + 8;
+
+        if (left < 12) left = 12;
+        if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+        if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
+
+        dom.conceptPopover.style.left = `${left}px`;
+        dom.conceptPopover.style.top = `${top}px`;
+      }
+
+      function closeConceptPopover() {
+        state.activePopoverKey = null;
+        dom.conceptPopover.classList.add('hidden');
+      }
+
+      function renderDrawerConcepts() {
+        dom.drawerConceptList.innerHTML = '';
+        Object.values(CONCEPTS).forEach(c => {
+          const li = document.createElement('li');
+          li.className = 'py-3 first:pt-0 last:pb-0';
+          li.innerHTML = `
+            <div class="flex flex-wrap items-baseline gap-2 mb-1">
+              <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span>
+              <span class="font-bold text-amber-300 text-sm">${c.word}</span>
+              <span class="text-xs text-sky-300">${c.pos}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>
+            ${state.showVietnamese ? `
+              <p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">
+                ${c.vi}
+              </p>
+            ` : ''}
+            <p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>
+          `;
+          dom.drawerConceptList.appendChild(li);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. PROGRESSION & CHECKPOINT GATING HELPERS
+       * ----------------------------------------------------------------- */
+      function getCheckpointsAfter(sceneId) {
+        return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId);
+      }
+
+      function getNextPendingCheckpoint(sceneId) {
+        return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null;
+      }
+
+      function canNavigateTo(targetIdx) {
+        if (targetIdx <= state.currentIndex) return true;
+        for (let i = 0; i < targetIdx; i++) {
+          const sc = SLIDES[i];
+          if (!state.completedScenes.has(sc.id)) return false;
+          if (getNextPendingCheckpoint(sc.id)) return false;
+        }
+        return true;
+      }
+
+      function updateProgress() {
+        const total = SLIDES.length + CHECKPOINTS.length;
+        const done = state.completedScenes.size + state.passedCheckpoints.size;
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        dom.overallProgressFill.style.width = `${pct}%`;
+        dom.overallProgressText.textContent = `${pct}%`;
+      }
+
+      function notifyLessonCompleted() {
+        ServerValidator.completePassage().catch(err =>
+          console.warn('Background completion sync failed:', err)
+        );
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            { type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE },
+            window.location.origin
+          );
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. FOUR BESPOKE DEEP-TIME VISUAL SCENES
+       * ----------------------------------------------------------------- */
+      function renderSlide(animate = true) {
+        closeConceptPopover();
+        const slide = SLIDES[state.currentIndex];
+        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
+
+        if (slide.id === 'S1') renderScene1();
+        else if (slide.id === 'S2') renderScene2();
+        else if (slide.id === 'S3') renderScene3();
+        else if (slide.id === 'S4') renderScene4();
+
+        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConceptPopover(btn.dataset.concept, btn);
+          });
+        });
+
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      /* --- SCENE 1: SHRINKING BILLIONS INTO ONE YEAR (RADIOMETRIC CLOCK + 1-YEAR CALENDAR) --- */
+      function renderScene1() {
+        const idx = state.s1MonthIdx;
+        const milestones = [
+          {
+            id: 0,
+            btn: 'Jan 1 · Earth Forms',
+            date: 'January 1',
+            realAge: '4.5–4.6 billion years ago',
+            x: 68,
+            parentPct: 100,
+            daughterPct: 0,
+            color: '#f5b942',
+            note: 'Molten Earth coalesces from cosmic dust. Geologists date the oldest rock crystals using radioactive decay.'
+          },
+          {
+            id: 1,
+            btn: 'Mar 3 · First Bacteria',
+            date: 'March 3',
+            realAge: '~3.8 billion years ago',
+            x: 205,
+            parentPct: 84,
+            daughterPct: 16,
+            color: '#34d399',
+            note: 'Single-celled bacteria emerge in ancient oceans—just two calendar months after Earth forms.'
+          },
+          {
+            id: 2,
+            btn: 'Apr–Oct · Microbial Era',
+            date: 'Spring, Summer & Autumn',
+            realAge: '3.8B → 0.65B years ago',
+            x: 475,
+            parentPct: 62,
+            daughterPct: 38,
+            color: '#38bdf8',
+            note: 'For over 8 calendar months, life stays 100% single-celled—no plants, no fish, no animals on land.'
+          },
+          {
+            id: 3,
+            btn: 'Nov 11 · End of Solo Cells',
+            date: 'November 11',
+            realAge: '~600 million years ago',
+            x: 710,
+            parentPct: 51,
+            daughterPct: 49,
+            color: '#a78bfa',
+            note: 'After 3+ billion years of microbes alone, Earth is finally ready for complex multicellular life.'
+          }
+        ];
+        const m = milestones[idx];
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Narrative -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 1 of 4 · Analogy 1: The Cosmic Calendar</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                Shrinking Billions into One Year
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                By measuring ${term('radioactive decay')} in ancient rock ${term('isotope', 'isotopes')}, geologists estimate Earth formed roughly <span class="text-amber-300 font-semibold">4.5 to 4.6 billion years ago</span>. Squeeze Earth's entire story into one calendar year: Earth forms on January 1, single-celled bacteria appear by March 3—and life stays single-celled all spring, summer, and autumn until November 11.
+              </p>
+            </div>
+
+            <!-- Interactive Milestone Buttons -->
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Explore the 1-Year Calendar</span>
+                <span class="text-[11px] font-mono text-sky-300">${m.realAge}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${milestones.map(item => `
+                  <button
+                    type="button"
+                    data-s1-idx="${item.id}"
+                    class="${idx === item.id
+                      ? 'px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow transition text-left'
+                      : 'px-2.5 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 hover:border-white/25 text-xs font-medium transition text-left'}"
+                  >${item.btn}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Calendar Strip + Radiometric Isotope Clock SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 245" class="w-full max-w-4xl max-h-[33vh] lg:max-h-[36vh] h-auto" role="img" aria-label="Earth's 4.5-billion-year history mapped onto a 12-month calendar year alongside a radioactive isotope decay meter">
+              <rect x="20" y="10" width="800" height="225" rx="16" fill="rgba(14,21,38,0.78)" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- Radiometric Isotope Clock Banner (Top) -->
+              <g>
+                <rect x="44" y="24" width="752" height="54" rx="12" fill="rgba(8,12,24,0.85)" stroke="rgba(245,185,66,0.28)" />
+                <text x="64" y="45" fill="#fde68a" font-size="11" font-weight="800">RADIOACTIVE ROCK ISOTOPE CLOCK</text>
+                <text x="64" y="63" fill="#94a3b8" font-size="10.5">Unstable parent atoms decay into stable daughter atoms at a known half-life rate</text>
+
+                <!-- Isotope Bar -->
+                <rect x="490" y="37" width="210" height="16" rx="8" fill="#1e293b" stroke="rgba(255,255,255,0.15)" />
+                <rect x="490" y="37" width="${Math.round(210 * (m.parentPct / 100))}" height="16" rx="8" fill="#f5b942" />
+                <text x="712" y="49" fill="#fde68a" font-size="10.5" font-weight="700">${m.parentPct}% Parent</text>
+                <text x="595" y="68" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="600">Daughter isotopes: ${m.daughterPct}%</text>
+              </g>
+
+              <!-- 12-Month Calendar Track -->
+              <g>
+                ${months.map((mon, mi) => {
+                  const mx = 46 + mi * 62.5;
+                  const isMicrobial = mi >= 2 && mi <= 10;
+                  return `
+                    <rect x="${mx}" y="98" width="58" height="46" rx="8"
+                      fill="${isMicrobial ? 'rgba(56,189,248,0.14)' : 'rgba(255,255,255,0.04)'}"
+                      stroke="${isMicrobial ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.12)'}" stroke-width="1.2" />
+                    <text x="${mx + 29}" y="125" text-anchor="middle" fill="${isMicrobial ? '#bae6fd' : '#94a3b8'}" font-size="11" font-weight="800">${mon}</text>
+                  `;
+                }).join('')}
+              </g>
+
+              <!-- Single-Celled Life Span Bracket (Mar 3 -> Nov 11) -->
+              <path d="M 205 154 L 205 166 L 710 166 L 710 154" fill="none" stroke="#38bdf8" stroke-width="2" />
+              <rect x="305" y="155" width="305" height="22" rx="11" fill="#080c18" stroke="#38bdf8" stroke-width="1.2" />
+              <text x="457" y="170" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="800">MAR 3 → NOV 11: SINGLE-CELLED LIFE ONLY (~8.3 MONTHS)</text>
+
+              <!-- Milestone Marker Dots -->
+              <circle cx="68" cy="121" r="6" fill="#f5b942" />
+              <circle cx="205" cy="121" r="6" fill="#34d399" />
+              <circle cx="710" cy="121" r="6" fill="#a78bfa" />
+
+              <!-- Active Selection Pointer -->
+              <circle cx="${m.x}" cy="121" r="13" fill="none" stroke="${m.color}" stroke-width="2.5" class="anim-pulse-node" />
+              <rect x="64" y="190" width="712" height="32" rx="10" fill="rgba(8,12,24,0.9)" stroke="${m.color}" stroke-width="1.2" />
+              <text x="80" y="210" fill="${m.color}" font-size="11" font-weight="800">${m.date}:</text>
+              <text x="200" y="210" fill="#e2e8f0" font-size="11">${m.note}</text>
+            </svg>
+          </div>
+
+          <!-- Bottom Concept Summary -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
+              <div class="text-[10px] font-bold uppercase text-amber-300">How Geologists Know (Radiometric Dating)</div>
+              <p class="text-xs text-slate-300">Measuring ${term('radioactive decay')} in rock ${term('isotope', 'isotopes')} pins Earth's age at 4.5–4.6 billion years.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400">
+              <div class="text-[10px] font-bold uppercase text-sky-300">Why 8+ Months Matter</div>
+              <p class="text-xs text-slate-300">For most of spring, summer, and autumn on the Earth calendar, single-celled bacteria were Earth's only inhabitants.</p>
+            </div>
+          </div>
+        `;
+
+        dom.presentationStage.querySelectorAll('[data-s1-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s1MonthIdx = Number(btn.dataset.s1Idx);
+            SoundEngine.playGeigerPulse(state.s1MonthIdx + 1);
+            renderSlide(false);
+          });
+        });
+      }
+
+      /* --- SCENE 2: LATE ARRIVALS ON THE CALENDAR (NOV-DEC ZOOM + DEC 31 COUNTDOWN) --- */
+      function renderScene2() {
+        const stopIdx = state.s2StopIdx;
+        const stops = [
+          {
+            id: 0,
+            btn: 'Mid-Nov · Cambrian',
+            date: 'Mid-November',
+            clock: 'NOV 15 · 00:00:00',
+            x: 115,
+            color: '#38bdf8',
+            desc: 'Complex multicellular life bursts forth during the Cambrian Explosion after 8+ months of microbes.'
+          },
+          {
+            id: 1,
+            btn: 'Dec 10 · Dinosaurs',
+            date: 'December 10',
+            clock: 'DEC 10 · 00:00:00',
+            x: 415,
+            color: '#34d399',
+            desc: 'Dinosaurs finally appear on December 10—with only three weeks left in Earth’s calendar year.'
+          },
+          {
+            id: 2,
+            btn: 'Dec 24 · Asteroid',
+            date: 'Late December (~2 wks later)',
+            clock: 'DEC 24 · IMPACT',
+            x: 610,
+            color: '#fb7185',
+            desc: 'Just two calendar weeks after arriving, non-avian dinosaurs are wiped out by an asteroid impact.'
+          },
+          {
+            id: 3,
+            btn: 'Dec 31 · 23:59:56',
+            date: 'December 31 (Final 4 Seconds)',
+            clock: 'DEC 31 · 23:59:56',
+            x: 755,
+            color: '#f5b942',
+            desc: 'The entire Roman Empire rises and falls in under 4 seconds; Columbus sets sail 3 seconds before midnight!'
+          }
+        ];
+        const s = stops[stopIdx];
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Narrative -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 2 of 4 · Zooming Into Nov 15 – Dec 31</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                Late Arrivals on the Calendar
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Complex ${term('multicellular organism', 'multicellular life')} finally bursts forth in mid-November during the ${term('cambrian explosion', 'Cambrian Explosion')}. Dinosaurs do not arrive until December 10, only to be wiped out by an asteroid two weeks later. On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.
+              </p>
+            </div>
+
+            <!-- Interactive Late-Year Selector -->
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Final 46 Days of the Year</span>
+                <span class="px-2 py-0.5 rounded bg-black/50 font-mono text-[11px] font-bold" style="color:${s.color}">${s.clock}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                ${stops.map(item => `
+                  <button
+                    type="button"
+                    data-s2-idx="${item.id}"
+                    class="${stopIdx === item.id
+                      ? 'px-2.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow transition text-left'
+                      : 'px-2.5 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 hover:border-white/25 text-xs font-medium transition text-left'}"
+                  >${item.btn}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Zoomed Nov-Dec Calendar & Midnight Countdown SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 236" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Zoomed timeline from mid-November Cambrian Explosion through December 10 dinosaurs and December 31 final seconds">
+              <rect x="20" y="10" width="800" height="216" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- Axis Line -->
+              <line x1="70" y1="108" x2="770" y2="108" stroke="rgba(148,163,184,0.35)" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Dinosaur 2-Week Window Highlight (Dec 10 -> Dec 24) -->
+              <rect x="415" y="96" width="195" height="24" rx="12" fill="rgba(52,211,153,0.18)" stroke="#34d399" stroke-width="1.5" />
+              <text x="512" y="88" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="800">DINOSAUR ERA (~2 WEEKS)</text>
+
+              <!-- Asteroid Streak when Dec 24 or later -->
+              ${stopIdx >= 2 ? `
+                <g class="anim-meteor">
+                  <line x1="654" y1="30" x2="614" y2="62" stroke="#fb7185" stroke-width="3" stroke-linecap="round" />
+                  <circle cx="614" cy="62" r="5" fill="#fda4af" />
+                </g>
+              ` : ''}
+
+              <!-- Stop Nodes -->
+              ${stops.map(item => `
+                <g>
+                  <circle cx="${item.x}" cy="108" r="${stopIdx === item.id ? 11 : 7}" fill="${item.color}" stroke="#080c18" stroke-width="2" />
+                  <text x="${item.x}" y="138" text-anchor="middle" fill="${stopIdx === item.id ? '#ffffff' : '#94a3b8'}" font-size="10.5" font-weight="700">${item.btn.split(' · ')[0]}</text>
+                  <text x="${item.x}" y="153" text-anchor="middle" fill="${item.color}" font-size="9.5" font-weight="600">${item.btn.split(' · ')[1]}</text>
+                </g>
+              `).join('')}
+
+              <!-- Final 4 Seconds Zoom Box (Dec 31 23:59:56 - 24:00:00) -->
+              <g>
+                <rect x="50" y="168" width="740" height="44" rx="10" fill="rgba(8,12,24,0.9)" stroke="${stopIdx === 3 ? '#f5b942' : 'rgba(255,255,255,0.12)'}" stroke-width="1.3" />
+                <text x="70" y="187" fill="#fde68a" font-size="10.5" font-weight="800">NEW YEAR'S EVE · 23:59:56 → 24:00:00:</text>
+                <text x="330" y="187" fill="#e2e8f0" font-size="10.5">Roman Empire (&lt; 4 sec)  ·  Columbus sails (3 sec before midnight)</text>
+                <text x="70" y="203" fill="${s.color}" font-size="10.5" font-weight="700">${s.desc}</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom Comparison Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400">
+              <div class="text-[10px] font-bold uppercase text-sky-300">Mid-November</div>
+              <p class="text-xs text-slate-300">${term('cambrian explosion', 'Cambrian Explosion')} sparks rapid diversification of ${term('multicellular organism', 'multicellular organisms')}.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400">
+              <div class="text-[10px] font-bold uppercase text-rose-300">Dec 10 → Two Weeks Later</div>
+              <p class="text-xs text-slate-300">Dinosaurs reign for just two calendar weeks before an asteroid ends their era.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
+              <div class="text-[10px] font-bold uppercase text-amber-300">Dec 31 · 23:59:56</div>
+              <p class="text-xs text-slate-300">All of recorded human history fits inside the last few ticks before midnight.</p>
+            </div>
+          </div>
+        `;
+
+        dom.presentationStage.querySelectorAll('[data-s2-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s2StopIdx = Number(btn.dataset.s2Idx);
+            SoundEngine.playClick(460 + state.s2StopIdx * 65);
+            renderSlide(false);
+          });
+        });
+      }
+
+      /* --- SCENE 3: A BOOK STRETCHING TOWARD SPACE (145-MILE BOOK ANALOGY) --- */
+      function renderScene3() {
+        const mile = state.s3Mile; // 0..145
+        const isLucy = mile >= 143 && mile < 145;
+        const isModern = mile === 145;
+        // Scale book height in SVG (base y=206 -> top at mile 145 -> y=42, ISS at y=18)
+        const bookHeight = Math.max(8, Math.round((mile / 145) * 158));
+        const topY = 206 - bookHeight;
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Interactive Mile Scrubber -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 3 of 4 · Analogy 2: 1 Page = 1 Year</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                A Book Stretching Toward Space
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Try printing Earth's history at one page per year: your book would stand <span class="text-emerald-300 font-semibold">145 miles thick</span>—more than halfway to the International Space Station. The 3.2-million-year-old ${term('hominid fossil')} named <span class="text-amber-300 font-semibold">Lucy</span> appears near mile 144, while modern history occupies less than the final half-inch.
+              </p>
+            </div>
+
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
+              <div class="flex items-center justify-between text-xs">
+                <label for="s3MileSlider" class="font-bold uppercase tracking-wider text-emerald-300">Climb the 145-Mile Book</label>
+                <span class="font-mono font-bold text-amber-300">Mile ${mile} / 145</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="text-[11px] text-slate-400">Mile 0</span>
+                <input id="s3MileSlider" type="range" min="0" max="145" step="1" value="${mile}" class="time-slider flex-1" aria-label="Book altitude in miles" />
+                <span class="text-[11px] text-amber-300 font-semibold">Mile 145</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  { m: 35, label: 'Mile 35 · Bacteria' },
+                  { m: 126, label: 'Mile 126 · Cambrian' },
+                  { m: 144, label: 'Mile 144 · Lucy' },
+                  { m: 145, label: 'Mile 145 · Last <0.5 in' }
+                ].map(p => `
+                  <button
+                    type="button"
+                    data-mile="${p.m}"
+                    class="${mile === p.m
+                      ? 'px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-bold'
+                      : 'px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 hover:text-white text-[10px]'}"
+                  >${p.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Space Altitude & Magnified Final Half-Inch SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 236" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="145-mile tall book compared to the International Space Station with magnified view of Lucy at mile 144 and modern history in the final half inch">
+              <defs>
+                <linearGradient id="skySpace" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#0f2942" />
+                  <stop offset="45%" stop-color="#0b1830" />
+                  <stop offset="100%" stop-color="#050814" />
+                </linearGradient>
+                <linearGradient id="bookSpine" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#d97706" />
+                  <stop offset="50%" stop-color="#f5b942" />
+                  <stop offset="100%" stop-color="#b45309" />
+                </linearGradient>
+              </defs>
+
+              <rect x="20" y="10" width="800" height="216" rx="16" fill="url(#skySpace)" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- ISS Reference Line (~250 miles) -->
+              <line x1="45" y1="28" x2="430" y2="28" stroke="rgba(56,189,248,0.45)" stroke-width="1.5" stroke-dasharray="5 5" />
+              <text x="52" y="23" fill="#7dd3fc" font-size="10" font-weight="700">INTERNATIONAL SPACE STATION (~250 MILES ALTITUDE)</text>
+              <rect x="372" y="21" width="38" height="10" rx="3" fill="#38bdf8" opacity="0.85" />
+
+              <!-- Ground Line -->
+              <line x1="45" y1="206" x2="430" y2="206" stroke="#34d399" stroke-width="2" />
+              <text x="52" y="220" fill="#6ee7b7" font-size="9.5" font-weight="700">EARTH SURFACE (MILE 0 · 4.5B YEARS AGO)</text>
+
+              <!-- Towering 145-Mile Book Spine -->
+              <rect x="195" y="${topY}" width="54" height="${bookHeight}" rx="3" fill="url(#bookSpine)" stroke="#fef08a" stroke-width="1.2" />
+              <text x="222" y="${Math.max(66, topY + bookHeight / 2)}" text-anchor="middle" fill="#080c18" font-size="10" font-weight="800">1 PAGE/YR</text>
+
+              <!-- Current Altitude Pointer -->
+              <line x1="165" y1="${topY}" x2="280" y2="${topY}" stroke="#34d399" stroke-width="2" />
+              <text x="288" y="${topY + 4}" fill="#a7f3d0" font-size="10.5" font-weight="800">Mile ${mile}</text>
+
+              <!-- Right-Side Magnifier Card: Mile 144 (Lucy) to Mile 145 (Modern History < 0.5 in) -->
+              <g>
+                <rect x="462" y="34" width="336" height="172" rx="14" fill="rgba(8,12,24,0.92)" stroke="${isModern || isLucy ? '#f5b942' : 'rgba(255,255,255,0.16)'}" stroke-width="1.5" />
+                <text x="482" y="57" fill="#fde68a" font-size="11" font-weight="800">MAGNIFIED TOP OF THE BOOK (MILE 144 → 145)</text>
+
+                <!-- Mile 144 Marker -->
+                <rect x="484" y="76" width="292" height="44" rx="9" fill="${isLucy ? 'rgba(245,185,66,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="#f5b942" stroke-width="1.2" />
+                <text x="498" y="95" fill="#fde68a" font-size="10.5" font-weight="800">MILE 144 · LUCY (3.2M YEARS AGO)</text>
+                <text x="498" y="111" fill="#cbd5e1" font-size="10">Famous hominid fossil appears just 1 mile from the top cover.</text>
+
+                <!-- Final Half-Inch Marker -->
+                <rect x="484" y="132" width="292" height="54" rx="9" fill="${isModern ? 'rgba(52,211,153,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="#34d399" stroke-width="1.2" />
+                <rect x="496" y="144" width="268" height="4" rx="2" fill="#34d399" />
+                <text x="498" y="164" fill="#6ee7b7" font-size="10.5" font-weight="800">MILE 145 · MODERN HISTORY (&lt; 0.5 INCH)</text>
+                <text x="498" y="179" fill="#cbd5e1" font-size="10">All written human history is thinner than your thumb!</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom Takeaway -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
+              <div class="text-[10px] font-bold uppercase text-amber-300">Near Mile 144</div>
+              <p class="text-xs text-slate-300">The 3.2-million-year-old ${term('hominid fossil')} Lucy appears only after 144 miles of pages.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
+              <div class="text-[10px] font-bold uppercase text-emerald-300">Less Than Half an Inch</div>
+              <p class="text-xs text-slate-300">Out of a 145-mile book stretching halfway to space, modern history is thinner than half an inch.</p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('s3MileSlider').addEventListener('input', (e) => {
+          state.s3Mile = Number(e.target.value);
+          SoundEngine.playClick(320 + state.s3Mile * 2);
+          renderSlide(false);
+        });
+
+        dom.presentationStage.querySelectorAll('[data-mile]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s3Mile = Number(btn.dataset.mile);
+            SoundEngine.playClick(560);
+            renderSlide(false);
+          });
+        });
+      }
+
+      /* --- SCENE 4: YOUR FIRST DAY OF HIGH SCHOOL (LIFE-SCALE TIMELINE) --- */
+      function renderScene4() {
+        const stageIdx = state.s4StageIdx;
+        const stages = [
+          {
+            id: 0,
+            btn: 'Birth · Earth Forms',
+            label: 'Your Birth',
+            age: '4.5B years ago',
+            x: 75,
+            color: '#f5b942',
+            detail: 'Your birth represents Earth forming from molten rock—the starting line of your life-scale timeline.'
+          },
+          {
+            id: 1,
+            btn: '7th Grade · Multicellular',
+            label: '7th Grade',
+            age: '~600M years ago',
+            x: 295,
+            color: '#38bdf8',
+            detail: 'Multicellular organisms do not evolve until you reach seventh grade!'
+          },
+          {
+            id: 2,
+            btn: '8th Grade · Dinosaurs',
+            label: '8th Grade',
+            age: '230M–66M yrs ago',
+            x: 470,
+            color: '#34d399',
+            detail: 'Dinosaurs appear and vanish completely during eighth grade.'
+          },
+          {
+            id: 3,
+            btn: '-16 min · Ice Age Ends',
+            label: '16m Before Class',
+            age: '~11,700 yrs ago',
+            x: 635,
+            color: '#a78bfa',
+            detail: 'The last Ice Age ends just sixteen minutes before your first high school class begins.'
+          },
+          {
+            id: 4,
+            btn: '-1.3s · You Are Born!',
+            label: '1.3s Before Bell',
+            age: 'Today (You!)',
+            x: 765,
+            color: '#fb7185',
+            detail: 'You are born just 1.3 seconds before the opening school bell rings on your first day of high school!'
+          }
+        ];
+        const st = stages[stageIdx];
+
+        dom.presentationStage.innerHTML = `
+          <!-- Header & Narrative -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
+            <div class="lg:col-span-7">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-rose-400 mb-0.5">Scene 4 of 4 · Analogy 3: Scaled to Your Own Life</span>
+              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">
+                Your First Day of High School
+              </h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Now scale Earth's age to your own life, from birth until the opening bell on your first day of high school. ${term('multicellular organism', 'Multicellular organisms')} evolve in seventh grade; dinosaurs appear and vanish in eighth grade. The last ice age ends sixteen minutes before class, and <span class="text-rose-300 font-semibold">you are born just 1.3 seconds before the school bell rings.</span>
+              </p>
+            </div>
+
+            <!-- Interactive Life-Scale Selector -->
+            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-rose-400 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Birth → High School Bell</span>
+                <span class="font-mono text-[11px] font-bold" style="color:${st.color}">${st.age}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${stages.map(item => `
+                  <button
+                    type="button"
+                    data-s4-idx="${item.id}"
+                    class="${stageIdx === item.id
+                      ? 'px-2.5 py-1 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow transition'
+                      : 'px-2.5 py-1 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 hover:border-white/25 text-xs font-medium transition'}"
+                  >${item.btn}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Life-to-School-Bell SVG -->
+          <div class="flex-1 min-h-0 flex items-center justify-center">
+            <svg viewBox="0 0 840 232" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Earth's 4.5-billion-year history scaled from birth to the opening bell of high school">
+              <rect x="20" y="10" width="800" height="212" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
+
+              <!-- Life Progress Track -->
+              <line x1="75" y1="98" x2="765" y2="98" stroke="rgba(148,163,184,0.35)" stroke-width="4" stroke-linecap="round" />
+              <line x1="75" y1="98" x2="${st.x}" y2="98" stroke="${st.color}" stroke-width="4" stroke-linecap="round" />
+
+              <!-- Stage Nodes -->
+              ${stages.map(item => `
+                <g>
+                  <circle cx="${item.x}" cy="98" r="${stageIdx === item.id ? 12 : 7.5}" fill="${item.color}" stroke="#080c18" stroke-width="2" />
+                  <text x="${item.x}" y="128" text-anchor="middle" fill="${stageIdx === item.id ? '#ffffff' : '#94a3b8'}" font-size="10.5" font-weight="800">${item.label}</text>
+                  <text x="${item.x}" y="143" text-anchor="middle" fill="${item.color}" font-size="9.5" font-weight="600">${item.age}</text>
+                </g>
+              `).join('')}
+
+              <!-- School Bell Icon at End -->
+              <g transform="translate(765, 50)">
+                <circle cx="0" cy="0" r="18" fill="rgba(251,113,133,0.18)" stroke="#fb7185" stroke-width="1.5" class="${stageIdx === 4 ? 'anim-pulse-node' : ''}" />
+                <text x="0" y="5" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">BELL</text>
+              </g>
+
+              <!-- Active Milestone Card Inside SVG -->
+              <rect x="52" y="162" width="736" height="44" rx="12" fill="rgba(8,12,24,0.92)" stroke="${st.color}" stroke-width="1.3" />
+              <text x="72" y="182" fill="${st.color}" font-size="11" font-weight="800">${st.label.toUpperCase()}:</text>
+              <text x="215" y="182" fill="#f1f5f9" font-size="11">${st.detail}</text>
+              <text x="72" y="198" fill="#94a3b8" font-size="10">Big picture: 4.5 billion years was mostly microbes—humanity arrived in the final split second.</text>
+            </svg>
+          </div>
+
+          <!-- Bottom Synthesis Strip -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400">
+              <div class="text-[10px] font-bold uppercase text-sky-300">7th &amp; 8th Grade Milestones</div>
+              <p class="text-xs text-slate-300">${term('multicellular organism', 'Multicellular organisms')} evolve in 7th grade; dinosaurs appear and vanish in 8th grade.</p>
+            </div>
+            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400">
+              <div class="text-[10px] font-bold uppercase text-rose-300">1.3 Seconds Before the Bell</div>
+              <p class="text-xs text-slate-300">Click <strong>Finish &amp; Start Practice Test →</strong> below to complete your final checkpoints and test your mastery.</p>
+            </div>
+          </div>
+        `;
+
+        dom.presentationStage.querySelectorAll('[data-s4-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.s4StageIdx = Number(btn.dataset.s4Idx);
+            if (state.s4StageIdx === 4) SoundEngine.playBellRing();
+            else SoundEngine.playClick(450 + state.s4StageIdx * 70);
+            renderSlide(false);
+          });
+        });
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. BOTTOM TIMELINE & NAVIGATION CONTROLS
+       * ----------------------------------------------------------------- */
+      function renderTimeline() {
+        dom.slideTimeline.innerHTML = '';
+        SLIDES.forEach((slide, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.title = `Scene ${slide.order}: ${slide.title}`;
+          pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`);
+          pill.disabled = !canNavigateTo(idx);
+
+          const active = idx === state.currentIndex;
+          const done = state.completedScenes.has(slide.id);
+
+          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            active
+              ? 'bg-amber-400 text-slate-950 shadow shadow-amber-400/40'
+              : done
+                ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 hover:bg-emerald-400/30'
+                : 'bg-white/10 text-slate-400 disabled:opacity-35'
+          }`;
+          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
+          pill.addEventListener('click', () => {
+            SoundEngine.playClick(500);
+            state.currentIndex = idx;
+            renderSlide(true);
+          });
+          dom.slideTimeline.appendChild(pill);
+
+          // Checkpoint indicator diamonds after Scene 1, Scene 2, and Scene 4
+          getCheckpointsAfter(slide.id).forEach(cp => {
+            const passed = state.passedCheckpoints.has(cp.id);
+            const diamond = document.createElement('span');
+            diamond.title = passed
+              ? `Checkpoint ${cp.order} passed`
+              : `Checkpoint ${cp.order} after Scene ${slide.order}`;
+            diamond.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 transition ${
+              passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'
+            }`;
+            dom.slideTimeline.appendChild(diamond);
+          });
+        });
+      }
+
+      function updateNavButtons() {
+        const isLast = state.currentIndex === SLIDES.length - 1;
+        const allDone =
+          state.completedScenes.size === SLIDES.length &&
+          state.passedCheckpoints.size === CHECKPOINTS.length;
+
+        dom.prevSlideBtn.disabled = state.currentIndex === 0;
+
+        if (allDone && isLast) {
+          dom.nextSlideBtn.textContent = 'Finish & Start Practice Test →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/25 transition';
+        } else if (isLast) {
+          dom.nextSlideBtn.textContent = 'Finish & Start Practice Test →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/25 transition';
+        } else {
+          dom.nextSlideBtn.textContent = 'Next →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = 'px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition';
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. SERVER-VALIDATED CHECKPOINT MODAL
+       * ----------------------------------------------------------------- */
+      function openCheckpointModal(cp) {
+        state.activeCheckpoint = cp;
+        state.selectedAnswer = null;
+        state.reorderList = cp.type === 'REORDER' ? (cp.initialOrder || []).slice() : [];
+
+        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
+        dom.checkpointAttemptMeta.textContent = 'Server-validated';
+        dom.checkpointQuestion.textContent = cp.question;
+        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed';
+        dom.checkpointFeedback.textContent = '';
+
+        dom.submitCheckpointBtn.classList.remove('hidden');
+        dom.continueCheckpointBtn.classList.add('hidden');
+        dom.submitCheckpointBtn.disabled = cp.type !== 'REORDER';
+
+        renderCheckpointInput(cp);
+        dom.checkpointBackdrop.classList.remove('hidden');
+        dom.checkpointBackdrop.classList.add('flex');
+      }
+
+      function closeCheckpointModal() {
+        dom.checkpointBackdrop.classList.add('hidden');
+        dom.checkpointBackdrop.classList.remove('flex');
+        state.activeCheckpoint = null;
+        renderTimeline();
+        updateProgress();
+        updateNavButtons();
+      }
+
+      function renderCheckpointInput(cp) {
+        dom.checkpointInputArea.innerHTML = '';
+        if (cp.type === 'MCQ') {
+          const group = document.createElement('div');
+          group.className = 'flex flex-col gap-2';
+          group.setAttribute('role', 'radiogroup');
+
+          cp.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
+            btn.textContent = opt.label;
+            btn.addEventListener('click', () => {
+              SoundEngine.playClick(560);
+              group.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-amber-400', 'bg-amber-400/15');
+                b.classList.add('border-white/10', 'bg-hall-elevated');
+              });
+              btn.classList.remove('border-white/10', 'bg-hall-elevated');
+              btn.classList.add('border-amber-400', 'bg-amber-400/15');
+              state.selectedAnswer = opt.key;
+              dom.submitCheckpointBtn.disabled = false;
+            });
+            group.appendChild(btn);
+          });
+          dom.checkpointInputArea.appendChild(group);
+        } else if (cp.type === 'REORDER') {
+          state.selectedAnswer = state.reorderList.slice();
+          renderReorderList();
+        }
+      }
+
+      function renderReorderList() {
+        dom.checkpointInputArea.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'flex flex-col gap-2';
+
+        state.reorderList.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated text-sm text-slate-100';
+          row.innerHTML = `<span><span class="text-amber-300 font-bold mr-2">${idx + 1}.</span>${item}</span>`;
+
+          const ctrls = document.createElement('div');
+          ctrls.className = 'flex items-center gap-1.5';
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          up.addEventListener('click', () => moveReorder(idx, -1));
+
+          const down = document.createElement('button');
+          down.type = 'button';
+          down.textContent = '↓';
+          down.disabled = idx === state.reorderList.length - 1;
+          down.className = 'px-2.5 py-1 rounded-lg border border-white/15 bg-hall-surface hover:bg-white/10 disabled:opacity-30 text-xs font-bold';
+          down.addEventListener('click', () => moveReorder(idx, 1));
+
+          ctrls.append(up, down);
+          row.appendChild(ctrls);
+          list.appendChild(row);
+        });
+
+        dom.checkpointInputArea.appendChild(list);
+      }
+
+      function moveReorder(idx, delta) {
+        const target = idx + delta;
+        if (target < 0 || target >= state.reorderList.length) return;
+        const copy = state.reorderList.slice();
+        [copy[idx], copy[target]] = [copy[target], copy[idx]];
+        state.reorderList = copy;
+        state.selectedAnswer = copy.slice();
+        renderReorderList();
+      }
+
+      async function handleSubmitCheckpoint() {
+        const cp = state.activeCheckpoint;
+        if (!cp || !state.selectedAnswer) return;
+
+        dom.submitCheckpointBtn.disabled = true;
+        dom.submitCheckpointBtn.textContent = 'Checking…';
+
+        try {
+          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
+          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
+          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
+          dom.checkpointFeedback.classList.remove('hidden');
+
+          if (res.passed && res.canAdvance) {
+            SoundEngine.playChime(true);
+            state.passedCheckpoints.add(cp.id);
+            saveSessionCache();
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+            dom.submitCheckpointBtn.classList.add('hidden');
+            dom.continueCheckpointBtn.classList.remove('hidden');
+            updateProgress();
+            renderTimeline();
+          } else {
+            SoundEngine.playChime(false);
+            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+            dom.submitCheckpointBtn.disabled = false;
+          }
+        } catch (err) {
+          SoundEngine.playChime(false);
+          dom.checkpointFeedback.textContent = err.message || 'Server validation failed. Please try again.';
+          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+          dom.checkpointFeedback.classList.remove('hidden');
+          dom.submitCheckpointBtn.disabled = false;
+        } finally {
+          dom.submitCheckpointBtn.textContent = 'Check Answer';
+        }
+      }
+
+      function handleContinueCheckpoint() {
+        SoundEngine.playClick(600);
+        const slide = SLIDES[state.currentIndex];
+        const nextPending = getNextPendingCheckpoint(slide.id);
+        if (nextPending) {
+          openCheckpointModal(nextPending);
+          return;
+        }
+        closeCheckpointModal();
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        } else {
+          renderTimeline();
+          updateProgress();
+          updateNavButtons();
+          notifyLessonCompleted();
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. OPTIMISTIC NAVIGATION, AUTH GATE & EVENT LISTENERS
+       * ----------------------------------------------------------------- */
+      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
+
+      function renderAuthGate() {
+        dom.prevSlideBtn.disabled = true;
+        dom.nextSlideBtn.disabled = true;
+        dom.toggleConceptsBtn.disabled = true;
+        dom.presentationStage.innerHTML = `
+          <div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span>
+            <h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+              Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.
+            </p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-sm font-bold text-slate-950 transition">
+                Sign in or create account →
+              </a>
+              <a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">
+                ← Back to library
+              </a>
+            </div>
+          </div>
+        `;
+      }
+
+      function handleNext() {
+        if (!HAS_ACCOUNT) return;
+        SoundEngine.playClick(540);
+        const slide = SLIDES[state.currentIndex];
+
+        // Optimistic scene completion (<5ms) + sessionStorage cache
+        state.completedScenes.add(slide.id);
+        saveSessionCache();
+
+        // Fire background sync without await (keepalive: true)
+        ServerValidator.saveScene(slide.id).catch(err =>
+          console.warn('Background scene sync failed:', err)
+        );
+
+        // Trigger checkpoint modal automatically if current scene has an unpassed checkpoint
+        const pendingCp = getNextPendingCheckpoint(slide.id);
+        if (pendingCp) {
+          renderTimeline();
+          updateProgress();
+          openCheckpointModal(pendingCp);
+          return;
+        }
+
+        if (state.currentIndex < SLIDES.length - 1) {
+          state.currentIndex += 1;
+          renderSlide(true);
+        } else {
+          renderTimeline();
+          updateProgress();
+          updateNavButtons();
+          notifyLessonCompleted();
+        }
+      }
+
+      function handlePrev() {
+        if (!HAS_ACCOUNT) return;
+        if (state.currentIndex > 0) {
+          SoundEngine.playClick(440);
+          state.currentIndex -= 1;
+          renderSlide(true);
+        }
+      }
+
+      function setDrawer(open) {
+        state.drawerOpen = open;
+        dom.explorationDrawer.classList.toggle('translate-x-full', !open);
+        dom.drawerBackdrop.classList.toggle('hidden', !open);
+        dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      dom.nextSlideBtn.addEventListener('click', handleNext);
+      dom.prevSlideBtn.addEventListener('click', handlePrev);
+
+      dom.toggleConceptsBtn.addEventListener('click', () => {
+        SoundEngine.playClick(580);
+        setDrawer(!state.drawerOpen);
+      });
+      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false));
+      dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
+
+      dom.toggleViBtn.addEventListener('click', () => {
+        state.showVietnamese = !state.showVietnamese;
+        SoundEngine.playClick(560);
+        syncViButtonUI();
+        saveSessionCache();
+        renderDrawerConcepts();
+        if (state.activePopoverKey) {
+          const data = CONCEPTS[state.activePopoverKey];
+          dom.popoverVi.textContent = data.vi;
+          dom.popoverVi.classList.toggle('hidden', !state.showVietnamese);
+        }
+      });
+
+      dom.toggleSoundBtn.addEventListener('click', () => {
+        const next = !SoundEngine.isEnabled();
+        SoundEngine.setEnabled(next);
+        dom.toggleSoundBtn.setAttribute('aria-pressed', String(next));
+        dom.toggleSoundBtn.textContent = next ? 'Sound: On' : 'Sound: Off';
+        dom.toggleSoundBtn.classList.toggle('border-amber-400/60', next);
+        dom.toggleSoundBtn.classList.toggle('text-amber-200', next);
+        if (next) SoundEngine.playChime(true);
+      });
+
+      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
+      document.addEventListener('click', (e) => {
+        if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) {
+          closeConceptPopover();
+        }
+      });
+
+      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal);
+      dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint);
+      dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.activeCheckpoint) closeCheckpointModal();
+          else if (state.drawerOpen) setDrawer(false);
+          else if (state.activePopoverKey) closeConceptPopover();
+          return;
+        }
+        if (!state.activeCheckpoint && !state.drawerOpen) {
+          if (e.key === 'ArrowRight') handleNext();
+          else if (e.key === 'ArrowLeft') handlePrev();
+        }
+      });
+
+      // Boot immediately on Scene 1 (only for signed-in accounts)
+      if (!HAS_ACCOUNT) {
+        renderAuthGate();
+      } else {
+        renderDrawerConcepts();
+        renderSlide(true);
+        ServerValidator.loadProgress();
+      }
+    })();
+  </script>
+</body>
+</html>

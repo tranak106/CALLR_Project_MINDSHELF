@@ -18,7 +18,7 @@ import { QuestionCard } from "./QuestionCard";
 import { VocabText } from "./VocabText";
 import { VocabPopover } from "./VocabPopover";
 
-const INTERACTIVE_LESSONS = new Set(["SCI01", "SCI02"]);
+const INTERACTIVE_LESSONS = new Set(["SCI01", "SCI02", "SCI03"]);
 
 type FontSizeKey = "sm" | "md" | "lg";
 
