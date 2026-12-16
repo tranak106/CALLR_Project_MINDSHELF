@@ -175,7 +175,31 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const canPrev = sceneIdx > 0;
   const canNext = sceneIdx < scenes.length - 1;
   const isLastScene = sceneIdx === scenes.length - 1;
+  
+  const rawProfile = learner.profile as Record<string, unknown> | null;
+  const learnerId = String(
+    rawProfile?.learnerId ??
+      rawProfile?.learner_id ??
+      rawProfile?.userid ??
+      rawProfile?.username ??
+      (typeof window !== "undefined" ? window.localStorage.getItem("callr_learner_id") : "") ??
+      "",
+  ).trim();
 
+  if (lesson.passage_code?.toUpperCase() === "SCI01") {
+    const iframeSrc = `/lessons/sci01.html?passage=SCI01&learnerId=${encodeURIComponent(learnerId)}`;
+
+    return (
+      <div className="mt-4 w-full h-[calc(100dvh-96px)] min-h-[600px] overflow-hidden rounded-2xl border border-white/10 bg-[#080c18]">
+        <iframe
+          src={iframeSrc}
+          title={lesson.title || "SCI01: The Secret Inside the Trumpet"}
+          className="h-full w-full border-0"
+          allow="autoplay"
+        />
+      </div>
+    );
+  }
   return (
     <div className="mt-8">
       {/* Player toolbar */}
