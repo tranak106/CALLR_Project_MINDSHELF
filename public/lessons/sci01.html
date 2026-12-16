@@ -1453,24 +1453,29 @@
         const slide = SLIDES[state.currentIndex];
         const pendingCp = getNextPendingCheckpoint(slide.id);
         const isLast = state.currentIndex === SLIDES.length - 1;
-        const allDone = state.completedScenes.size === SLIDES.length && state.passedCheckpoints.size === CHECKPOINTS.length;
+        const allDone =
+          state.completedScenes.size === SLIDES.length &&
+          state.passedCheckpoints.size === CHECKPOINTS.length;
 
         dom.prevSlideBtn.disabled = state.currentIndex === 0;
 
-        if (allDone && isLast) {
-          dom.nextSlideBtn.textContent = 'Completed ✓';
-          dom.nextSlideBtn.disabled = true;
-          dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-emerald-500/90 text-xs sm:text-sm font-bold text-slate-950 cursor-default';
-        } else if (pendingCp) {
+        if (pendingCp) {
           dom.nextSlideBtn.textContent = 'Take Checkpoint ◆';
           dom.nextSlideBtn.disabled = false;
           dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/25 transition';
+        } else if (isLast) {
+          dom.nextSlideBtn.textContent = 'Finish & Start Practice Test →';
+          dom.nextSlideBtn.disabled = false;
+          dom.nextSlideBtn.className = allDone
+            ? 'px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-emerald-400/25 transition'
+            : 'px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/25 transition';
         } else {
-          dom.nextSlideBtn.textContent = isLast ? 'Finish' : 'Next →';
+          dom.nextSlideBtn.textContent = 'Next →';
           dom.nextSlideBtn.disabled = false;
           dom.nextSlideBtn.className = 'px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition';
         }
       }
+
 
       /* -------------------------------------------------------------------
        * 9. CHECKPOINT MODAL (SERVER-VALIDATED)
