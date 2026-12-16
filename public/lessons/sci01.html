@@ -1640,35 +1640,44 @@
       /* -------------------------------------------------------------------
        * 10. GLOBAL EVENT LISTENERS & KEYBOARD NAVIGATION
        * ----------------------------------------------------------------- */
-     async function handleNext() {
-        const slide = SLIDES[state.currentIndex];
-        state.completedScenes.add(slide.id);
-        await ServerValidator.saveScene(slide.id);
+  async function handleNext() {
+  const slide = SLIDES[state.currentIndex];
+  state.completedScenes.add(slide.id);
 
-        const pendingCp = getNextPendingCheckpoint(slide.id);
-        if (pendingCp) {
-          renderTimeline();
-          updateProgress();
-          openCheckpointModal(pendingCp);
-          return;
-        }
+  // Chạy ngầm ở nền, KHÔNG dùng await để chặn chuyển slide
+  ServerValidator.saveScene(slide.id).catch((err) =>
+    console.warn('Background scene sync failed:', err)
+  );
 
-        if (state.currentIndex < SLIDES.length - 1) {
-          state.currentIndex += 1;
-          renderSlide(true);
-        } else {
-          await ServerValidator.completePassage();
-          renderTimeline();
-          updateProgress();
-          updateNavButtons();
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage(
-              { type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE },
-              window.location.origin
-            );
-        }
-      }
-     }
+  const pendingCp = getNextPendingCheckpoint(slide.id);
+  if (pendingCp) {
+    renderTimeline();
+    updateProgress();
+    openCheckpointModal(pendingCp);
+    return;
+  }
+
+  if (state.currentIndex < SLIDES.length - 1) {
+    state.currentIndex += 1;
+    renderSlide(true);
+  } else {
+    renderTimeline();
+    updateProgress();
+    updateNavButtons();
+
+    // Lưu hoàn thành chạy ngầm và chuyển sang bài kiểm tra ngay
+    ServerValidator.completePassage().catch((err) =>
+      console.warn('Background completion sync failed:', err)
+    );
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(
+        { type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE },
+        window.location.origin
+      );
+    }
+  }
+}
       function handlePrev() {
         if (state.currentIndex > 0) {
           state.currentIndex -= 1;
