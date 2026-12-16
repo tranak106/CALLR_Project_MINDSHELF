@@ -260,7 +260,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               onClick={() => setShowPracticePanel(true)}
               className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-on-accent hover:opacity-90"
             >
-              Chuyển sang Bài kiểm tra ({practiceQuestions.length} câu) →
+              Skip to Revision Test ({practiceQuestions.length} Questions) →
             </button>
           </div>
         ) : null}
