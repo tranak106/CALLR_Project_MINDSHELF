@@ -393,7 +393,7 @@
 
         function isEnabled() { return enabled; }
 
-        function playTone(freq, duration = 0.55, type = 'sawtooth', gainPeak = 0.09) {
+        function playTone(freq, duration = 2.55, type = 'sawtooth', gainPeak = 0.09) {
           if (!enabled) return;
           const ac = ensureCtx();
           if (!ac) return;
@@ -411,7 +411,7 @@
             osc.connect(gain);
             gain.connect(ac.destination);
             osc.start(now);
-            osc.stop(now + duration + 0.02);
+            osc.stop(now + duration + 0.5);
             return;
           }
 
