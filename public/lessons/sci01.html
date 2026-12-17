@@ -393,31 +393,107 @@
 
         function isEnabled() { return enabled; }
 
-        function playTone(freq, duration = 0.45, type = 'sawtooth', gainPeak = 0.08) {
+        function playTone(freq, duration = 0.55, type = 'sawtooth', gainPeak = 0.09) {
           if (!enabled) return;
           const ac = ensureCtx();
           if (!ac) return;
           const now = ac.currentTime;
-          const osc = ac.createOscillator();
-          const filter = ac.createBiquadFilter();
-          const gain = ac.createGain();
 
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
+          // Keep 'sine' as a clean UI chime if explicitly requested
+          if (type === 'sine') {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+            return;
+          }
 
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(freq * 3.2, now);
+          // Realistic Brass Trumpet Synthesis:
+          // 1. Dual detuned sawtooth oscillators + lip-buzz pitch scoop
+          const dur = Math.max(0.35, duration);
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'sawtooth';
 
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc1.frequency.setValueAtTime(freq * 0.985, now);
+          osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+          osc2.frequency.setValueAtTime(freq * 0.985, now);
+          osc2.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+          osc2.detune.setValueAtTime(4.5, now);
 
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(ac.destination);
+          // 2. Gentle 5.5 Hz vibrato LFO
+          const lfo = ac.createOscillator();
+          const lfoGain = ac.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(5.5, now);
+          lfoGain.gain.setValueAtTime(0, now);
+          lfoGain.gain.linearRampToValueAtTime(4.5, now + 0.14);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc1.detune);
+          lfoGain.connect(osc2.detune);
 
-          osc.start(now);
-          osc.stop(now + duration + 0.02);
+          // 3. Brass brightness filter sweep (closed -> flared open) + bell formant resonance
+          const lpFilter = ac.createBiquadFilter();
+          lpFilter.type = 'lowpass';
+          lpFilter.Q.setValueAtTime(2.2, now);
+          lpFilter.frequency.setValueAtTime(Math.min(1800, freq * 1.35), now);
+          lpFilter.frequency.exponentialRampToValueAtTime(Math.min(6200, freq * 5.8), now + 0.085);
+          lpFilter.frequency.exponentialRampToValueAtTime(Math.min(4200, freq * 4.2), now + dur);
+
+          const bellFormant = ac.createBiquadFilter();
+          bellFormant.type = 'peaking';
+          bellFormant.frequency.setValueAtTime(1150, now);
+          bellFormant.Q.setValueAtTime(1.4, now);
+          bellFormant.gain.setValueAtTime(4.5, now);
+
+          // 4. Sustained brass envelope (attack -> hold -> release, not percussive piano decay)
+          const masterGain = ac.createGain();
+          const sustainStart = now + 0.065;
+          const releaseStart = Math.max(sustainStart + 0.05, now + dur - 0.11);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(gainPeak, sustainStart);
+          masterGain.gain.setValueAtTime(gainPeak * 0.88, releaseStart);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc1.connect(lpFilter);
+          osc2.connect(lpFilter);
+          lpFilter.connect(bellFormant);
+          bellFormant.connect(masterGain);
+          masterGain.connect(ac.destination);
+
+          // 5. Crisp tongue/lip breath transient ("tuh" articulation)
+          const burstLen = Math.floor(ac.sampleRate * 0.03);
+          const burstBuf = ac.createBuffer(1, burstLen, ac.sampleRate);
+          const burstData = burstBuf.getChannelData(0);
+          for (let i = 0; i < burstLen; i++) burstData[i] = Math.random() * 2 - 1;
+          const burstSrc = ac.createBufferSource();
+          burstSrc.buffer = burstBuf;
+          const burstFilter = ac.createBiquadFilter();
+          burstFilter.type = 'bandpass';
+          burstFilter.frequency.setValueAtTime(1600, now);
+          const burstGain = ac.createGain();
+          burstGain.gain.setValueAtTime(gainPeak * 0.28, now);
+          burstGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+          burstSrc.connect(burstFilter);
+          burstFilter.connect(burstGain);
+          burstGain.connect(ac.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          lfo.start(now);
+          burstSrc.start(now);
+
+          osc1.stop(now + dur + 0.02);
+          osc2.stop(now + dur + 0.02);
+          lfo.stop(now + dur + 0.02);
         }
 
         function playWhoosh() {
