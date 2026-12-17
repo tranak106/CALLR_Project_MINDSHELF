@@ -524,6 +524,86 @@
           gain.connect(ac.destination);
           noise.start(now);
         }
+
+        let activeVoice = null;
+
+        function startInfiniteTone(freq, gainLevel = 0.08) {
+          if (!enabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const now = ac.currentTime;
+
+          // Smoothly glide to the new pitch if already sustaining
+          if (activeVoice) {
+            activeVoice.osc1.frequency.setTargetAtTime(freq, now, 0.02);
+            activeVoice.osc2.frequency.setTargetAtTime(freq, now, 0.02);
+            activeVoice.lpFilter.frequency.setTargetAtTime(Math.min(5400, freq * 4.8), now, 0.03);
+            return;
+          }
+
+          const osc1 = ac.createOscillator();
+          const osc2 = ac.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(freq * 0.985, now);
+          osc1.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+          osc2.frequency.setValueAtTime(freq * 0.985, now);
+          osc2.frequency.exponentialRampToValueAtTime(freq, now + 0.045);
+          osc2.detune.setValueAtTime(4.5, now);
+
+          const lfo = ac.createOscillator();
+          const lfoGain = ac.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(5.5, now);
+          lfoGain.gain.setValueAtTime(0, now);
+          lfoGain.gain.linearRampToValueAtTime(4.5, now + 0.14);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc1.detune);
+          lfoGain.connect(osc2.detune);
+
+          const lpFilter = ac.createBiquadFilter();
+          lpFilter.type = 'lowpass';
+          lpFilter.Q.setValueAtTime(2.2, now);
+          lpFilter.frequency.setValueAtTime(Math.min(1800, freq * 1.35), now);
+          lpFilter.frequency.exponentialRampToValueAtTime(Math.min(5400, freq * 4.8), now + 0.085);
+
+          const bellFormant = ac.createBiquadFilter();
+          bellFormant.type = 'peaking';
+          bellFormant.frequency.setValueAtTime(1150, now);
+          bellFormant.Q.setValueAtTime(1.4, now);
+          bellFormant.gain.setValueAtTime(4.5, now);
+
+          const masterGain = ac.createGain();
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(gainLevel, now + 0.06);
+
+          osc1.connect(lpFilter);
+          osc2.connect(lpFilter);
+          lpFilter.connect(bellFormant);
+          bellFormant.connect(masterGain);
+          masterGain.connect(ac.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          lfo.start(now);
+
+          activeVoice = { osc1, osc2, lfo, lpFilter, masterGain };
+        }
+
+        function stopInfiniteTone() {
+          if (!activeVoice || !ctx) return;
+          const now = ctx.currentTime;
+          const v = activeVoice;
+          activeVoice = null;
+
+          v.masterGain.gain.cancelScheduledValues(now);
+          v.masterGain.gain.setValueAtTime(Math.max(0.0001, v.masterGain.gain.value), now);
+          v.masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+          v.osc1.stop(now + 0.09);
+          v.osc2.stop(now + 0.09);
+          v.lfo.stop(now + 0.09);
+        }
+
         return { setEnabled, isEnabled, playTone, playWhoosh, startInfiniteTone, stopInfiniteTone };
       })();
 
