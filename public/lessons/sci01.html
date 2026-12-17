@@ -389,6 +389,7 @@
         function setEnabled(val) {
           enabled = Boolean(val);
           if (enabled) ensureCtx();
+          else stopInfiniteTone();
         }
 
         function isEnabled() { return enabled; }
@@ -523,8 +524,7 @@
           gain.connect(ac.destination);
           noise.start(now);
         }
-
-        return { setEnabled, isEnabled, playTone, playWhoosh };
+        return { setEnabled, isEnabled, playTone, playWhoosh, startInfiniteTone, stopInfiniteTone };
       })();
 
    /* -------------------------------------------------------------------
@@ -899,7 +899,8 @@
        * 7. FIVE BESPOKE PRESENTATION SLIDES (PASSAGE INTEGRATED INTO VISUAL)
        * ----------------------------------------------------------------- */
       function renderSlide(animate = true) {
-        closeConceptPopover();
+          if (animate) SoundEngine.stopInfiniteTone();
+          closeConceptPopover();
         const slide = SLIDES[state.currentIndex];
         dom.presentationStage.className = `relative z-10 flex-1 w-full max-w-[1380px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex flex-col justify-center ${animate ? 'slide-enter' : ''}`;
 
@@ -1157,7 +1158,8 @@
 
         document.getElementById('s2BuzzBtn').addEventListener('click', () => {
           state.s2Buzzing = !state.s2Buzzing;
-          if (state.s2Buzzing) SoundEngine.playTone(233.08, 0.35, 'sawtooth', 0.06);
+          if (state.s2Buzzing) SoundEngine.startInfiniteTone(233.08, 0.06);
+          else SoundEngine.stopInfiniteTone();
           renderSlide(false);
         });
       }
@@ -1258,7 +1260,7 @@
         document.getElementById('s3Slider').addEventListener('input', (e) => {
           state.s3Harmonic = Number(e.target.value);
           const freqs = { 1: 261.63, 2: 392.00, 3: 523.25 };
-          SoundEngine.playTone(freqs[state.s3Harmonic], 0.45, 'sawtooth', 0.08);
+          SoundEngine.startInfiniteTone(freqs[state.s3Harmonic], 0.08);
           renderSlide(false);
         });
       }
@@ -1382,7 +1384,7 @@
         const toggleValve = (idx) => {
           state.s4Valves[idx] = !state.s4Valves[idx];
           const s = (state.s4Valves[0] ? 2 : 0) + (state.s4Valves[1] ? 1 : 0) + (state.s4Valves[2] ? 3 : 0);
-          SoundEngine.playTone(noteTable[s].freq, 0.4, 'sawtooth', 0.08);
+          SoundEngine.startInfiniteTone(noteTable[s].freq, 0.08);
           renderSlide(false);
         };
 
