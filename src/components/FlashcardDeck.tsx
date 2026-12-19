@@ -13,6 +13,13 @@ import type { SavedWord } from "@/lib/types";
 
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
 const BOXES: LeitnerBox[] = [1, 2, 3, 4, 5];
+const BOX_NAMES: Record<LeitnerBox, string> = {
+  1: "New",
+  2: "Learning",
+  3: "Reviewing",
+  4: "Familiar",
+  5: "Mastered",
+};
 
 export function FlashcardDeck() {
   const learner = useSyncExternalStore(
@@ -33,7 +40,7 @@ export function FlashcardDeck() {
   const queue = practiceAll ? allCards : dueCards;
   const current: SavedWord | undefined = queue[sessionIdx % Math.max(1, queue.length)];
 
-  const boxCounts = BOXES.map((b) => allCards.filter((c) => c.box === b).length);
+  const Counts = BOXES.map((b) => allCards.filter((c) => c.box === b).length);
 
   const handleGrade = (correct: boolean) => {
     if (!current) return;
@@ -105,7 +112,7 @@ export function FlashcardDeck() {
       <div className="grid grid-cols-5 gap-2">
         {BOXES.map((b, i) => (
           <div key={b} className="rounded-md border hairline bg-panel p-3 text-center">
-            <p className="label">Box {b}</p>
+            <p className="label">BOX_NAMES [b]</p>
             <p className="mt-1 font-mono text-lg">{boxCounts[i]}</p>
             <p className="font-mono text-[0.65rem] text-muted">{LEITNER_INTERVAL_DAYS[b]}d</p>
           </div>
@@ -140,7 +147,7 @@ export function FlashcardDeck() {
         >
           <div className="flex items-center justify-between gap-3">
             <span className="label">
-              Box {current.box} of 5 · {current.passage_code}
+              {BOX_NAMES[current.box]} ({current.box}/5) · {current.passage_code}
             </span>
             <button
               type="button"
@@ -203,14 +210,14 @@ export function FlashcardDeck() {
                   onClick={() => handleGrade(false)}
                   className="rounded-full border border-rule-strong bg-bg px-5 py-2.5 text-sm font-medium text-ink hover:border-ink"
                 >
-                  Missed → Box 1
+                  Missed → {BOX_NAMES[1]}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleGrade(true)}
                   className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent hover:opacity-90"
                 >
-                  Knew it → Box {Math.min(5, current.box + 1)}
+                  Knew it → {BOX_NAMES[Math.min(5, current.box + 1) as LeitnerBox]}
                 </button>
               </div>
             </div>
