@@ -71,12 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p className="label">Lessons synced from Google Sheet</p>
           </div>
         </footer>
-      import { BackgroundAudio } from "@/components/BackgroundAudio";
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <body>
-        {children}
         <BackgroundAudio />
       </body>
     </html>
