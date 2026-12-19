@@ -14,10 +14,11 @@ const TRACKS: Record<TrackMode, { src: string; label: string; volume: number }> 
   lesson: {
     src: "/audio/lesson-bgm.mp3",
     label: "Study Focus",
-    volume: 0.18, // Nhỏ hơn một chút để không át nội dung đọc/học
+    volume: 0.18,
   },
 };
 
+const DUCK_MULTIPLIER = 0.2; // Lowers BGM to 20% while narration/video plays
 const STORAGE_KEY = "mindshelf_bgm_enabled";
 
 export function BackgroundAudio() {
@@ -27,23 +28,33 @@ export function BackgroundAudio() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeTimerRef = useRef<number | null>(null);
   const currentModeRef = useRef<TrackMode | null>(null);
+  const activeMediaRef = useRef<Set<HTMLMediaElement>>(new Set());
 
   const [enabled, setEnabled] = useState<boolean>(true);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [needsInteraction, setNeedsInteraction] = useState<boolean>(false);
+  const [isDucked, setIsDucked] = useState<boolean>(false);
 
-  // Đọc trạng thái Bật/Tắt đã lưu
+  const getTargetVolume = (trackMode: TrackMode, ducked: boolean) => {
+    const base = TRACKS[trackMode].volume;
+    return ducked ? base * DUCK_MULTIPLIER : base;
+  };
+
+  // Load saved mute preference
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === "false") setEnabled(false);
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn storage
-    }
+    } catch {}
   }, []);
 
-  // Hàm fade âm lượng mượt
-  const fadeVolume = (audio: HTMLAudioElement, target: number, durationMs = 600, onDone?: () => void) => {
+  // Smooth volume fade helper
+  const fadeVolume = (
+    audio: HTMLAudioElement,
+    target: number,
+    durationMs = 500,
+    onDone?: () => void,
+  ) => {
     if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
     const start = audio.volume;
     const steps = 15;
@@ -62,7 +73,65 @@ export function BackgroundAudio() {
     }, stepTime);
   };
 
-  // Chuyển bài & phát nhạc khi đổi route hoặc bật/tắt
+  // Auto-duck whenever any other <audio> or <video> element plays
+  useEffect(() => {
+    const syncDuckedState = () => {
+      for (const el of Array.from(activeMediaRef.current)) {
+        if (!el.isConnected || el.paused || el.ended) {
+          activeMediaRef.current.delete(el);
+        }
+      }
+      setIsDucked(activeMediaRef.current.size > 0);
+    };
+
+    const handleMediaPlay = (event: Event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLMediaElement &&
+        target !== audioRef.current
+      ) {
+        activeMediaRef.current.add(target);
+        syncDuckedState();
+      }
+    };
+
+    const handleMediaStop = (event: Event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLMediaElement &&
+        target !== audioRef.current
+      ) {
+        activeMediaRef.current.delete(target);
+        syncDuckedState();
+      }
+    };
+
+    // Capture phase (true) is required because play/pause/ended do not bubble
+    document.addEventListener("play", handleMediaPlay, true);
+    document.addEventListener("pause", handleMediaStop, true);
+    document.addEventListener("ended", handleMediaStop, true);
+
+    return () => {
+      document.removeEventListener("play", handleMediaPlay, true);
+      document.removeEventListener("pause", handleMediaStop, true);
+      document.removeEventListener("ended", handleMediaStop, true);
+    };
+  }, []);
+
+  // Reset ducking when navigating to a different page
+  useEffect(() => {
+    activeMediaRef.current.clear();
+    setIsDucked(false);
+  }, [pathname]);
+
+  // Apply ducking fade smoothly while BGM is playing
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !enabled || audio.paused) return;
+    fadeVolume(audio, getTargetVolume(mode, isDucked), isDucked ? 250 : 600);
+  }, [isDucked, mode, enabled]);
+
+  // Switch tracks & play/pause on route or toggle change
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -90,16 +159,14 @@ export function BackgroundAudio() {
         .then(() => {
           setIsPlaying(true);
           setNeedsInteraction(false);
-          fadeVolume(audio, track.volume, 700);
+          fadeVolume(audio, getTargetVolume(mode, isDucked), 700);
         })
         .catch(() => {
-          // Trình duyệt chặn autoplay trước khi người dùng tương tác
           setIsPlaying(false);
           setNeedsInteraction(true);
         });
     };
 
-    // Nếu đang phát bài khác thì fade out rồi mới đổi bài
     if (!audio.paused && currentModeRef.current && currentModeRef.current !== mode) {
       fadeVolume(audio, 0, 400, startTrack);
     } else {
@@ -107,21 +174,20 @@ export function BackgroundAudio() {
     }
   }, [mode, enabled]);
 
-  // Tự động phát ngay ở cú click/nhấn phím đầu tiên nếu bị chặn autoplay
+  // Unlock autoplay on first user interaction
   useEffect(() => {
     if (!needsInteraction || !enabled) return;
 
     const unlock = () => {
       const audio = audioRef.current;
       if (!audio) return;
-      const track = TRACKS[mode];
       audio.volume = 0;
       audio
         .play()
         .then(() => {
           setIsPlaying(true);
           setNeedsInteraction(false);
-          fadeVolume(audio, track.volume, 700);
+          fadeVolume(audio, getTargetVolume(mode, isDucked), 700);
         })
         .catch(() => {});
     };
@@ -132,9 +198,29 @@ export function BackgroundAudio() {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-  }, [needsInteraction, enabled, mode]);
+  }, [needsInteraction, enabled, mode, isDucked]);
 
   const toggleAudio = () => {
+    const audio = audioRef.current;
+
+    if (enabled && needsInteraction && audio) {
+      const track = TRACKS[mode];
+      if (!audio.src) {
+        audio.src = track.src;
+        audio.loop = true;
+      }
+      audio.volume = 0;
+      audio
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          setNeedsInteraction(false);
+          fadeVolume(audio, getTargetVolume(mode, isDucked), 500);
+        })
+        .catch((err) => console.error("Audio play error:", err));
+      return;
+    }
+
     const next = !enabled;
     setEnabled(next);
     try {
@@ -150,15 +236,17 @@ export function BackgroundAudio() {
         onClick={toggleAudio}
         aria-pressed={enabled && isPlaying}
         aria-label={enabled ? "Mute background music" : "Play background music"}
-        title={enabled ? `Đang phát: ${TRACKS[mode].label}` : "Bật nhạc nền"}
+        title={enabled ? `Playing: ${TRACKS[mode].label}` : "Enable background music"}
         className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-rule-strong bg-panel/90 px-3.5 py-2 text-xs font-medium text-ink shadow-lg backdrop-blur-md transition hover:border-ink"
       >
-        <span aria-hidden="true">{enabled && isPlaying ? "🔊" : "🔇"}</span>
+        <span aria-hidden="true">{enabled && isPlaying ? (isDucked ? "🔉" : "🔊") : "🔇"}</span>
         <span className="hidden sm:inline">
           {enabled
             ? needsInteraction
               ? "Click to play"
-              : TRACKS[mode].label
+              : isDucked
+                ? `${TRACKS[mode].label} (Ducked)`
+                : TRACKS[mode].label
             : "Music: Off"}
         </span>
       </button>
