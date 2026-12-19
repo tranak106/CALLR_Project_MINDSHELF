@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter, IBM_Plex_Mono } from "next/font/google";
 import { Masthead } from "@/components/Masthead";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
+import {BackgroundAudio} from "@/components/BackgroundAudio";
 
 const serif = Instrument_Serif({
   variable: "--font-instrument-serif",
@@ -70,6 +71,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p className="label">Lessons synced from Google Sheet</p>
           </div>
         </footer>
+      import { BackgroundAudio } from "@/components/BackgroundAudio";
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <BackgroundAudio />
+      </body>
+    </html>
+  );
+}
       </body>
     </html>
   );
