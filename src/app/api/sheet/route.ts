@@ -4,6 +4,7 @@ const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL || '';
 
 const ALLOWED_POST_ACTIONS = new Set([
   // Visual Stage & Server-Validated Checkpoints
+  'getPracticeQuestionsLive',
   'getPracticeExperience',
   'getPassageExperience',
   'saveSceneProgress',
