@@ -113,7 +113,7 @@ export function FlashcardDeck() {
         {BOXES.map((b, i) => (
           <div key={b} className="rounded-md border hairline bg-panel p-3 text-center">
             <p className="label">BOX_NAMES [b]</p>
-            <p className="mt-1 font-mono text-lg">{COUNTS[i]}</p>
+            <p className="mt-1 font-mono text-lg">{Counts[i]}</p>
             <p className="font-mono text-[0.65rem] text-muted">{LEITNER_INTERVAL_DAYS[b]}d</p>
           </div>
         ))}
