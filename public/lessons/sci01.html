@@ -199,7 +199,7 @@
           aria-pressed="false"
           class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
         >
-          Sound: Off
+          Sound: On
         </button>
 
         <!-- Quick VI Toggle -->
@@ -375,7 +375,9 @@
        * ----------------------------------------------------------------- */
       const SoundEngine = (() => {
         let ctx = null;
-        let enabled = false;
+        let enabled = true;
+        let pendingGestureFn = null;
+        let gestureBound = false;
 
         function ensureCtx() {
           if (!ctx) {
@@ -389,7 +391,9 @@
         function setEnabled(val) {
           enabled = Boolean(val);
           if (enabled) ensureCtx();
-          else stopInfiniteTone();
+          else {stopInfiniteTone();
+              pendingGestureFn = null;
+          }
         }
 
         function isEnabled() { return enabled; }

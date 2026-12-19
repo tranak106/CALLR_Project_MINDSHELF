@@ -88,7 +88,40 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
   const scenes = lesson.scenes;
   const currentScene = scenes[sceneIdx] ?? scenes[0];
-  const practiceQuestions = lesson.practice_questions ?? [];
+  const [practiceQuestions, setPracticeQuestions] = useState(
+  lesson.practice_questions ?? [],
+);
+
+useEffect(() => {
+  let cancelled = false;
+  setPracticeQuestions(lesson.practice_questions ?? []);
+
+  fetch("/api/sheet", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "getPracticeQuestionsLive",
+      payload: { passageCode: lesson.passage_code },
+    }),
+    cache: "no-store",
+  })
+    .then((res) => res.json())
+    .then((json) => {
+      if (cancelled) return;
+      const inner = json?.mode === "sheet" && json?.data ? json.data : json;
+      const liveRows = inner?.data?.questions;
+      if (Array.isArray(liveRows) && liveRows.length > 0) {
+        setPracticeQuestions(liveRows);
+      }
+    })
+    .catch((err) => {
+      console.warn("Live practice sync skipped, using static JSON:", err);
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, [lesson.passage_code, lesson.practice_questions]);
 
   const passageContext = useMemo(
     () => scenes.map((s) => `Scene ${s.index} (${s.title}): ${s.text}`).join("\n\n"),
