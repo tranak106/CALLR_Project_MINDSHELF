@@ -68,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t hairline mt-16">
           <div className="mx-auto max-w-6xl px-5 py-6 flex flex-wrap gap-x-6 gap-y-2 justify-between">
             <p className="label">MindShelf · English Across Subjects</p>
-            <p className="label">Lessons synced from Google Sheet</p>
+            <p className="label">phungngocuyeniu</p>
           </div>
         </footer>
         <BackgroundAudio />
