@@ -40,7 +40,7 @@ export function FlashcardDeck() {
   const queue = practiceAll ? allCards : dueCards;
   const current: SavedWord | undefined = queue[sessionIdx % Math.max(1, queue.length)];
 
-  const Counts = BOXES.map((b) => allCards.filter((c) => c.box === b).length);
+  const boxCounts = BOXES.map((b) => allCards.filter((c) => c.box === b).length);
 
   const handleGrade = (correct: boolean) => {
     if (!current) return;
@@ -113,7 +113,7 @@ export function FlashcardDeck() {
         {BOXES.map((b, i) => (
           <div key={b} className="rounded-md border hairline bg-panel p-3 text-center">
             <p className="label">{BOX_NAMES[b]}</p>
-            <p className="mt-1 font-mono text-lg">{Counts[i]}</p>
+            <p className="mt-1 font-mono text-lg">{boxCounts[i]}</p>
             <p className="font-mono text-[0.65rem] text-muted">{LEITNER_INTERVAL_DAYS[b]}d</p>
           </div>
         ))}
