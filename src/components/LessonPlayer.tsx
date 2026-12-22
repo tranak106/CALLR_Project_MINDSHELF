@@ -23,6 +23,7 @@ const INTERACTIVE_LESSONS = new Set([
   "SCI02",
   "SCI03",
   "EDU01",
+  "SCI04",
   "EDU02",
   "ENV01",
   "ENV02",
