@@ -40,8 +40,9 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
 .card.no{background:#f7d3cb;border-color:#a32d2d;animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 6px}
-#bar button,#start button{font:600 15px system-ui,sans-serif;color:#10252f;background:#ffd76e;border:2px solid #533942;border-radius:10px;padding:8px 14px;cursor:pointer}
-#bar button.sec{background:#f6ead0}
+#bar button,#bar a,#start button,#start a{font:600 15px system-ui,sans-serif;color:#10252f;background:#ffd76e;border:2px solid #533942;border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+#bar button.sec,#bar a.sec,#start a.sec{background:#f6ead0}
+#bar button:hover,#bar a:hover,#start button:hover,#start a:hover,#bar button:focus-visible,#bar a:focus-visible,#start button:focus-visible,#start a:focus-visible{outline:3px solid #ffd76e}
 #bar button:disabled{opacity:.4;cursor:default}
 #bar label{font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer}
 #vol{width:90px;accent-color:#ffd76e}
@@ -57,8 +58,9 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
 .rv-h h2{margin:0;font:italic 700 clamp(17px,3.1cqw,32px) Georgia,serif}
 .rv-h .sub{font-size:clamp(11px,1.65cqw,17px);color:#b9d3c7}
 .rv-h .sc{margin-left:auto;font:600 clamp(12px,1.8cqw,18px) system-ui,sans-serif;color:#ffd76e}
-.rv-b{font:600 clamp(12px,1.8cqw,17px) system-ui,sans-serif;color:#10252f;background:#ffd76e;border:2px solid #533942;border-radius:10px;padding:.7em 1.2em;cursor:pointer}
+.rv-b{font:600 clamp(12px,1.8cqw,17px) system-ui,sans-serif;color:#10252f;background:#ffd76e;border:2px solid #533942;border-radius:10px;padding:.7em 1.2em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
 .rv-b.sec{background:#f6ead0}
+.rv-b:hover,.rv-b:focus-visible{outline:3px solid #ffd76e}
 .rv-b:disabled{opacity:.4;cursor:default}
 .rv-lv{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;flex:1;align-content:center}
 .rv-lv button{display:flex;flex-direction:column;gap:.5em;align-items:flex-start;text-align:left;background:#f6ead0;color:#3b2a30;border:3px solid #533942;border-radius:16px;padding:2cqw;cursor:pointer;font:italic 700 clamp(17px,3cqw,30px) Georgia,serif}
@@ -95,7 +97,7 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
 .rs .stars{font-size:clamp(26px,5cqw,50px);letter-spacing:.1em;color:#ffd76e}
 .rs .miss{font-size:clamp(11px,1.7cqw,17px);color:#cfe0d6;max-width:90%}
 .rs .miss .chip{font-size:clamp(11px,1.7cqw,16px)}
-.rs .btns{display:flex;gap:1.2cqw;flex-wrap:wrap;justify-content:center}
+.btns,.rs .btns{display:flex;gap:1.2cqw;flex-wrap:wrap;justify-content:center}
 @media (max-width:700px){
  #frame.rv{aspect-ratio:auto;min-height:580px}
  .mt-row{grid-template-columns:repeat(3,1fr)}
@@ -112,12 +114,13 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
   <canvas id="c" role="img" aria-label="Cut-paper animation of Marie Curie in her old laboratory"></canvas>
   <div id="cap"><div id="capText"></div><div id="vi"></div></div>
   <div id="rev" role="region" aria-label="Word review"></div>
-  <div id="start"><h1>Marie Curie and the glowing tube</h1><p>Watch the story. Hover over the gold words. Choose the right equipment.</p><button id="go" type="button">Play the story</button></div>
+  <div id="start"><h1>Marie Curie and the glowing tube</h1><p>Watch the story. Hover over the gold words. Choose the right equipment.</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button id="go" type="button">Play the story</button><a id="homeStart" href="/" target="_top" class="sec">← Back to library</a></div></div>
  </div>
  <div id="panel" role="group" aria-label="Choose the right answer"></div>
  <div id="tip" role="tooltip"></div>
 </div>
 <div id="bar">
+ <a id="home" href="/" target="_top" class="sec">← Back to library</a>
  <button id="play" type="button" class="sec">Pause</button>
  <button id="again" type="button" class="sec">Replay scene</button>
  <button id="next" type="button" disabled>Next scene</button>
@@ -376,6 +379,22 @@ const HARD=[
 const BANK=['laboratory','ore','dissolve','filter','radioactive','glow','discovered','measure','element','equipment','acid','rays'];
 const shuf=(a,sd)=>{const r=rng(sd),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function stopAllAudio(){
+ playing=false;
+ if(mtimer){clearInterval(mtimer);mtimer=0}
+ if(AC&&AC.state!=='closed'){try{AC.suspend()}catch(_){}}
+ if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(_){}}
+}
+function goHome(e){
+ if(e&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button))return;
+ stopAllAudio();
+ try{if(window.top&&window.top!==window){if(e)e.preventDefault();window.top.location.href='/'}}catch(_){}
+}
+function homeBtn(cls){
+ const a=h('a',cls,'← Back to library');a.href='/';a.target='_top';a.onclick=goHome;return a;
+}
+$('home').onclick=goHome;
+$('homeStart').onclick=goHome;
 function say(w){if(!sndOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.8;speechSynthesis.speak(u)}catch(_){}}
 function startReview(){
  phase='review';mood='lab';sentIdx=-1;hold=false;$('cap').style.display='none';$('panel').classList.remove('show');
@@ -391,7 +410,10 @@ function revMenu(){
  const w=h('div','rv-lv');
  const e=h('button');e.type='button';e.className='easy';e.append(h('span','lvtag','EASY'),document.createTextNode('Match the pictures'),h('small',null,'Join 5 pictures to their English words. Tap a picture, then tap a word.'));
  const d=h('button');d.type='button';d.className='hard';d.append(h('span','lvtag','HARD'),document.createTextNode('Fill the gaps'),h('small',null,'Type the missing word in 8 new sentences. A word bank can help you.'));
- e.onclick=revEasy;d.onclick=revHard;w.append(e,d);REV.append(w);
+ e.onclick=revEasy;d.onclick=revHard;w.append(e,d);
+ const bt=h('div','btns'),st=h('button','rv-b sec','Watch the story again');st.type='button';st.onclick=()=>go(0);
+ bt.append(st,homeBtn('rv-b sec'));
+ REV.append(w,bt);
 }
 function revEasy(){
  const sc=head('Easy: match the pictures','Tap a picture, then its word.','Matched 0/5');
@@ -470,10 +492,10 @@ function revResult(title,stars,line,words,again,otherTxt,other){
  const m=h('div','miss');
  if(words.length){m.append('Words to practise again: ');words.forEach(w=>m.append(h('span','chip',w)))}else m.textContent='No word to practise again. Excellent!';
  r.append(m);
- const bt=h('div','btns'),a=h('button','rv-b sec','Play again'),o=h('button','rv-b',otherTxt),mn=h('button','rv-b sec','Choose level'),st=h('button','rv-b sec','Watch the story again');
+ const bt=h('div','btns'),a=h('button','rv-b sec','Play again'),o=h('button','rv-b',otherTxt),mn=h('button','rv-b sec','Choose level'),st=h('button','rv-b sec','Watch the story again'),hm=homeBtn('rv-b sec');
  [a,o,mn,st].forEach(b=>b.type='button');
  a.onclick=again;o.onclick=other;mn.onclick=()=>{head('','');revMenu()};st.onclick=()=>go(0);
- bt.append(a,o,mn,st);r.append(bt);REV.append(r);
+ bt.append(a,o,mn,st,hm);r.append(bt);REV.append(r);
 }
 
 /* hovering a gold word */
