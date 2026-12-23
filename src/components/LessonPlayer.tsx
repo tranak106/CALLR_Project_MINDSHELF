@@ -34,7 +34,7 @@ const INTERACTIVE_LESSONS = new Set([
 ]);
 
 // Lessons whose in-clip review replaces the Practice Test.
-const REVIEW_LESSONS = new Set(["SCI01", "SCI02", "SCI04", "MAT01"]);
+const REVIEW_LESSONS = new Set(["SCI01", "SCI02", "SCI04", "MAT01","ENV02"]);
 
 type FontSizeKey = "sm" | "md" | "lg";
 
