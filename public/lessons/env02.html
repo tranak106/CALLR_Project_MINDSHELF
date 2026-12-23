@@ -1,559 +1,710 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CALLR — ENV02: Trace the Journey of Freshwater</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] },
-          colors: { hall: { bg: '#080c18', surface: '#0e1526', elevated: '#162038' } }
-        }
-      }
-    };
-  </script>
-  <style>
-    :root { color-scheme: dark; }
-    html, body { height: 100%; margin: 0; background-color: #080c18; color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
-    @keyframes slideFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.994); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .concept-term { display: inline; color: #f5b942; font-weight: 600; border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78); padding-bottom: 0.5px; cursor: pointer; border-radius: 3px; }
-    .concept-term:hover, .concept-term:focus-visible { color: #fef08a; background-color: rgba(245, 185, 66, 0.16); outline: none; }
-    .callout-glass { background: rgba(14, 21, 38, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Trace the Journey of Freshwater – a 3D toy interactive video</title>
+<meta name="claude:search" content="A 3D interactive video in the style of a tiny wooden toy diorama on a blue table: find the one fresh drop among 40, drill a well to groundwater, turn up demand on Seattle and the Sahara, and read the world's water budget. Learn environment vocabulary (freshwater, ice cap, groundwater, water stress) with gold words and Vietnamese meanings.">
+<meta name="description" content="A 3D wooden-toy interactive video about where freshwater is, who uses it, and why it matters, with English vocabulary in context.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@500;600;700&family=Rammetto+One&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#5cb6f1;--deep:#1d4f86;--ink:#3a2410;--navy:#14304f;--paper:#fff6e0;--dim:#6b4a2a;--pop:#d9480f;--wood1:#efc17f;--wood2:#d39a55;--wood3:#8a5a2b;--green:#4fb35e;--water:#2f9bff;
+ --display:"Rammetto One","Cabin",system-ui,sans-serif;--ui:"Cabin",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#9fd8ff;color:var(--ink);font-family:var(--ui);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#d7efff 0%,#9fd8ff 38%,#5cb6f1 100%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#gl.hand{cursor:pointer}
+.btn{border:0;border-radius:14px;padding:9px 15px;font-weight:700;font-size:15px;background:linear-gradient(180deg,var(--wood1),var(--wood2));color:var(--ink);box-shadow:0 4px 0 var(--wood3),0 8px 14px rgba(20,48,79,.25);transition:transform .06s,box-shadow .06s;white-space:nowrap}
+.btn:hover{filter:brightness(1.05)}.btn:active,.btn.on{transform:translateY(3px);box-shadow:0 1px 0 var(--wood3),0 3px 8px rgba(20,48,79,.2)}
+.btn.primary{background:linear-gradient(180deg,#ffd36b,#f2a52a);font-family:var(--display);font-weight:400;letter-spacing:.02em}
+.btn.icon{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:17px}
+.btn[aria-pressed="false"]{opacity:.62}
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0;z-index:6;pointer-events:none}
+#top>*{pointer-events:auto}
+#tag{pointer-events:none;line-height:1.05;min-width:0;color:var(--navy)}
+#tag small{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.75}
+#tag b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,3.4vw,32px);text-shadow:0 2px 0 rgba(255,255,255,.55)}
+#ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#dots{display:flex;gap:7px;align-items:center;margin-right:4px;padding:8px 10px;border-radius:999px;background:rgba(255,246,224,.8)}
+#dots button{width:13px;height:13px;border-radius:50%;padding:0;border:2px solid var(--wood3);background:transparent}
+#dots button.done{background:var(--wood2)}#dots button.cur{background:var(--pop);border-color:var(--pop);transform:scale(1.2)}
+#vol{width:78px;accent-color:var(--pop)}
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(92vw,900px);z-index:5;text-align:center;padding:14px 22px 13px;border-radius:20px;background:var(--paper);border:3px solid var(--wood2);box-shadow:0 5px 0 var(--wood3),0 18px 36px rgba(20,48,79,.3);transition:opacity .35s}
+#cap.off{opacity:0;pointer-events:none}
+#capEn{font-size:clamp(17px,2.3vw,25px);line-height:1.38;font-weight:600;text-wrap:balance}
+#capVi{font-size:clamp(13px,1.6vw,16px);line-height:1.4;color:var(--dim);font-style:italic;margin-top:6px;text-wrap:balance}
+.w{opacity:0;transition:opacity .35s}.w.on{opacity:1}
+.g{color:var(--pop);border-bottom:2px dotted var(--pop);cursor:help;font-weight:700}
+.g:hover,.g.act{background:rgba(217,72,15,.14)}
+#tip{position:fixed;z-index:30;width:min(310px,86vw);background:var(--navy);color:#fff;border-radius:16px;padding:12px 15px;box-shadow:0 18px 50px rgba(0,0,0,.4);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#tip.on{opacity:1;transform:none}
+#tip b{font-family:var(--display);font-weight:400;font-size:21px;display:block;line-height:1.1;color:#ffd36b}
+#tip i{font-style:normal;color:#a9d8ff;font-size:14px}
+#tip .vi{font-weight:700;margin-top:5px;font-size:15px}#tip .df{color:#d3e7fa;font-size:13px;margin-top:3px;line-height:1.35}#tip .ex{color:#9cc4ea;font-size:12.5px;margin-top:5px;font-style:italic}
+#card{position:absolute;right:14px;top:max(70px,calc(env(safe-area-inset-top) + 62px));width:min(340px,calc(100vw - 28px));z-index:6;background:var(--paper);border:3px solid var(--wood2);border-radius:20px;padding:14px 16px 12px;box-shadow:0 5px 0 var(--wood3),0 24px 50px rgba(20,48,79,.35);display:flex;flex-direction:column;gap:10px;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(-8px)}}
+#card h3{margin:0;font-family:var(--display);font-weight:400;font-size:20px;line-height:1.1;color:var(--deep)}
+#card .step{font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-weight:700}
+#card p{margin:0;font-size:14.5px;line-height:1.42}
+#card .skip{align-self:flex-end;background:none;border:0;color:var(--dim);font-size:13px;text-decoration:underline;padding:2px 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.chk li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:5px 9px;border-radius:10px;background:rgba(138,90,43,.1);transition:background .3s}
+.chk li::before{content:"";width:17px;height:17px;border-radius:50%;border:2px solid var(--wood3);flex:none;display:grid;place-items:center}
+.chk li.ok{background:rgba(79,179,94,.22)}.chk li.ok::before{content:"✓";background:var(--green);border-color:var(--green);color:#fff;font-size:11px;font-weight:800;line-height:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:8px 6px;border-radius:12px;border:0;background:linear-gradient(180deg,var(--wood1),var(--wood2));box-shadow:0 3px 0 var(--wood3);font-weight:700;font-size:14px}
+.seg button.on{background:linear-gradient(180deg,#ffd36b,#f2a52a);transform:translateY(2px);box-shadow:0 1px 0 var(--wood3)}
+.seg button small{display:block;font-weight:600;font-size:11px;opacity:.75}
+input[type=range]{width:100%;accent-color:var(--pop);height:28px}
+.ro{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--dim);font-weight:600}.ro b{color:var(--ink)}
+.bar{height:10px;border-radius:6px;background:rgba(138,90,43,.18);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fb35e,#9be37a);transition:width .2s}
+.modal{position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:14px;background:rgba(20,48,79,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:auto}
+.sheet{min-width:0;justify-self:center;background:var(--paper);border:3px solid var(--wood2);border-radius:22px;width:min(100%,540px);max-width:100%;padding:22px 22px 18px;box-shadow:0 6px 0 var(--wood3),0 30px 80px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.sheet h2{margin:0;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.12;color:var(--deep)}
+.sheet .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--pop);font-weight:700}
+.sheet p{margin:0;line-height:1.4}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:11px 14px;border-radius:14px;border:2px solid rgba(138,90,43,.35);background:#fffdf4;font-weight:700;font-size:15.5px;color:var(--ink);box-shadow:0 3px 0 rgba(138,90,43,.3)}
+.opts button:hover{border-color:var(--pop);background:#fff0d2}
+.opts button.ok,.opts button.good{background:#d4f0c4;border-color:var(--green)}.opts button.no,.opts button.bad{background:#f9d3cb;border-color:#d2563f;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.4em;font-size:14px;color:var(--dim);font-weight:600}
+.def{padding:10px 12px;border-radius:12px;background:rgba(47,155,255,.12);border-left:4px solid var(--water);font-weight:600;font-size:15.5px;line-height:1.4}
+.stars{font-size:40px;letter-spacing:6px;color:#f0a420;text-align:center}
+.sent{font-size:19px;line-height:1.55;font-weight:600}
+.gap{display:inline-block;min-width:110px;border-bottom:3px solid var(--pop);text-align:center;color:var(--pop);font-weight:800;margin:0 3px}.gap.ok{color:#2f7a2a;border-color:var(--green)}
+.sheet *{max-width:100%}.chips2{display:flex;gap:7px;flex-wrap:wrap}.chips2 button{padding:7px 12px;border-radius:999px;border:2px solid var(--wood2);background:#fffdf4;font-weight:700;font-size:14px;box-shadow:0 2px 0 var(--wood3)}
+.chips2 button:hover{background:#fff0d2}
+.typein{display:flex;gap:8px;min-width:0}.typein input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid var(--wood2);background:#fffdf4;font-size:17px;font-weight:700}
+.wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.wl span{padding:5px 10px;border-radius:999px;background:#e5f3ff;border:1.5px solid #9fcdf2;font-size:13px;font-weight:700;color:var(--deep)}
+.hintlink{align-self:flex-start;background:none;border:0;color:var(--deep);font-weight:700;text-decoration:underline;padding:2px 0}
+#start{position:absolute;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 60%,rgba(92,182,241,.88),rgba(20,80,140,.96) 75%)}
+#start h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7.4vw,76px);line-height:1;margin:0 0 12px;color:#fff6e0;text-shadow:0 4px 0 #1d4f86,0 10px 30px rgba(0,0,0,.3)}
+#start p{max-width:540px;margin:0 auto 24px;color:#eaf6ff;line-height:1.5;font-size:clamp(15px,2vw,18px);font-weight:600}
+#start .btn{font-size:20px;padding:13px 32px}
+#wipe{position:absolute;inset:0;z-index:30;background:#1d4f86;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s}
+#wipe.on{opacity:1}
+#wipe small{display:block;letter-spacing:.3em;text-transform:uppercase;color:#ffd36b;font-size:13px;font-weight:700}
+#wipe b{font-family:var(--display);font-weight:400;font-size:clamp(30px,6.4vw,64px);display:block;margin-top:8px;color:#fff6e0}
+#toast{position:absolute;left:50%;top:max(118px,15vh);transform:translateX(-50%);z-index:35;background:var(--navy);color:#fff;border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.on{opacity:1}
+#nogl{position:absolute;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:30px;background:#1d4f86;color:#fff}
+@media (max-width:760px){
+ #card{right:10px;left:10px;width:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-height:48vh;overflow:auto;padding:12px 14px}
+ #card p{font-size:13.5px}.chk li{padding:3px 8px;font-size:13px}#cap{padding:10px 14px}#tag b{font-size:19px}#vol{display:none}#dots{padding:6px 8px}
+}
+</style>
 </head>
-<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
-  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
-    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[11px] font-bold tracking-wider uppercase">ENV02 · Environment</span>
-        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Trace the Journey of Freshwater</h1>
-      </div>
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
-          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-300"></div></div>
-          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
-        </div>
-        <button id="toggleSoundBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition">Sound: Off</button>
-        <button id="toggleViBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition">VI: Off</button>
-        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer" class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition">Concepts</button>
-      </div>
-    </header>
-
-    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(56,189,248,0.1)_0%,rgba(52,211,153,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
-      <section id="presentationStage" aria-live="polite" class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
-    </main>
-
-    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
-    <aside id="explorationDrawer" aria-label="ENV02 Key Concepts" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
-        <div><h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2><p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p></div>
-        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer" class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
-      </div>
-      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
-    </aside>
-
-    <div id="conceptPopover" role="dialog" aria-label="Concept definition" class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-2 mb-1.5">
-        <div class="flex flex-wrap items-baseline gap-1.5"><span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span><span id="popoverWord" class="text-sm font-bold text-amber-300"></span><span id="popoverPos" class="text-xs text-sky-300"></span></div>
-        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
-      </div>
-      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
-      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
+<body>
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="A 3D wooden toy diorama on a blue table. Tap the toys to explore."></canvas>
+  <header id="top">
+    <div id="tag"><small id="sceneNo">Interactive video</small><b id="sceneTitle">The journey of freshwater</b></div>
+    <div id="ctl">
+      <div id="dots" role="group" aria-label="Scenes"></div>
+      <button class="btn icon" id="bPause" title="Pause" aria-label="Pause">⏸</button>
+      <button class="btn icon" id="bVi" title="Vietnamese captions" aria-pressed="false" aria-label="Vietnamese captions">VI</button>
+      <button class="btn icon" id="bSay" title="Read captions aloud" aria-pressed="false" aria-label="Read aloud">🗣</button>
+      <button class="btn icon" id="bMus" title="Music" aria-pressed="true" aria-label="Music">♪</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
     </div>
-
-    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
-      <button id="prevSlideBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">← Previous</button>
-      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
-      <button id="nextSlideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition">Next →</button>
-    </footer>
-  </div>
-
-  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-2 mb-2"><span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span><span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span></div>
-      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
-      <div id="checkpointInputArea" class="mb-4"></div>
-      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
-        <button id="closeCheckpointBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">Review Scene</button>
-        <div class="flex items-center gap-2">
-          <button id="submitCheckpointBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">Check Answer</button>
-          <button id="continueCheckpointBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">Continue →</button>
-        </div>
-      </div>
+  </header>
+  <aside id="card" hidden></aside>
+  <div id="cap" class="off"><div id="capEn"></div><div id="capVi" hidden></div></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="wipe"><div><small id="wipeNo"></small><b id="wipeT"></b></div></div>
+  <div id="toast" role="status"></div>
+  <div id="start">
+    <div>
+      <h1>Trace the journey<br>of freshwater</h1>
+      <p>A tiny wooden world on a blue table. Find the one fresh drop, drill for hidden water and see who really uses it. Gold words show their meaning in Vietnamese. Sound on, please.</p>
+      <button class="btn primary" id="go">▶ Start</button>
     </div>
   </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+"use strict";
+// ---------- AUDIO: everything is synthesised (WebAudio) ----------
+const Snd = (() => {
+  let ac = null, master = null, musicBus = null, sfxBus = null, wet = null, noiseBuf = null, rainG = null;
+  let musicOn = true, vol = 0.8, duck = 1;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function init() {
+    if (ac) return true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ac = new AC();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5;
+      master = ac.createGain(); master.gain.value = vol; master.connect(comp); comp.connect(ac.destination);
+      musicBus = ac.createGain(); musicBus.gain.value = musicOn ? 0.5 : 0; musicBus.connect(master);
+      sfxBus = ac.createGain(); sfxBus.connect(master);
+      const len = Math.floor(ac.sampleRate * 1.6), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) { const t = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3) * (i < 200 ? i / 200 : 1); } }
+      const conv = ac.createConvolver(); conv.buffer = ir; wet = ac.createGain(); wet.gain.value = 0.3; wet.connect(conv); conv.connect(master);
+      const nl = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, nl, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nl; i++) nd[i] = Math.random() * 2 - 1;
+      return true;
+    } catch (e) { ac = null; return false; }
+  }
+  const ok = () => ac && ac.state === 'running';
+  function unlock() { if (!init()) return false; if (ac.state === 'suspended') ac.resume().catch(() => {}); return true; }
+  function send(node, amt, bus) { node.connect(bus || sfxBus); if (amt) { const s = ac.createGain(); s.gain.value = amt; node.connect(s); s.connect(wet); } }
+  function noise(o) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.at || 0), src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.freq || 2000, t0); f.Q.value = o.q || 0.8; if (o.freqTo) f.frequency.exponentialRampToValueAtTime(o.freqTo, t0 + o.dur);
+    const g = ac.createGain(), a = o.attack || 0.004; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(o.gain || 0.2, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + o.dur);
+    src.connect(f); f.connect(g); send(g, o.send, o.bus); src.start(t0, Math.random()); src.stop(t0 + a + o.dur + 0.05);
+  }
+  function tone(o) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.at || 0), osc = ac.createOscillator(); osc.type = o.wave || 'sine'; osc.frequency.setValueAtTime(o.freq, t0); if (o.freqTo) osc.frequency.exponentialRampToValueAtTime(o.freqTo, t0 + o.dur);
+    const g = ac.createGain(), a = o.attack || 0.004; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(o.gain || 0.15, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + o.dur);
+    let n = osc; if (o.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); n = f; }
+    n.connect(g); send(g, o.send, o.bus); osc.start(t0); osc.stop(t0 + a + o.dur + 0.05);
+  }
+  const sfx = {
+    plop(p) { const f = 500 + (p || 0) * 500; tone({ freq: f * 1.8, freqTo: f * 0.7, dur: 0.12, gain: 0.2, send: 0.3 }); noise({ dur: 0.04, type: 'highpass', freq: 3500, gain: 0.05 }); },
+    drip() { tone({ freq: 1500, freqTo: 600, dur: 0.1, gain: 0.12, send: 0.5 }); },
+    splash() { noise({ dur: 0.35, type: 'bandpass', freq: 1400, freqTo: 600, q: 0.6, gain: 0.2, send: 0.3 }); tone({ freq: 380, freqTo: 160, dur: 0.15, gain: 0.12 }); },
+    clack() { tone({ freq: 620, freqTo: 380, dur: 0.07, gain: 0.2, wave: 'triangle' }); noise({ dur: 0.03, type: 'bandpass', freq: 2200, gain: 0.12 }); },
+    thud() { tone({ freq: 140, freqTo: 70, dur: 0.14, gain: 0.3 }); noise({ dur: 0.05, type: 'lowpass', freq: 900, gain: 0.2 }); },
+    gush() { noise({ dur: 1.3, type: 'bandpass', freq: 500, freqTo: 3200, q: 0.9, gain: 0.22, attack: 0.3, send: 0.4 }); },
+    drill(d) { for (let i = 0; i < 4; i++) tone({ at: i * 0.05, freq: 90 + (d || 0) * 40 + i * 6, dur: 0.1, gain: 0.05, wave: 'sawtooth', lp: 500 }); },
+    whoosh() { noise({ dur: 0.5, type: 'bandpass', freq: 400, freqTo: 2800, q: 1.1, gain: 0.12, attack: 0.25 }); },
+    good() { tone({ freq: 660, dur: 0.09, gain: 0.12, wave: 'triangle' }); tone({ at: 0.08, freq: 990, dur: 0.16, gain: 0.12, wave: 'triangle', send: 0.4 }); },
+    bad() { tone({ freq: 220, freqTo: 140, dur: 0.22, gain: 0.13, wave: 'triangle', lp: 800 }); },
+    star() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone({ at: i * 0.09, freq: f, dur: 0.26, gain: 0.1, wave: 'triangle', send: 0.5 })); },
+    chime(f) { tone({ freq: f || 880, dur: 0.5, gain: 0.1, send: 0.6 }); tone({ freq: (f || 880) * 2.01, dur: 0.3, gain: 0.04, send: 0.6 }); },
+    key() { tone({ freq: R(1100, 1500), dur: 0.03, gain: 0.04, wave: 'square', lp: 3200 }); },
+    tick() { tone({ freq: 1200, dur: 0.04, gain: 0.05, wave: 'square', lp: 3000 }); },
+  };
+  function rain(on) {
+    if (!ok()) return; if (!rainG) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3800; rainG = ac.createGain(); rainG.gain.value = 0; s.connect(f); f.connect(rainG); rainG.connect(sfxBus); s.start(); }
+    rainG.gain.setTargetAtTime(on ? 0.05 : 0, ac.currentTime, 0.4);
+  }
+  // music box + marimba: a bouncy pentatonic loop
+  const M = { on: false, step: 0, nextT: 0, mood: 0, bpm: 92, timer: null };
+  const PROG = [[48, [60, 64, 67]], [45, [57, 60, 64]], [41, [57, 60, 65]], [43, [55, 59, 62]]];
+  const PENT = [72, 74, 76, 79, 81, 84];
+  function pluck(midi, t, vel, len, wave) {
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(); o.type = wave || 'triangle'; o2.type = 'sine'; o.frequency.value = mtof(midi); o2.frequency.value = mtof(midi) * 4;
+    const g2 = ac.createGain(); g2.gain.value = 0.18; o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1 * vel, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); send(g, 0.4, musicBus); o.start(t); o2.start(t); o.stop(t + len + 0.05); o2.stop(t + len + 0.05);
+  }
+  function bassn(midi, t, len) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = mtof(midi - 12); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + len + 0.05); }
+  function shaker(t, v) { const s = ac.createBufferSource(); s.buffer = noiseBuf; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7000; const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03 * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(f); f.connect(g); g.connect(musicBus); s.start(t, Math.random()); s.stop(t + 0.1); }
+  function tick() {
+    if (!M.on || !ok()) return; const now = ac.currentTime; if (M.nextT < now) M.nextT = now + 0.08; const six = 60 / M.bpm / 2;
+    while (M.nextT < now + 0.5) {
+      const st = M.step, bar = Math.floor(st / 8) % 4, e = st % 8, ch = PROG[bar], t = M.nextT;
+      if (e === 0) bassn(ch[0], t, six * 6); if (e === 4 && M.mood) bassn(ch[0] + 7, t, six * 2);
+      if (e % 2 === 0) pluck(ch[1][(e / 2) % 3] + 12, t, 0.7, six * 2.4);
+      if (Math.random() < (M.mood ? 0.6 : 0.35)) pluck(PENT[(Math.random() * PENT.length) | 0], t + (Math.random() < 0.5 ? 0 : six / 2), 0.5, six * 3, 'sine');
+      if (M.mood) shaker(t, e % 2 ? 0.6 : 1); M.nextT += six; M.step++;
+    }
+  }
+  return {
+    unlock, get ready() { return ok(); }, sfx, noise, tone, rain,
+    musicStart() { if (M.on) return; M.on = true; M.nextT = 0; if (!M.timer) M.timer = setInterval(tick, 120); },
+    setMood(m) { M.mood = m; M.bpm = m ? 104 : 88; },
+    setMusic(on) { musicOn = on; if (musicBus) musicBus.gain.setTargetAtTime(on ? 0.5 * duck : 0, ac.currentTime, 0.1); }, get musicOn() { return musicOn; },
+    setVolume(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ac.currentTime, 0.05); },
+    setDuck(d) { duck = d; if (musicBus && ac) musicBus.gain.setTargetAtTime(musicOn ? 0.5 * d : 0, ac.currentTime, 0.15); },
+    suspend(s) { if (!ac) return; if (s) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); },
+  };
+})();
 
-  <script>
-    (() => {
-      'use strict';
+// ---------- STAGE: a wooden-toy diorama on a blue table (Three.js) ----------
+const Stage = (() => {
+  const S = { onsfx: null };
+  let renderer, cam, scene, canvas, W = 1, H = 1, hoverKey = null, T = 0, cur = -1;
+  const pickables = [], tws = [], labels = [], G = [], BASE = .8;
+  const ease = { out: t => 1 - Math.pow(1 - t, 3), back: t => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2), io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, lin: t => t };
+  function tw(o, k, to, dur, e, delay) { return new Promise(res => { tws.push({ o, k, to, dur: dur || .4, e: ease[e || 'out'], delay: delay || 0, t: 0, res, from: null }); }); }
+  const sfx = (k, v) => { if (S.onsfx) S.onsfx(k, v); };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const mc = {};
+  function M(c, r, m) { r = r == null ? .6 : r; m = m || 0; const k = c + '|' + r + '|' + m; return mc[k] || (mc[k] = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m })); }
+  const gc = {};
+  function rbox(w, h, d, col, b, mat) {
+    b = Math.min(b == null ? .07 : b, w / 2.3, h / 2.3, d / 2.3); const key = [w, h, d, b].join(',');
+    let g = gc[key];
+    if (!g) {
+      const ww = w - 2 * b, hh = h - 2 * b, x = -ww / 2, y = -hh / 2, r = Math.min(b * 1.4, ww / 2, hh / 2), sh = new THREE.Shape();
+      sh.moveTo(x + r, y); sh.lineTo(x + ww - r, y); sh.quadraticCurveTo(x + ww, y, x + ww, y + r); sh.lineTo(x + ww, y + hh - r); sh.quadraticCurveTo(x + ww, y + hh, x + ww - r, y + hh); sh.lineTo(x + r, y + hh); sh.quadraticCurveTo(x, y + hh, x, y + hh - r); sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y);
+      const dep = Math.max(.001, d - 2 * b); g = new THREE.ExtrudeGeometry(sh, { depth: dep, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2, curveSegments: 3 }); g.translate(0, 0, -dep / 2); gc[key] = g;
+    }
+    const m = new THREE.Mesh(g, mat || M(col)); m.castShadow = m.receiveShadow = true; return m;
+  }
+  function cyl(rt, rb, h, col, seg, mat) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 24), mat || M(col)); m.castShadow = m.receiveShadow = true; return m; }
+  function sph(r, col, mat, ws, hs) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, ws || 24, hs || 16), mat || M(col, .45)); m.castShadow = m.receiveShadow = true; return m; }
+  function cone(r, h, col, seg) { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg || 7), M(col, .7)); m.castShadow = m.receiveShadow = true; return m; }
+  function at(g, m, x, y, z) { m.position.set(x || 0, y || 0, z || 0); g.add(m); return m; }
+  function pk(mesh, key) { mesh.material = mesh.material.clone(); mesh.userData.key = key; mesh.userData.em = mesh.material.emissive ? mesh.material.emissive.clone() : null; mesh.userData.emi = mesh.material.emissiveIntensity; pickables.push(mesh); return mesh; }
+  function pkAll(g, key) { g.traverse(o => { if (o.isMesh) pk(o, key); }); return g; }
 
-      const SoundEngine = (() => {
-        let ctx = null, enabled = false;
-        function ensureCtx() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
-        function setEnabled(v) { enabled = Boolean(v); if (enabled) ensureCtx(); }
-        function isEnabled() { return enabled; }
-        function playClick(freq = 540) {
-          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
-          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.045, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.085);
-        }
-        function playChime(success = true) {
-          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
-          (success ? [523.25, 659.25, 783.99] : [240, 196]).forEach((f, idx) => {
-            const o = ac.createOscillator(), g = ac.createGain(), t0 = now + idx * 0.075;
-            o.type = success ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0);
-            g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
-            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
-          });
-        }
-        return { setEnabled, isEnabled, playClick, playChime };
-      })();
+  // ---- text labels drawn on canvas
+  function label(w, h, px, opt) {
+    opt = opt || {}; const c = document.createElement('canvas'); c.width = 512; c.height = Math.max(64, Math.round(512 * h / w)); const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4; tex.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+    const L = { mesh, text: '', color: opt.color || '#3a2410', bg: opt.bg !== false && !opt.nobg, set(txt, col) { L.text = txt; if (col) L.color = col; draw(); } };
+    function draw() {
+      const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); if (L.bg) { x.fillStyle = 'rgba(255,246,224,.94)'; x.strokeStyle = '#d39a55'; x.lineWidth = 8; const r = 34, p = 6; x.beginPath(); x.moveTo(p + r, p); x.arcTo(c.width - p, p, c.width - p, c.height - p, r); x.arcTo(c.width - p, c.height - p, p, c.height - p, r); x.arcTo(p, c.height - p, p, p, r); x.arcTo(p, p, c.width - p, p, r); x.closePath(); x.fill(); x.stroke(); } const lines = String(L.text).split('\n'); let size = Math.min(150, c.height / (lines.length * 1.25)) * px;
+      x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = L.color;
+      const fit = () => { x.font = size + 'px "Rammetto One","Cabin",sans-serif'; return Math.max(...lines.map(l => x.measureText(l).width)); };
+      while ((fit() > c.width * .86 || size * lines.length * 1.2 > c.height * .8) && size > 12) size -= 3; const lh = size * 1.18, y0 = c.height / 2 - (lines.length - 1) * lh / 2;
+      lines.forEach((l, i) => x.fillText(l, c.width / 2, y0 + i * lh)); tex.needsUpdate = true;
+    }
+    L.draw = draw; labels.push(L); return L;
+  }
+  function sign(text, w, h, px) {
+    const g = new THREE.Group(); at(g, rbox(w, h, .14, 0xf6e2b8, .05), 0, h / 2 + .55, 0); const L = label(w * .92, h * .86, px || 1, { nobg: true }); L.mesh.position.set(0, h / 2 + .55, .1); g.add(L.mesh); L.set(text);
+    [-1, 1].forEach(s => at(g, rbox(.14, .6, .14, 0xb97a3a, .03), s * (w / 2 - .25), .3, -.02)); g.userData.L = L; return g;
+  }
+  // ---- droplets
+  const NP = 240, PG = new THREE.SphereGeometry(.09, 8, 6), pim = new THREE.InstancedMesh(PG, new THREE.MeshStandardMaterial({ roughness: .25 }), NP), pcol = new THREE.Color(), P = [], dummy = new THREE.Object3D();
+  function spawn(x, y, z, vx, vy, vz, col, life, size) { for (let i = 0; i < NP; i++) { if (!P[i]) P[i] = { a: false }; if (!P[i].a) { Object.assign(P[i], { a: true, x, y, z, vx, vy, vz, life, max: life, size: size || 1 }); pim.setColorAt(i, pcol.set(col)); if (pim.instanceColor) pim.instanceColor.needsUpdate = true; return; } } }
+  function burst(x, y, z, n, col, sp, up) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = rnd(.3, 1) * (sp || 2.5); spawn(x, y, z, Math.cos(a) * s, rnd(.6, 1.2) * (up || 4), Math.sin(a) * s, col, rnd(.7, 1.3), rnd(.7, 1.3)); } }
+  function stepP(dt) {
+    for (let i = 0; i < NP; i++) { const p = P[i]; if (!p || !p.a) { dummy.scale.set(0, 0, 0); dummy.position.set(0, -9, 0); dummy.updateMatrix(); pim.setMatrixAt(i, dummy.matrix); continue; }
+      p.life -= dt; p.vy -= 9.5 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .04 || p.life <= 0) { p.a = false; dummy.scale.set(0, 0, 0); } else { const s = p.size * Math.min(1, p.life / .25); dummy.scale.set(s, s, s); }
+      dummy.position.set(p.x, p.y, p.z); dummy.updateMatrix(); pim.setMatrixAt(i, dummy.matrix); }
+    pim.instanceMatrix.needsUpdate = true;
+  }
 
-      const URL_PARAMS = new URLSearchParams(window.location.search);
-      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'ENV02').trim().toUpperCase();
-      const RAW_LEARNER = (URL_PARAMS.get('learnerId') || URL_PARAMS.get('userid') || (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') || '').trim();
-      const LEARNER_ID = RAW_LEARNER || 'guest';
-      const API_ENDPOINT = '/api/sheet';
-      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+  // ---- camera
+  const CP = { sx: 0, tx: 0, ty: .4, tz: .6, d: 21, pitch: .66, yaw: 0 }, VIEWS = [
+    { tx: -1.6, ty: .3, tz: 1.0, d: 16.5, pitch: .72, yaw: .05 }, { tx: 0, ty: 1.1, tz: 1.2, d: 18, pitch: .66, yaw: 0 },
+    { tx: 0, ty: 1.2, tz: 2.6, d: 17.5, pitch: .68, yaw: 0 }, { tx: 0, ty: .3, tz: .9, d: 17, pitch: .78, yaw: 0 }, { tx: 0, ty: 1, tz: 0, d: 14, pitch: .5, yaw: 0 }];
+  function applyCam() {
+    const a = W / H, dd = CP.d * (a < 1.6 ? Math.min(2.45, Math.pow(1.6 / a, .8)) : 1);
+    cam.position.set(CP.tx + Math.sin(CP.yaw) * Math.cos(CP.pitch) * dd, CP.ty + Math.sin(CP.pitch) * dd, CP.tz + Math.cos(CP.yaw) * Math.cos(CP.pitch) * dd); cam.lookAt(CP.tx, CP.ty, CP.tz);
+    if (a < 1) cam.setViewOffset(W, H, 0, H * .16, W, H); else if (CP.sx > .002) cam.setViewOffset(W, H, W * CP.sx, 0, W, H); else cam.clearViewOffset();
+  }
+  S.setShift = (v) => { if (W < 780) v = 0; tw(CP, 'sx', v, .5, 'io'); };
+  S.setCam = (i, fast) => { const v = VIEWS[i]; ['tx', 'ty', 'tz', 'd', 'pitch', 'yaw'].forEach(k => fast ? (CP[k] = v[k]) : tw(CP, k, v[k], 1.1, 'io')); };
 
-      const badgeEl = document.getElementById('passageBadge');
-      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Environment`;
+  // ===== SCENE 1: the crate of 40 drops =====
+  const s1 = S.s1 = { drops: [], fresh: -1 };
+  function globe(scale) {
+    const g = new THREE.Group(); at(g, cyl(.95, 1.1, .2, 0xc98b46, 24), 0, .1, 0); at(g, cyl(.12, .12, 1.2, 0xb97a3a, 12), 0, .75, 0);
+    const ball = new THREE.Group(); at(ball, sph(1.2, 0x3b8fe6, M(0x3b8fe6, .35)), 0, 0, 0);
+    [[.5, .6, .9, .7], [-.9, .1, .75, .55], [.1, -.6, .95, .5], [1.9, .4, .8, .45], [-2.4, -.5, .9, .35]].forEach(([th, ph, r, sz]) => { const b = sph(1, 0x58bf5f, M(0x58bf5f, .8), 10, 8); b.scale.set(sz * .9, sz * .75, sz * .22); const n = new THREE.Vector3(Math.cos(ph) * Math.cos(th), Math.sin(ph), Math.cos(ph) * Math.sin(th)); b.position.copy(n.clone().multiplyScalar(1.18)); b.lookAt(n.clone().multiplyScalar(3)); ball.add(b); });
+    ball.position.y = 1.75; ball.rotation.z = .4; g.add(ball); g.userData.ball = ball; g.scale.setScalar(scale || 1); return g;
+  }
+  function build1() {
+    const g = new THREE.Group(), GL1 = globe(1.15); GL1.position.set(-5.8, 0, -.2); g.add(GL1); g.userData.globe = GL1;
+    const cr = new THREE.Group(); cr.position.set(1.6, 0, .2); g.add(cr); at(cr, rbox(7.6, .3, 5, 0xe0a85f, .06), 0, .15, 0);
+    at(cr, rbox(7.9, .95, .32, 0xcf9650, .06), 0, .6, -2.55); at(cr, rbox(7.9, .5, .32, 0xcf9650, .06), 0, .4, 2.55); [-1, 1].forEach(s => at(cr, rbox(.32, .95, 5.2, 0xcf9650, .06), s * 3.9, .6, 0));
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 8; i++) {
+      const k = j * 8 + i, mat = new THREE.MeshStandardMaterial({ color: 0x2f6fd8, roughness: .15, metalness: .0, emissive: 0x000000 }), m = sph(.38, 0, mat, 24, 16);
+      m.position.set((i - 3.5) * .88 + rnd(-.04, .04), .3 + .38, (j - 2) * .88 + rnd(-.04, .04)); m.userData.base = m.position.clone(); m.userData.k = k; m.userData.ph = Math.random() * 6; cr.add(m); pk(m, 'd' + k); m.userData.em = mat.emissive.clone(); m.userData.emi = 0; s1.drops.push(m);
+    }
+    s1.fresh = (Math.random() * 40) | 0; s1.crate = cr; const f = s1.drops[s1.fresh]; f.material.color.set(0x8af3ff); f.material.emissive.set(0x1fd0ff); f.material.emissiveIntensity = .15; f.userData.emi = .15; f.userData.em = f.material.emissive.clone();
+    const sg = sign('40 drops = all the water on Earth\n1 drop = 2.5%', 6.4, 1.3, .9); sg.position.set(1.6, 0, 4.2); g.add(sg); return g;
+  }
+  s1.reset = () => { s1.tried = 0; s1.drops.forEach((m, i) => { if (i !== s1.fresh) { m.material.color.set(0x2f6fd8); m.userData.tried = false; } m.scale.setScalar(1); m.userData.found = false; }); };
+  s1.poke = (key) => {
+    const k = +key.slice(1), m = s1.drops[k]; if (!m) return null; const w = m.getWorldPosition(new THREE.Vector3());
+    if (k === s1.fresh) { m.userData.found = true; burst(w.x, w.y + .3, w.z, 36, 0xbff6ff, 3, 5); tw(m.scale, 'x', 1.5, .5, 'back'); tw(m.scale, 'y', 1.5, .5, 'back'); tw(m.scale, 'z', 1.5, .5, 'back'); m.material.emissiveIntensity = 1; m.userData.emi = 1; return 'fresh'; }
+    m.userData.tried = true; m.userData.shake = .45; burst(w.x, w.y, w.z, 7, 0xffffff, 1.3, 2); m.material.color.set(0x7d93b5); return 'salty';
+  };
+  s1.hint = () => { s1.drops[s1.fresh].userData.hint = 3.2; };
 
-      function saveSessionCache() { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ completedScenes: Array.from(state.completedScenes), passedCheckpoints: Array.from(state.passedCheckpoints), showVietnamese: state.showVietnamese })); } catch {} }
-      function hydrateFromSessionCache() {
-        try {
-          const raw = sessionStorage.getItem(CACHE_KEY); if (!raw) return false; const p = JSON.parse(raw);
-          if (Array.isArray(p.completedScenes)) p.completedScenes.forEach(id => state.completedScenes.add(String(id)));
-          if (Array.isArray(p.passedCheckpoints)) p.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
-          if (typeof p.showVietnamese === 'boolean') state.showVietnamese = p.showVietnamese;
-          return true;
-        } catch { return false; }
-      }
-      function unwrapProxyResponse(j) { return (j && j.mode === 'sheet' && j.data) ? j.data : j; }
-      function applyRemoteExperience(data) {
-        if (!data || typeof data !== 'object') return;
-        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
-        (data.sceneProgress || []).forEach(r => { if (String(r.Status || r.status || '').toLowerCase() === 'completed') state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, '')); });
-        (data.checkpointProgress || []).forEach(r => { const pv = r.Passed ?? r.passed; if (pv === true || String(pv).toUpperCase() === 'Y') state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, '')); });
-        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') state.showVietnamese = data.learnerPreferences.showVietnamese;
-        saveSessionCache(); syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons();
-      }
+  // ===== SCENE 2: three stores =====
+  const s2 = S.s2 = { bars: {}, well: 0 };
+  function build2() {
+    const g = new THREE.Group();
+    // ice mountain
+    const ice = new THREE.Group(); ice.position.set(-5.2, 0, -.3); g.add(ice);
+    at(ice, rbox(4.2, .35, 3.2, 0xdfeefa, .08), 0, .17, 0); const m1 = cone(2.0, 3.4, 0xeaf6ff, 6), m2 = cone(1.4, 2.5, 0xf8fdff, 6); at(ice, m1, -.5, 2, -.2); at(ice, m2, 1.0, 1.55, .4); at(ice, cone(.7, .8, 0xffffff, 6), -.5, 3.45, -.2);
+    [[-1.4, .6, 1.1], [1.6, .45, -.9], [0, .4, 1.4]].forEach(([x, y, z]) => { const c = rbox(.7, .6, .7, 0xbfe6ff, .1); c.rotation.y = rnd(0, 1); at(ice, c, x, y + .2, z); });
+    pkAll(ice, 'ice'); s2.ice = ice;
+    // ground cutaway
+    const gr = new THREE.Group(); gr.position.set(0, 0, -.2); g.add(gr);
+    at(gr, rbox(4.4, .34, 3.4, 0x58b85f, .08), 0, 2.05, 0); at(gr, rbox(4.4, .7, 3.4, 0x8a5a2b, .06), 0, 1.53, 0); at(gr, rbox(4.4, 1.5, 3.4, 0x9a9fa8, .06), 0, .75, 0);
+    [[-1.1, 1.0], [1.2, .9], [.1, 1.15]].forEach((p) => { const w = rbox(1.2, .46, 3.52, 0x39a6ff, .1, new THREE.MeshStandardMaterial({ color: 0x39a6ff, roughness: .2, transparent: true, opacity: .88, emissive: 0x0a3a80, emissiveIntensity: .0 })); at(gr, w, p[0], p[1], 0); (s2.pockets = s2.pockets || []).push(w); });
+    for (let i = 0; i < 6; i++) { const r = rbox(.5, .3, .1, 0x7c8089, .05); at(gr, r, rnd(-1.9, 1.9), rnd(.3, 1.4), 1.75); }
+    pkAll(gr, 'ground'); s2.ground = gr;
+    // drill
+    const dr = new THREE.Group(); dr.position.set(0, 0, 1.75); g.add(dr); at(dr, rbox(.28, 3.9, .28, 0xb97a3a, .05), -1.9, 1.95, 0); at(dr, rbox(.28, 3.9, .28, 0xb97a3a, .05), 1.9, 1.95, 0); at(dr, rbox(4.1, .3, .3, 0xb97a3a, .05), 0, 3.9, 0);
+    const pipe = new THREE.Group(); at(pipe, cyl(.14, .14, 3.4, 0xd7dbe0, 12), 0, 1.7, 0); const bit = cone(.2, .5, 0xe6a21a, 8); bit.rotation.x = Math.PI; at(pipe, bit, 0, -.25, 0); at(pipe, cyl(.3, .3, .2, 0xe6a21a, 12), 0, 3.4, 0);
+    for (let i = 0; i < 5; i++) { const r = cyl(.19, .19, .06, 0xb0b6bd, 12); at(pipe, r, 0, .3 + i * .5, 0); }
+    pipe.position.set(0, 3.5, 0); dr.add(pipe); s2.pipe = pipe; s2.drill = dr; s2.dtop = 3.5; s2.dbot = .55;
+    // river
+    const rv = new THREE.Group(); rv.position.set(5.2, 0, -.3); g.add(rv); at(rv, rbox(1.7, .3, 4.2, 0x58b85f, .08), -1.15, .15, 0); at(rv, rbox(1.7, .3, 4.2, 0x58b85f, .08), 1.15, .15, 0); const wtr = rbox(.7, .05, 4.2, 0x39a6ff, .02); at(rv, wtr, 0, .2, 0); at(rv, rbox(2.1, .1, .5, 0xc98b46, .04), 0, .5, .3); [-1, 1].forEach(s => at(rv, rbox(.1, .35, .5, 0xa8733a, .03), s * 1.0, .45, .3));
+    [[-1.4, 1.2], [1.3, -1], [1.5, 1.3]].forEach(([x, z]) => { const t = cone(.35, 1, 0x3c9a4c, 7); at(rv, t, x, .85, z); }); pkAll(rv, 'river'); s2.river = rv;
+    // measuring bars
+    [['ice', -5.2, 70, '70%', 0x7fd0ff], ['ground', 0, 30, '~30%', 0x4fb35e], ['river', 5.2, .3, '0.3%', 0xf2a52a]].forEach(([k, x, pct, txt, col]) => {
+      const b = new THREE.Group(); b.position.set(x, 0, 2.9 + (k === 'ground' ? .4 : 0)); g.add(b); at(b, rbox(3.8, .22, .5, 0xe0c9a0, .05), 0, .11, 0);
+      const f = rbox(1, .26, .4, col, .04); f.userData.full = Math.max(.012, pct / 100) * 3.6; f.scale.x = .001; f.position.set(-1.8, .15, 0); b.add(f); const L = label(2.4, .8, 1); L.mesh.position.set(0, .95, .1); L.mesh.rotation.x = -.35; b.add(L.mesh); L.set(txt, '#14304f'); L.mesh.visible = false; s2.bars[k] = { f, L, g: b };
+    });
+    return g;
+  }
+  s2.inspect = (k) => { const b = s2.bars[k]; if (!b || b.on) return; b.on = true; b.L.mesh.visible = true; const w = b.f.userData.full, f = b.f; f.geometry = f.geometry; tw(f.scale, 'x', w, .9, 'back'); tw(f.position, 'x', -1.8 + w / 2, .9, 'back'); b.L.mesh.scale.setScalar(.01); tw(b.L.mesh.scale, 'x', 1, .5, 'back'); tw(b.L.mesh.scale, 'y', 1, .5, 'back'); };
+  s2.setDrill = (t) => {
+    s2.pipe.position.y = s2.dtop + (s2.dbot - s2.dtop) * t; const reached = t >= .62; if (reached && !s2.reached) { s2.reached = true; const w = new THREE.Vector3(0, 2.3, 1.9).add(new THREE.Vector3(0, 0, 0)); s2.pockets.forEach(p => { p.userData.emi = .9; }); s2.gushT = 2.2; sfx('gush'); }
+    if (!reached) s2.reached = false; return reached;
+  };
+  s2.rattle = 0;
 
-      const ServerValidator = {
-        loadProgress() {
-          if (hydrateFromSessionCache()) { syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons(); }
-          (async () => {
-            try {
-              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
-              const res = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
-              const inner = unwrapProxyResponse(await res.json());
-              if (res.ok && inner && inner.success !== false && inner.data) { applyRemoteExperience(inner.data); return; }
-            } catch {}
-            try {
-              const bp = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
-              const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'getPassageExperience', ...bp, payload: bp }) });
-              const inner = unwrapProxyResponse(await res.json());
-              if (res.ok && inner && inner.success !== false && inner.data) applyRemoteExperience(inner.data);
-            } catch {}
-          })();
-        },
-        saveScene(id) {
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${id}`, status: 'completed' };
-          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload }) });
-        },
-        async validate(id, ans) {
-          const answer = Array.isArray(ans) ? ans.join(' | ') : String(ans);
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${id}`, answer };
-          const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload }) });
-          const inner = unwrapProxyResponse(await res.json());
-          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Validation failed.');
-          return inner.data;
-        },
-        completePassage() {
-          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
-          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'progress', ...payload, payload }) });
-        }
-      };
+  // ===== SCENE 3: Seattle vs Sahara =====
+  const s3 = S.s3 = { lv: { sea: 1, sah: 1 } };
+  function tower(x, key, col) {
+    const t = new THREE.Group(); t.position.set(x, 0, 3.9); [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]].forEach(([a, b]) => at(t, cyl(.07, .07, 1.2, 0xa8733a, 8), a, .6, b)); at(t, rbox(1.5, .14, 1.5, 0xb97a3a, .04), 0, 1.2, 0);
+    const glass = cyl(.78, .78, 1.6, 0xd8eeff, 28, new THREE.MeshStandardMaterial({ color: 0xd8eeff, roughness: .1, transparent: true, opacity: .28, depthWrite: false })); glass.castShadow = false; at(t, glass, 0, 2.07, 0);
+    const wat = cyl(.72, .72, 1.5, 0x2f9bff, 28, new THREE.MeshStandardMaterial({ color: 0x2f9bff, roughness: .2, transparent: true, opacity: .92 })); at(t, wat, 0, 2.0, 0); const lid = cyl(.84, .84, .12, 0xcf9650, 28); at(t, lid, 0, 2.93, 0);
+    const L = label(1.9, .7, 1); L.mesh.position.set(0, 3.95, .2); L.mesh.rotation.x = -.35; t.add(L.mesh); L.set('OK', '#2f7a2a');
+    t.userData.wat = wat; t.userData.L = L; pkAll(t, key); return t;
+  }
+  function build3() {
+    const g = new THREE.Group();
+    // Seattle
+    const se = new THREE.Group(); se.position.set(-4.4, 0, -.6); g.add(se); at(se, cyl(2.6, 2.75, .4, 0x58b85f, 32), 0, .2, 0); const hill = sph(1.9, 0x6cc46e, M(0x6cc46e, .8), 24, 12); hill.scale.set(1.2, .5, 1); at(se, hill, 0, .4, -.2);
+    [[-1.4, .5], [-.6, -.9], [1.3, -.3], [.6, .9], [-1.9, -.5], [1.7, .8]].forEach(([x, z]) => { const t = new THREE.Group(); at(t, cyl(.1, .1, .4, 0x8a5a2b, 6), 0, .2, 0); at(t, cone(.5, .8, 0x2f8f4e, 7), 0, .8, 0); at(t, cone(.38, .7, 0x3a9f5a, 7), 0, 1.3, 0); at(se, t, x, .35, z); });
+    const rv = rbox(.55, .05, 3.6, 0x39a6ff, .02); rv.rotation.y = .5; at(se, rv, .1, .56, .6);
+    const cl = new THREE.Group(); [[0, 0, 0, .75], [.8, -.15, 0, .6], [-.8, -.1, .1, .6], [.3, .25, 0, .55]].forEach(([x, y, z, r]) => at(cl, sph(r, 0xffffff, M(0xf4f8ff, .9), 14, 10), x, y, z)); cl.position.set(0, 3.9, -.2); se.add(cl); s3.cloud = cl; s3.sePos = new THREE.Vector3(-4.4, 3.4, -.8);
+    pkAll(se, 'sea'); s3.sea = se;
+    // Sahara
+    const sa = new THREE.Group(); sa.position.set(4.4, 0, -.6); g.add(sa); at(sa, cyl(2.6, 2.75, .4, 0xf0c37a, 32), 0, .2, 0);
+    [[-.6, 0, .7, 1.6, .9], [1.0, .3, .5, 1.2, .7], [-1.5, .9, .4, 1.0, .6]].forEach(([x, z, h, a, b]) => { const d = sph(1, 0xf3cb86, M(0xf3cb86, .95), 20, 10); d.scale.set(a, h, b * 1.2); at(sa, d, x, .38, z); });
+    for (let i = 0; i < 9; i++) { const c = rbox(rnd(.3, .6), .03, .05, 0xb98542, .01); c.rotation.y = rnd(0, 3); at(sa, c, rnd(-2, 2), .41, rnd(.7, 1.8)); }
+    const pm = new THREE.Group(); const tr = cyl(.1, .16, 1.7, 0x8a5a2b, 8); tr.rotation.z = .15; at(pm, tr, 0, .85, 0); for (let i = 0; i < 6; i++) { const l = sph(1, 0x3c9a4c, M(0x3c9a4c, .7), 8, 6); l.scale.set(.8, .08, .22); l.position.set(Math.cos(i) * .6 + .25, 1.75, Math.sin(i) * .6); l.rotation.y = -i; l.rotation.z = -.35; pm.add(l); } at(sa, pm, -1.2, .4, .2);
+    const sun = sph(.6, 0xffd23a, new THREE.MeshStandardMaterial({ color: 0xffd23a, emissive: 0xffa800, emissiveIntensity: .9, roughness: .4 })); sun.position.set(.4, 4.1, -.6); sa.add(sun); s3.sun = sun; pkAll(sa, 'sah'); s3.sah = sa;
+    s3.tSea = tower(-4.4, 'sea'); s3.tSah = tower(4.4, 'sah'); g.add(s3.tSea); g.add(s3.tSah);
+    // household bar
+    const hb = new THREE.Group(); hb.position.set(0, 0, 6.0); g.add(hb); at(hb, rbox(9.6, .22, .6, 0xe0c9a0, .05), 0, .11, 0); const hf = rbox(1, .26, .46, 0xf2a52a, .04); hf.scale.x = .001; hf.position.set(-4.5, .15, 0); hb.add(hf); s3.hf = hf;
+    const hl = label(5, .8, 1); hl.mesh.position.set(0, .8, .1); hl.mesh.rotation.x = -.35; hb.add(hl.mesh); hl.set('Households: only 8%', '#14304f'); hl.mesh.visible = false; s3.hl = hl; return g;
+  }
+  s3.household = () => { s3.hl.mesh.visible = true; const w = 9 * .08; tw(s3.hf.scale, 'x', w, 1, 'back'); tw(s3.hf.position, 'x', -4.5 + w / 2, 1, 'back'); };
+  s3.setDemand = (d) => {
+    const lv = { sea: Math.min(1, Math.max(.05, 4 / (d * 1.3))), sah: Math.min(1, Math.max(.05, .7 / (d * 1.3))) };
+    [['sea', s3.tSea], ['sah', s3.tSah]].forEach(([k, t]) => { const l = lv[k], w = t.userData.wat; w.scale.y = l; w.position.y = 1.27 + 1.5 * l / 2; w.material.color.set(l > .3 ? 0x2f9bff : 0x9a7a4a); const L = t.userData.L; if (l > .6) L.set('OK', '#2f7a2a'); else if (l > .3) L.set('Tight', '#c47a0a'); else L.set('WATER\nSTRESS!', '#c8321e'); });
+    s3.lv = lv; return lv;
+  };
+  s3.pulse = (k) => { const g = k === 'sea' ? s3.sea : s3.sah; tw(g.scale, 'y', 1.12, .12, 'out').then(() => tw(g.scale, 'y', 1, .3, 'back')); };
 
-      const CONCEPTS = {
-        freshwater: { id: 'ENV02-1', word: 'Freshwater', pos: 'n.', en: 'Water containing very little dissolved salt, suitable for many human and ecological uses.', vi: 'Nước ngọt, loại nước có hàm lượng muối hòa tan thấp, phục vụ nhiều nhu cầu của con người và hệ sinh thái.', ex: '"97.5% of all water is salty ocean."' },
-        'ice cap': { id: 'ENV02-2', word: 'Ice cap', pos: 'n.', en: 'A large permanent layer of ice covering an extensive area of land.', vi: 'Chỏm băng, lớp băng lớn tồn tại lâu dài bao phủ một vùng đất rộng.', ex: '"Up to 70% of Earth\'s fresh water is locked away in polar ice caps and glaciers."' },
-        groundwater: { id: 'ENV02-3', word: 'Groundwater', pos: 'n.', en: "Water stored beneath Earth's surface in soil and rock formations.", vi: 'Nước ngầm, nước được lưu trữ dưới bề mặt Trái Đất trong đất và các cấu trúc đá.', ex: '"Nearly 30% of fresh water rests underground in rock crevices and deep caverns."' },
-        'water stress': { id: 'ENV02-4', word: 'Water stress', pos: 'n.', en: 'A condition in which water demand is high relative to the available freshwater resources.', vi: 'Căng thẳng nguồn nước, tình trạng nhu cầu sử dụng nước cao so với lượng nước ngọt sẵn có.', ex: '"Water stress is always local: Seattle is not the Sahara."' },
-        industrialization: { id: 'ENV02-5', word: 'Industrialization', pos: 'n.', en: 'The development and expansion of industries within an economy or region.', vi: 'Công nghiệp hóa, quá trình phát triển và mở rộng các ngành công nghiệp trong nền kinh tế hoặc khu vực.', ex: '"Population growth and industrialization sent freshwater demand soaring."' },
-        'meat-heavy diet': { id: 'ENV02-6', word: 'Meat-heavy diet', pos: 'n. phrase', en: 'A diet in which meat makes up a large proportion of the food consumed.', vi: 'Chế độ ăn nhiều thịt, chế độ ăn có tỷ trọng thịt cao trong tổng lượng thực phẩm tiêu thụ.', ex: '"Rising wealth increases meat-heavy diets that require far more water to produce."' }
-      };
+  // ===== SCENE 4: the water budget board =====
+  const s4 = S.s4 = { blocks: [], sel: null, drops: { veg: [], meat: [] } };
+  function drop(col) { const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: col || 0x3aa6ff, roughness: .15, emissive: 0x0a4a9a, emissiveIntensity: .35 }); const b = new THREE.Mesh(new THREE.SphereGeometry(.26, 16, 12), m); b.castShadow = true; g.add(b); const c = new THREE.Mesh(new THREE.ConeGeometry(.2, .42, 14), m); c.position.y = .34; c.castShadow = true; g.add(c); return g; }
+  function build4() {
+    const g = new THREE.Group(), bd = new THREE.Group(); bd.position.set(0, 0, .2); g.add(bd); at(bd, rbox(7, .3, 7, 0xe0a85f, .08), 0, .15, 0);
+    for (let k = 0; k < 100; k++) { const r = (k / 10) | 0, c = k % 10, grp = k < 70 ? 'agri' : k < 92 ? 'ind' : 'home', col = grp === 'agri' ? 0x58bf5f : grp === 'ind' ? 0x3b8fe6 : 0xf2a52a;
+      const b = rbox(.56, .34, .56, col, .06); b.position.set((c - 4.5) * .64, .47, (r - 4.5) * .64); b.userData.grp = grp; b.userData.y0 = .47; bd.add(b); s4.blocks.push(b); pk(b, 'g_' + grp); }
+    const L = label(5.2, .9, 1); L.mesh.position.set(0, .75, 3.9); L.mesh.rotation.x = -1.1; bd.add(L.mesh); L.set('100 blocks = all freshwater use', '#14304f'); s4.lab = L; s4.label = L;
+    [['veg', -5.2], ['meat', 5.2]].forEach(([k, x]) => {
+      const p = new THREE.Group(); p.position.set(x, 0, 1.2); g.add(p); at(p, cyl(1.5, 1.35, .2, 0xffffff, 32), 0, .1, 0);
+      if (k === 'veg') { [[0, 0], [.6, .3], [-.5, .5], [-.2, -.6], [.7, -.5]].forEach(([a, b], i) => { const s = sph(.38, 0, M(i % 2 ? 0x5cc46a : 0x86d86e, .8), 12, 8); s.scale.y = .8; at(p, s, a, .45, b); }); at(p, sph(.3, 0xe8553a, M(0xe8553a, .5)), -.6, .5, -.2); }
+      else { const st = cyl(.9, .9, .3, 0x8a4a2a, 20); st.scale.z = .75; at(p, st, 0, .35, .1); const bn = cyl(.1, .1, .8, 0xf1e6cf, 8); bn.rotation.z = 1.5; at(p, bn, 1.0, .45, .1); [[.3, -.1], [-.4, .3]].forEach(([a, b]) => at(p, sph(.3, 0xd2433a, M(0xd2433a, .5)), a, .6, b)); }
+      const gz = label(2.6, .7, 1); gz.mesh.position.set(0, 4.7, 0); gz.mesh.rotation.x = -.3; p.add(gz.mesh); gz.set(k === 'veg' ? 'Plant-based plate' : 'Meat-heavy plate', k === 'veg' ? '#2f7a2a' : '#a8321e'); gz.mesh.visible = false; s4['L_' + k] = gz;
+      pkAll(p, 'plate_' + k); s4['p_' + k] = p;
+    });
+    return g;
+  }
+  s4.select = (grp) => { s4.sel = grp; s4.blocks.forEach(b => { const on = b.userData.grp === grp; b.userData.tgt = on ? 1 : 0; }); };
+  s4.serve = (k) => {
+    const p = s4['p_' + k], n = k === 'veg' ? 3 : 9, arr = s4.drops[k]; s4['L_' + k].mesh.visible = true; if (arr.length) return; const cols = Math.ceil(Math.sqrt(n));
+    for (let i = 0; i < n; i++) { const d = drop(); const gx = (i % cols - (cols - 1) / 2) * .58, gz = (((i / cols) | 0) - (cols - 1) / 2) * .58, lv = 1.3 + (((i / (cols * cols)) | 0)) * .6; d.position.set(gx, 3 + i * .0, gz); d.scale.setScalar(.001); p.add(d); arr.push(d); tw(d.scale, 'x', 1, .45, 'back', i * .12); tw(d.scale, 'y', 1, .45, 'back', i * .12); tw(d.scale, 'z', 1, .45, 'back', i * .12); tw(d.position, 'y', 1.3 + ((i / cols) | 0) * .0 + 0.0, .5, 'out', i * .12); setTimeout(() => sfx('plop', i / n), 120 * i + 60); }
+  };
+  s4.reset = () => { ['veg', 'meat'].forEach(k => { s4.drops[k].forEach(d => d.parent && d.parent.remove(d)); s4.drops[k] = []; s4['L_' + k].mesh.visible = false; }); s4.select(null); };
 
-      const SLIDES = [
-        { id: 'S1', order: 1, title: 'Surrounded by Water We Cannot Drink' },
-        { id: 'S2', order: 2, title: 'Frozen Giants and Hidden Underground Stores' },
-        { id: 'S3', order: 3, title: 'A Global Issue That Lives Locally' },
-        { id: 'S4', order: 4, title: 'The Hidden Water Behind Food and Goods' }
-      ];
+  // ===== REVIEW: a podium with the globe =====
+  function buildR() { const g = new THREE.Group(), gl = globe(1.5); gl.position.set(0, .9, 0); g.add(gl); g.userData.globe = gl; at(g, cyl(2.6, 2.8, .9, 0xe0a85f, 32), 0, .45, 0); gl.position.y = .9; return g; }
 
-      const CHECKPOINTS = [
-        { id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ', question: 'Out of all water on Earth, how much is fresh water rather than salty ocean?', options: [{ key: 'A', label: 'A. About 70%' }, { key: 'B', label: 'B. About 30%' }, { key: 'C', label: 'C. Only 2.5%' }, { key: 'D', label: 'D. Just 0.3%' }] },
-        { id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ', question: 'Which source holds far more accessible liquid fresh water for human societies: visible rivers and lakes, or underground groundwater?', options: [{ key: 'A', label: 'A. Rivers and lakes (70% of fresh water)' }, { key: 'B', label: 'B. Groundwater (nearly 30% of fresh water, versus just 0.3% in rivers and lakes)' }, { key: 'C', label: 'C. Both hold equal 50% shares' }, { key: 'D', label: 'D. Polar ice caps supply most daily tap water' }] },
-        { id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ', question: 'Which sector consumes roughly 70% of global fresh water?', options: [{ key: 'A', label: 'A. Household cooking, bathing, and drinking' }, { key: 'B', label: 'B. Microchip and paper factories' }, { key: 'C', label: 'C. Agriculture and food production' }, { key: 'D', label: 'D. Ocean desalination plants' }] },
-        { id: 'CP4', afterSceneId: 'S4', order: 4, type: 'MCQ', question: "What if the world ran out of drinkable water tomorrow?—what does freshwater's journey teach us about preventing a crisis?", options: [{ key: 'A', label: 'A. Turning off bathroom taps alone saves 70% of global water' }, { key: 'B', label: 'B. Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial, and local groundwater management' }, { key: 'C', label: "C. Rivers hold nearly all of Earth's fresh water, so underground rock doesn't matter" }, { key: 'D', label: 'D. Every region on Earth has the exact same local water supply' }] }
-      ];
+  // ---- public ----
+  S.init = (cv) => {
+    canvas = cv; renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(0x000000, 0);
+    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x9fd8ff, 34, 70); cam = new THREE.PerspectiveCamera(36, 1, .5, 120);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x7fb6e6, 1.0)); const sun = new THREE.DirectionalLight(0xfff1d0, 2.1); sun.position.set(-7, 14, 8); sun.castShadow = true; sun.shadow.mapSize.set(/[?&]test/.test(location.search) ? 1024 : 2048, /[?&]test/.test(location.search) ? 1024 : 2048); const sc = sun.shadow.camera; sc.left = -15; sc.right = 15; sc.top = 12; sc.bottom = -12; sc.near = 1; sc.far = 40; sun.shadow.bias = -.0004; sun.shadow.radius = 3; scene.add(sun);
+    const tb = new THREE.Group(); at(tb, rbox(90, 1, 60, 0x4ea6e4, .3), 0, -.5, 0); for (let i = -22; i <= 22; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(.05, 60), new THREE.MeshBasicMaterial({ color: 0x3b8fd0 })); p.rotation.x = -Math.PI / 2; p.position.set(i * 2, .005, 0); tb.add(p); } scene.add(tb); tb.children[0].receiveShadow = true;
+    scene.add(pim); [build1(), build2(), build3(), build4(), buildR()].forEach(g => { g.visible = false; scene.add(g); G.push(g); });
+    s3.setDemand(1); S.resize(); s1.reset(); S.show(0, true);
+  };
+  S.resize = () => { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); applyCam(); };
+  S.show = (i, fast) => { cur = i; G.forEach((g, k) => { g.visible = k === i; }); const g = G[i]; if (g) { g.scale.setScalar(.6); tw(g.scale, 'x', BASE, .6, 'back'); tw(g.scale, 'y', BASE, .6, 'back'); tw(g.scale, 'z', BASE, .6, 'back'); } S.setCam(i, fast); if (i === 0) s1.reset(); if (i === 3) s4.reset(); if (i === 2) { s3.setDemand(1); } if (i === 1) { s2.setDrill(0); Object.values(s2.bars).forEach(b => { b.on = false; b.L.mesh.visible = false; b.f.scale.x = .001; }); s2.pockets.forEach(p => p.userData.emi = 0); s2.reached = false; } };
+  const isVis = (o) => { while (o) { if (!o.visible) return false; o = o.parent; } return true; };
+  const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
+  S.pickAt = (x, y) => { const r = canvas.getBoundingClientRect(); mv.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(mv, cam); const hit = ray.intersectObjects(pickables.filter(isVis), false)[0]; return hit ? hit.object.userData.key : null; };
+  S.setHover = (k) => { hoverKey = k; };
+  S.pulseKey = (k) => { pickables.forEach(m => { if (m.userData.key === k && isVis(m)) { m.userData.flash = .35; } }); };
+  S.confetti = () => { for (let i = 0; i < 90; i++) setTimeout(() => spawn(rnd(-4, 4), rnd(4, 7), rnd(-2, 2), rnd(-1, 1), rnd(0, 2), rnd(-1, 1), [0xffd36b, 0x4fb35e, 0x3b8fe6, 0xf2a52a, 0xff7a8a][i % 5], rnd(1.4, 2.4), 1.2), i * 22); };
+  S.splashAt = (x, y, z, n, col) => burst(x, y, z, n, col || 0x8fd4ff);
+  S.frame = (dt) => {
+    T += dt; for (let i = tws.length - 1; i >= 0; i--) { const w = tws[i]; w.t += dt; if (w.t < w.delay) continue; if (w.from === null) w.from = w.o[w.k]; const u = Math.min(1, (w.t - w.delay) / w.dur); w.o[w.k] = w.from + (w.to - w.from) * w.e(u); if (u >= 1) { tws.splice(i, 1); w.res(); } }
+    applyCam();
+    const ball0 = G[0].userData.globe.userData.ball; ball0.rotation.y += dt * .5; G[4].userData.globe.userData.ball.rotation.y += dt * .6;
+    // hover / flash / shake
+    pickables.forEach(m => { const u = m.userData; if (!u.em) return; let e = u.emi || 0, hov = hoverKey === u.key; if (u.flash > 0) { u.flash -= dt; hov = true; } if (u.hint > 0) { u.hint -= dt; e = Math.max(e, .5 + .5 * Math.sin(T * 9)); }
+      if (u.em.getHex() === 0) { if (hov) { m.material.emissive.set(0x666666); e = Math.max(e, .38); } else m.material.emissive.set(0x000000); } else if (hov) e = Math.max(e, .5); m.material.emissiveIntensity = e; });
+    if (cur === 0) s1.drops.forEach((m, i) => { const b = m.userData.base; m.position.y = b.y + Math.sin(T * 1.6 + m.userData.ph) * .012; if (m.userData.shake > 0) { m.userData.shake -= dt; m.position.x = b.x + Math.sin(T * 60) * .06 * m.userData.shake * 2; } else m.position.x = b.x; if (m.userData.found) m.position.y = b.y + .15 + Math.sin(T * 5) * .08; });
+    if (cur === 1 && s2.gushT > 0) { s2.gushT -= dt; for (let i = 0; i < 3; i++) spawn(rnd(-.15, .15), 3.9, 1.9 + rnd(-.1, .1), rnd(-.5, .5), rnd(6, 8.5), rnd(-.3, .3), 0x5cb8ff, rnd(.8, 1.2), 1); }
+    if (cur === 2) { s3.sun.rotation.y += dt; s3.cloud.position.x = Math.sin(T * .4) * .25; if (Math.random() < dt * 22) spawn(s3.sePos.x + rnd(-1.1, 1.1), 3.5, s3.sePos.z + rnd(-.4, .4), 0, rnd(-3, -1), 0, 0x6ab8ff, 1.1, .55); }
+    if (cur === 3) s4.blocks.forEach(b => { const t = b.userData.tgt || 0, ty = b.userData.y0 + t * (.35 + .08 * Math.sin(T * 4)); b.position.y += (ty - b.position.y) * Math.min(1, dt * 10); b.material.emissiveIntensity = 0; });
+    stepP(dt); renderer.render(scene, cam);
+  };
+  S.fontsReady = () => labels.forEach(l => l.draw());
+  S.S = S; S.sfx = sfx; S.tw = tw; S.get = () => ({ cam, CP, cur });
+  return S;
+})();
 
-      const state = {
-        currentIndex: 0, completedScenes: new Set(), passedCheckpoints: new Set(), showVietnamese: false, drawerOpen: false, activePopoverKey: null,
-        s1Slice: 'fresh', s2Store: 'ground', s3Region: 'sahara', s4Sector: 'agri',
-        activeCheckpoint: null, selectedAnswer: null
-      };
+// ---------- LESSON: captions, interactions, scenes, review ----------
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const PASSAGE = (Q.get('passage') || 'ENV02').toUpperCase();
+const TESTMODE = Q.has('test');
+const FAST = TESTMODE && Q.has('fast') ? 25 : 1;
+const GL = {
+  'freshwater': { w: 'Freshwater', ipa: '/ˈfreʃwɔːtə/', pos: 'n.', en: 'Water containing very little dissolved salt, suitable for many human and ecological uses.', vi: 'Nước ngọt, loại nước có hàm lượng muối hòa tan thấp, phục vụ nhiều nhu cầu của con người và hệ sinh thái.', ex: '97.5% of all water is salty ocean.' },
+  'ice cap': { w: 'Ice cap', ipa: '/ˈaɪs kæp/', pos: 'n.', en: 'A large permanent layer of ice covering an extensive area of land.', vi: 'Chỏm băng, lớp băng lớn tồn tại lâu dài bao phủ một vùng đất rộng.', ex: 'Up to 70% of Earth’s fresh water is locked away in polar ice caps and glaciers.' },
+  'groundwater': { w: 'Groundwater', ipa: '/ˈɡraʊndwɔːtə/', pos: 'n.', en: 'Water stored beneath Earth’s surface in soil and rock formations.', vi: 'Nước ngầm, nước được lưu trữ dưới bề mặt Trái Đất trong đất và các cấu trúc đá.', ex: 'Nearly 30% of fresh water rests underground in rock crevices and deep caverns.' },
+  'water stress': { w: 'Water stress', ipa: '/ˈwɔːtə stres/', pos: 'n.', en: 'A condition in which water demand is high relative to the available freshwater resources.', vi: 'Căng thẳng nguồn nước, tình trạng nhu cầu sử dụng nước cao so với lượng nước ngọt sẵn có.', ex: 'Water stress is always local: Seattle is not the Sahara.' },
+  'industrialization': { w: 'Industrialization', ipa: '/ɪnˌdʌstriəlaɪˈzeɪʃn/', pos: 'n.', en: 'The development and expansion of industries within an economy or region.', vi: 'Công nghiệp hóa, quá trình phát triển và mở rộng các ngành công nghiệp trong nền kinh tế hoặc khu vực.', ex: 'Population growth and industrialization sent freshwater demand soaring.' },
+  'meat-heavy diet': { w: 'Meat-heavy diet', ipa: '/miːt ˈhevi ˈdaɪət/', pos: 'n. phrase', en: 'A diet in which meat makes up a large proportion of the food consumed.', vi: 'Chế độ ăn nhiều thịt, chế độ ăn có tỷ trọng thịt cao trong tổng lượng thực phẩm tiêu thụ.', ex: 'Rising wealth increases meat-heavy diets that require far more water to produce.' },
+};
+const WORDS = Object.keys(GL);
+const Run = { paused: false, held: false, timers: [], tok: 0, scene: -1, narrate: false, vi: false };
+const CANCEL = { cancel: true };
+const Score = { ok: 0, total: 0 };
+const Act = { cur: null };
+let last = 0, toastT = 0;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2800); }
+function sleep(sec) { return new Promise(res => Run.timers.push({ left: sec, res })); }
+function raw(ms) { return new Promise(r => setTimeout(r, ms)); }
+function guardFor(t) { return (p) => Promise.resolve(p).then(v => { if (t !== Run.tok) throw CANCEL; return v; }); }
+function speak(text, rate) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate || 0.92; speechSynthesis.speak(u); } catch (e) {} }
 
-      const dom = {
-        overallProgressFill: document.getElementById('overallProgressFill'), overallProgressText: document.getElementById('overallProgressText'),
-        toggleSoundBtn: document.getElementById('toggleSoundBtn'), toggleViBtn: document.getElementById('toggleViBtn'), toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
-        presentationStage: document.getElementById('presentationStage'), drawerBackdrop: document.getElementById('drawerBackdrop'),
-        explorationDrawer: document.getElementById('explorationDrawer'), closeDrawerBtn: document.getElementById('closeDrawerBtn'), drawerConceptList: document.getElementById('drawerConceptList'),
-        conceptPopover: document.getElementById('conceptPopover'), popoverId: document.getElementById('popoverId'), popoverWord: document.getElementById('popoverWord'),
-        popoverPos: document.getElementById('popoverPos'), popoverEn: document.getElementById('popoverEn'), popoverVi: document.getElementById('popoverVi'), popoverEx: document.getElementById('popoverEx'),
-        closePopoverBtn: document.getElementById('closePopoverBtn'), slideTimeline: document.getElementById('slideTimeline'), prevSlideBtn: document.getElementById('prevSlideBtn'), nextSlideBtn: document.getElementById('nextSlideBtn'),
-        checkpointBackdrop: document.getElementById('checkpointBackdrop'), checkpointBadge: document.getElementById('checkpointBadge'), checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
-        checkpointQuestion: document.getElementById('checkpointQuestion'), checkpointInputArea: document.getElementById('checkpointInputArea'), checkpointFeedback: document.getElementById('checkpointFeedback'),
-        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'), submitCheckpointBtn: document.getElementById('submitCheckpointBtn'), continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
-      };
+// ---------- captions ----------
+const WD = 0.28; const Cap = { n: 0, t: 0, run: false, res: null, dwell: 1, spans: [] };
+function markup(src) {
+  const frag = document.createDocumentFragment(); let n = 0;
+  src.split(/(\{[^}]+\})/).forEach(tok => { if (!tok) return; const gold = tok[0] === '{'; let txt = tok, key = null; if (gold) { const p = tok.slice(1, -1).split('|'); txt = p[0]; key = (p[1] || p[0]).toLowerCase(); }
+    txt.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(' ')); return; } const s = document.createElement('span'); s.className = 'w' + (gold ? ' g' : ''); s.textContent = w; if (gold) s.dataset.k = key; frag.appendChild(s); n++; }); });
+  return { frag, n };
+}
+function say(en, vi) {
+  const el = $('capEn'), m = markup(en); el.innerHTML = ''; el.appendChild(m.frag); Cap.spans = [...el.querySelectorAll('.w')]; Cap.n = m.n; Cap.t = 0; Cap.dwell = 1.0 + m.n * 0.05;
+  $('capVi').textContent = vi || ''; $('capVi').hidden = !Run.vi || !vi; $('cap').classList.remove('off'); if (Run.narrate) speak(en.replace(/\{([^}|]+)(\|[^}]*)?\}/g, '$1'));
+  return new Promise(res => { Cap.res = res; Cap.run = true; });
+}
+function hideCap() { $('cap').classList.add('off'); Cap.run = false; }
+function updateCap(dt) { if (!Cap.run || Run.paused || Run.held) return; Cap.t += dt; const shown = Math.min(Cap.n, Math.floor(Cap.t / WD) + 1); for (let i = 0; i < shown; i++) Cap.spans[i].classList.add('on'); if (Cap.t > Cap.n * WD + Cap.dwell) { Cap.run = false; Cap.res(); } }
+const tip = $('tip'); let tipOff = 0;
+function showTip(el) {
+  const g = GL[el.dataset.k]; if (!g) return; clearTimeout(tipOff); Run.held = true; document.querySelectorAll('.g.act').forEach(x => x.classList.remove('act')); el.classList.add('act');
+  tip.innerHTML = '<b>' + g.w + '</b> <i>' + g.ipa + ' · ' + g.pos + '</i><div class="vi">🇻🇳 ' + g.vi + '</div><div class="df">' + g.en + '</div><div class="ex">“' + g.ex + '”</div>';
+  const r = el.getBoundingClientRect(); tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px'; tip.style.top = Math.max(8, r.top - th - 12) + 'px';
+}
+function hideTip() { tipOff = setTimeout(() => { tip.classList.remove('on'); Run.held = false; document.querySelectorAll('.g.act').forEach(x => x.classList.remove('act')); }, 140); }
+document.addEventListener('pointerover', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g && e.pointerType !== 'touch') showTip(g); });
+document.addEventListener('pointerout', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g && e.pointerType !== 'touch') hideTip(); });
+document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g) { if (g.classList.contains('act') && e.pointerType === 'touch') hideTip(); else showTip(g); speak(GL[g.dataset.k].w, 0.8); } else if (!e.target.closest('#tip') && tip.classList.contains('on') && e.pointerType === 'touch') hideTip(); });
 
-      function term(key, label) { return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`; }
-      function syncViButtonUI() {
-        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
-        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
-        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
-        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
-      }
-      function openConceptPopover(key, anchorEl) {
-        const data = CONCEPTS[key]; if (!data) return;
-        state.activePopoverKey = key; SoundEngine.playClick(620);
-        dom.popoverId.textContent = data.id; dom.popoverWord.textContent = data.word; dom.popoverPos.textContent = data.pos; dom.popoverEn.textContent = data.en; dom.popoverEx.textContent = data.ex;
-        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); } else dom.popoverVi.classList.add('hidden');
-        dom.conceptPopover.classList.remove('hidden');
-        const rect = anchorEl.getBoundingClientRect(); const popW = dom.conceptPopover.offsetWidth || 300; const popH = dom.conceptPopover.offsetHeight || 160;
-        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
-        let top = rect.bottom + 8; if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
-        dom.conceptPopover.style.left = `${left}px`; dom.conceptPopover.style.top = `${top}px`;
-      }
-      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
-      function renderDrawerConcepts() {
-        dom.drawerConceptList.innerHTML = '';
-        Object.values(CONCEPTS).forEach(c => {
-          const li = document.createElement('li'); li.className = 'py-3 first:pt-0 last:pb-0';
-          li.innerHTML = `<div class="flex flex-wrap items-baseline gap-2 mb-1"><span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span><span class="font-bold text-amber-300 text-sm">${c.word}</span><span class="text-xs text-sky-300">${c.pos}</span></div><p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}<p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>`;
-          dom.drawerConceptList.appendChild(li);
-        });
-      }
-      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
-      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
-      function canNavigateTo(targetIdx) {
-        if (targetIdx <= state.currentIndex) return true;
-        for (let i = 0; i < targetIdx; i++) { const sc = SLIDES[i]; if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false; }
-        return true;
-      }
-      function updateProgress() {
-        const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100));
-        dom.overallProgressFill.style.width = `${pct}%`; dom.overallProgressText.textContent = `${pct}%`;
-      }
-      function notifyLessonCompleted() {
-        ServerValidator.completePassage().catch(() => {});
-        if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin);
-      }
+// ---------- stage input ----------
+const cv = $('gl'); let hoverT = 0;
+cv.addEventListener('pointermove', (e) => { const n = performance.now(); if (n - hoverT < 40) return; hoverT = n; const k = Stage.pickAt(e.clientX, e.clientY); Stage.setHover(k); cv.classList.toggle('hand', !!k); });
+cv.addEventListener('pointerleave', () => Stage.setHover(null));
+cv.addEventListener('pointerup', (e) => { Snd.unlock(); const k = Stage.pickAt(e.clientX, e.clientY); if (k) { Stage.pulseKey(k); if (!/^d\d/.test(k)) Snd.sfx.clack(); if (Act.cur && Act.cur.onPick) Act.cur.onPick(k); } });
 
-      function renderSlide(animate = true) {
-        closeConceptPopover();
-        const slide = SLIDES[state.currentIndex];
-        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
-        if (slide.id === 'S1') renderScene1();
-        else if (slide.id === 'S2') renderScene2();
-        else if (slide.id === 'S3') renderScene3();
-        else if (slide.id === 'S4') renderScene4();
-        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); }));
-        renderTimeline(); updateProgress(); updateNavButtons();
-      }
+// ---------- cards ----------
+function showCard(html) { const c = $('card'); c.innerHTML = html; c.hidden = false; hideCap(); Stage.setShift(.16); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
+function hideCard() { $('card').hidden = true; Stage.setShift(0); }
+const SKIP = '<button class="skip" id="skip">Skip this ▸</button>';
+const head = (step, title, text) => '<div class="step">' + step + '</div><h3>' + title + '</h3><p>' + text + '</p>';
+const checklist = (list) => '<ul class="chk">' + list.map(([k, t]) => '<li data-k="' + k + '">' + t + '</li>').join('') + '</ul>';
+const ck = (k) => { const li = document.querySelector('#card [data-k="' + k + '"]'); if (li && !li.classList.contains('ok')) { li.classList.add('ok'); Snd.sfx.good(); return true; } return false; };
+const allOk = () => document.querySelectorAll('#card .chk li:not(.ok)').length === 0;
+function endAct(res, delay) { const a = Act.cur; Act.cur = null; if (a) a.done = true; setTimeout(() => { hideCard(); res(); }, delay == null ? 900 : delay); }
+const skipBtn = (fn) => { const s = $('skip'); if (s) s.onclick = fn; };
 
-      function renderScene1() {
-        const isFresh = state.s1Slice === 'fresh';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 1 of 4 · Earth's Water Budget</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Surrounded by Water We Cannot Drink</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">At birth, our bodies are roughly 75% water, and no human can survive even a week without ${term('freshwater', 'fresh water')}. Yet on our blue planet, <span class="text-amber-300 font-semibold">97.5%</span> of all water is salty ocean—every forest, farm, and city depends on the remaining <span class="text-sky-300 font-semibold">2.5%</span>.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Inspect Global Water Share</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s1OceanBtn" type="button" class="${!isFresh ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">97.5% Salty Ocean</button>
-                <button id="s1FreshBtn" type="button" class="${isFresh ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">2.5% Freshwater</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Earth water split showing 97.5 percent salty ocean and 2.5 percent freshwater">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <text x="64" y="48" fill="#cbd5e1" font-size="11.5" font-weight="800">ALL WATER ON EARTH (100%)</text>
-              <rect x="64" y="70" width="712" height="54" rx="12" fill="rgba(245,185,66,0.2)" stroke="${!isFresh ? '#f5b942' : 'rgba(245,185,66,0.4)'}" stroke-width="2" />
-              <rect x="758" y="70" width="18" height="54" rx="4" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5" />
-              <text x="410" y="102" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="800">97.5% SALTY OCEAN (UNDINKABLE)</text>
-              <rect x="440" y="146" width="336" height="44" rx="12" fill="rgba(8,12,24,0.9)" stroke="#38bdf8" stroke-width="1.4" />
-              <text x="608" y="173" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="800">ONLY 2.5% IS FRESHWATER!</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Human Dependence</div><p class="text-xs text-slate-300">Our bodies are ~75% water at birth; we need ${term('freshwater', 'fresh water')} every few days.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Tiny Slice</div><p class="text-xs text-slate-300">Out of all water on Earth, only 2.5% is fresh—and most of that is locked up!</p></div>
-          </div>`;
-        document.getElementById('s1OceanBtn').addEventListener('click', () => { state.s1Slice = 'ocean'; SoundEngine.playClick(460); renderSlide(false); });
-        document.getElementById('s1FreshBtn').addEventListener('click', () => { state.s1Slice = 'fresh'; SoundEngine.playClick(620); renderSlide(false); });
-      }
+function actFind() {
+  return new Promise(res => {
+    let salty = 0, fin = false;
+    showCard(head('Interact 1 of 5', 'Find the fresh drop', 'The tray holds 40 drops, and together they stand for all the water on Earth. Tap drops to test them. Which one can we drink?') + '<div class="bar"><i id="pb"></i></div><div class="ro"><span id="ct">Salty drops tested: 0</span><span id="ff">Fresh: not found</span></div><div class="row"><button class="btn" id="hint">💡 Hint</button></div>' + SKIP);
+    Act.cur = { onPick(k) {
+      if (fin || !/^d\d+$/.test(k)) return; const r = Stage.s1.poke(k); if (!r) return;
+      if (r === 'salty') { salty++; Snd.sfx.splash(); $('ct').textContent = 'Salty drops tested: ' + salty; $('pb').style.width = Math.min(90, salty * 10) + '%'; if (salty === 1) toast('Salty! You cannot drink sea water.'); if (salty === 5) { toast('Look closer: one drop glows a little.'); Stage.s1.hint(); } }
+      else { fin = true; $('ff').textContent = 'Fresh: found!'; $('pb').style.width = '100%'; Snd.sfx.star(); toast('Only 1 drop in 40 is fresh: just 2.5%!', 3200); endAct(res, 3000); } } };
+    $('hint').onclick = () => { Stage.s1.hint(); toast('Look for the pale drop that glows.'); };
+    skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
+  });
+}
+function actStores() {
+  return new Promise(res => {
+    let fin = false, lastDr = 0;
+    showCard(head('Interact 2 of 5', 'Measure the three stores', 'Tap the ice mountain, the underground block and the river, or use the buttons. Then drill a well with the slider.') + '<div class="chips2"><button data-s="ice">❄ Ice caps</button><button data-s="ground">⛰ Groundwater</button><button data-s="river">🏞 Rivers</button></div><label class="ro" for="dr"><span>Drill depth</span><b id="drv">0 m</b></label><input type="range" id="dr" min="0" max="100" value="0" aria-label="Drill depth">' + checklist([['ice', 'Measure the ice caps'], ['ground', 'Measure the groundwater'], ['river', 'Measure rivers and lakes'], ['well', 'Drill down to groundwater']]) + SKIP);
+    const MSG = { ice: 'Up to 70% of fresh water is frozen in ice caps and glaciers.', ground: 'Nearly 30% hides underground as groundwater.', river: 'Visible rivers and lakes hold just 0.3%!' };
+    const doIt = (k) => { Stage.s2.inspect(k); Snd.sfx.chime(k === 'ice' ? 988 : k === 'ground' ? 740 : 1175); toast(MSG[k], 3200); ck(k); chk(); };
+    const chk = () => { if (!fin && allOk()) { fin = true; toast('The hidden groundwater is a quiet lifeline.', 3000); endAct(res, 2800); } };
+    Act.cur = { onPick(k) { if (MSG[k]) doIt(k); } };
+    document.querySelectorAll('#card [data-s]').forEach(b => b.onclick = () => doIt(b.dataset.s));
+    $('dr').oninput = (e) => { const v = +e.target.value / 100; $('drv').textContent = Math.round(v * 60) + ' m'; if (Math.abs(v - lastDr) > .04) { Snd.sfx.drill(v); lastDr = v; } if (Stage.s2.setDrill(v)) { ck('well'); chk(); } };
+    skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
+  });
+}
+function actDemand() {
+  return new Promise(res => {
+    let fin = false;
+    showCard(head('Interact 3 of 5', 'Turn up the demand', 'More people and more factories need more water. Slide the demand up and watch the two water towers. Then tap each island.') + '<label class="ro" for="dm"><span>Demand</span><b id="dmv">× 1.0</b></label><input type="range" id="dm" min="10" max="40" value="10" aria-label="Water demand"><div class="chips2"><button data-s="sea">🌲 Seattle</button><button data-s="sah">🏜 Sahara</button></div>' + checklist([['hi', 'Raise demand to × 3 or more'], ['sea', 'Look at Seattle'], ['sah', 'Look at the Sahara']]) + SKIP);
+    const MSG = { sea: 'Seattle: plenty of rain, so the tower stays healthy.', sah: 'Sahara: demand quickly outruns the local water.' };
+    const chk = () => { if (!fin && allOk()) { fin = true; Stage.s3.household(); endAct(res, 2600); } };
+    const doIt = (k) => { Stage.s3.pulse(k); Snd.sfx.chime(k === 'sea' ? 880 : 660); toast(MSG[k], 3200); ck(k); chk(); };
+    Act.cur = { onPick(k) { if (MSG[k]) doIt(k); } };
+    document.querySelectorAll('#card [data-s]').forEach(b => b.onclick = () => doIt(b.dataset.s));
+    let lt = 0; $('dm').oninput = (e) => { const d = +e.target.value / 10; $('dmv').textContent = '× ' + d.toFixed(1); const lv = Stage.s3.setDemand(d); const n = performance.now(); if (n - lt > 120) { Snd.sfx.tick(); lt = n; } if (d >= 3) { if (ck('hi') && lv.sah < .3) toast('Look at the Sahara tower: water stress!', 3000); chk(); } };
+    skipBtn(() => { if (!fin) { fin = true; Stage.s3.household(); endAct(res, 0); } });
+  });
+}
+const SEC = { agri: 'Agriculture: about 70%. Crops and livestock.', ind: 'Industry: 22%. Power, paper and microchips.', home: 'Households: only 8%. Drinking, cooking, bathing.' };
+function actBudget() {
+  return new Promise(res => {
+    let fin = false;
+    showCard(head('Interact 4 of 5', 'Read the water budget', 'The board has 100 blocks. Each block is 1% of all the freshwater people use. Tap a colour to lift its blocks.') + '<div class="seg" id="sg"><button data-s="agri">Agriculture<small>green</small></button><button data-s="ind">Industry<small>blue</small></button><button data-s="home">Households<small>amber</small></button></div><div class="def" id="sd">Tap a colour…</div>' + checklist([['agri', 'Lift the agriculture blocks'], ['ind', 'Lift the industry blocks'], ['home', 'Lift the household blocks']]) + SKIP);
+    const sel = (k) => { Stage.s4.select(k); Snd.sfx.clack(); $('sd').textContent = SEC[k]; document.querySelectorAll('#sg button').forEach(b => b.classList.toggle('on', b.dataset.s === k)); ck(k); if (!fin && allOk()) { fin = true; toast('Only 8% is used at home. The other 92% is hidden!', 3200); endAct(res, 3000); } };
+    Act.cur = { onPick(k) { if (/^g_/.test(k)) sel(k.slice(2)); } };
+    document.querySelectorAll('#sg button').forEach(b => b.onclick = () => sel(b.dataset.s));
+    skipBtn(() => { if (!fin) { fin = true; Stage.s4.select(null); endAct(res, 0); } });
+  });
+}
+function actPlates() {
+  return new Promise(res => {
+    let fin = false;
+    showCard(head('Interact 5 of 5', 'Serve two plates', 'Food needs water to grow. Serve a plant-based plate and a meat-heavy plate. Count the water drops above each.') + '<div class="chips2"><button data-s="veg">🥗 Plant-based plate</button><button data-s="meat">🥩 Meat-heavy plate</button></div>' + checklist([['veg', 'Serve the plant-based plate'], ['meat', 'Serve the meat-heavy plate']]) + SKIP);
+    const serve = (k) => { Stage.s4.serve(k); ck(k); if (!fin && allOk()) { fin = true; setTimeout(() => toast('A meat-heavy diet needs far more water to produce.', 3400), 1400); endAct(res, 4200); } };
+    Act.cur = { onPick(k) { if (/^plate_/.test(k)) serve(k.slice(6)); } };
+    document.querySelectorAll('#card [data-s]').forEach(b => b.onclick = () => serve(b.dataset.s));
+    skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
+  });
+}
 
-      function renderScene2() {
-        const s = state.s2Store;
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 2 of 4 · Where That 2.5% Hides</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Frozen Giants and Hidden Underground Stores</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Up to 70% of Earth's fresh water is locked in polar ${term('ice cap', 'ice caps')} and glaciers. Visible rivers and lakes hold just <span class="text-amber-300 font-semibold">0.3%</span>! Nearly <span class="text-emerald-300 font-semibold">30%</span> rests underground as ${term('groundwater')}—civilization's quiet lifeline.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Explore the 2.5% Freshwater Reservoirs</span>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${[{ id: 'ice', label: '70% Ice Caps' }, { id: 'ground', label: '~30% Groundwater' }, { id: 'rivers', label: '0.3% Rivers/Lakes' }].map(b => `
-                  <button type="button" data-s2-store="${b.id}" class="${s === b.id ? 'px-2 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-2 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">${b.label}</button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Freshwater breakdown: 70 percent ice caps, 30 percent groundwater, 0.3 percent rivers and lakes">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <rect x="55" y="42" width="225" height="148" rx="14" fill="${s === 'ice' ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'ice' ? '#38bdf8' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
-              <text x="167" y="84" text-anchor="middle" fill="#bae6fd" font-size="24" font-weight="800">~70%</text>
-              <text x="167" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Polar Ice Caps &amp; Glaciers</text>
-              <text x="167" y="138" text-anchor="middle" fill="#94a3b8" font-size="10.5">Locked away as solid ice</text>
+// ---------- checkpoints ----------
+function modal(html) { const m = $('modal'); m.innerHTML = '<div class="sheet">' + html + '</div>'; m.hidden = false; return m.firstChild; }
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+function mcq(kick, q, opts, correct, why) {
+  return new Promise(res => {
+    const sh = modal('<div class="kicker">' + kick + '</div><h2>' + q + '</h2><div class="opts">' + opts.map((o, i) => '<button data-i="' + i + '">' + o + '</button>').join('') + '</div><div class="fb" id="fb"></div>'); let tries = 0; Score.total++;
+    sh.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.classList.contains('ok')) return; if (+b.dataset.i === correct) { b.classList.add('ok'); Snd.sfx.good(); if (!tries) Score.ok++; $('fb').innerHTML = '<b>' + (tries ? 'Right!' : 'Perfect!') + '</b> ' + why; sh.querySelectorAll('button').forEach(x => x.disabled = true); setTimeout(() => { closeModal(); res(); }, 3000); } else { tries++; b.classList.add('no'); Snd.sfx.bad(); $('fb').textContent = tries > 1 ? 'Look at the toy world again. Which answer matches what you did?' : 'Not quite. Think about what you just tried.'; } });
+  });
+}
 
-              <rect x="307" y="42" width="225" height="148" rx="14" fill="${s === 'ground' ? 'rgba(52,211,153,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'ground' ? '#34d399' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
-              <text x="419" y="84" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="800">~30%</text>
-              <text x="419" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Underground Groundwater</text>
-              <text x="419" y="138" text-anchor="middle" fill="#a7f3d0" font-size="10.5">Main liquid source in rock crevices!</text>
+// ---------- scenes ----------
+function resetScene() { hideCap(); hideCard(); closeModal(); Act.cur = null; Run.timers.length = 0; Snd.rain(false); $('toast').classList.remove('on'); }
+async function transition(no, title, i) { $('wipeNo').textContent = no; $('wipeT').textContent = title; $('wipe').classList.add('on'); Snd.sfx.whoosh(); await raw(480); Stage.show(i); $('wipe').classList.remove('on'); await raw(420); }
+const SCENES = [
+  { title: 'Surrounded by water we cannot drink', mood: 0, async run(S) {
+      await S(sleep(.6));
+      await S(say('At birth, our bodies are roughly 75% water, and no human can survive even a week without {fresh water|freshwater}.', 'Lúc mới sinh cơ thể ta chứa khoảng 75% là nước, và không ai sống nổi một tuần nếu thiếu nước ngọt.'));
+      await S(say('Yet on our blue planet, 97.5% of all water is salty ocean. Every forest, farm and city depends on the remaining 2.5%.', 'Vậy mà trên hành tinh xanh này, 97,5% nước là đại dương mặn. Mọi khu rừng, nông trại và thành phố phụ thuộc vào 2,5% còn lại.'));
+      await S(actFind()); hideCap();
+      await S(say('Only one drop in forty is fresh. That tiny slice is everything we have.', 'Chỉ một giọt trong bốn mươi giọt là nước ngọt. Phần nhỏ xíu ấy là tất cả những gì ta có.'));
+      await S(mcq('Checkpoint 1 of 4', 'Out of all water on Earth, how much is fresh water rather than salty ocean?', ['About 70%', 'About 30%', 'Only 2.5%', 'Just 0.3%'], 2, 'Only 2.5% is fresh. The other 97.5% is salty ocean.'));
+    } },
+  { title: 'Frozen giants and hidden underground stores', mood: 0, async run(S) {
+      await S(sleep(.6));
+      await S(say('Up to 70% of Earth’s fresh water is locked in polar {ice caps|ice cap} and glaciers.', 'Tới 70% nước ngọt của Trái Đất bị khóa trong các chỏm băng ở hai cực và sông băng.'));
+      await S(say('Visible rivers and lakes hold just 0.3%. Nearly 30% rests underground as {groundwater}, civilization’s quiet lifeline.', 'Sông và hồ nhìn thấy được chỉ chứa 0,3%. Gần 30% nằm dưới lòng đất là nước ngầm, mạch sống thầm lặng của văn minh.'));
+      await S(actStores()); hideCap();
+      await S(mcq('Checkpoint 2 of 4', 'Which source holds far more accessible liquid fresh water for human societies: visible rivers and lakes, or underground groundwater?', ['Rivers and lakes (70% of fresh water)', 'Groundwater (nearly 30% of fresh water, versus just 0.3% in rivers and lakes)', 'Both hold equal 50% shares', 'Polar ice caps supply most daily tap water'], 1, 'Groundwater is about 100 times bigger than rivers and lakes.'));
+    } },
+  { title: 'A global issue that lives locally', mood: 1, async run(S) {
+      Snd.rain(true); await S(sleep(.6));
+      await S(say('Population growth and {industrialization} sent freshwater demand soaring.', 'Dân số tăng và công nghiệp hóa khiến nhu cầu nước ngọt tăng vọt.'));
+      await S(say('But {water stress|water stress} is always local: Seattle is not the Sahara.', 'Nhưng căng thẳng nguồn nước luôn mang tính địa phương: Seattle không phải là Sahara.'));
+      await S(actDemand()); hideCap();
+      await S(say('Surprisingly, everyday household habits, drinking, cooking and bathing, are only 8% of global freshwater use.', 'Đáng ngạc nhiên là thói quen sinh hoạt hằng ngày như uống, nấu ăn và tắm chỉ chiếm 8% lượng nước ngọt toàn cầu.'));
+    } },
+  { title: 'The hidden water behind food and goods', mood: 1, async run(S) {
+      await S(sleep(.6));
+      await S(say('So where does the other 92% go? Industry uses 22%: power, paper and microchips.', 'Vậy 92% còn lại đi đâu? Công nghiệp dùng 22%: điện, giấy và vi mạch.'));
+      await S(say('Agriculture consumes roughly 70%, especially where rising wealth increases {meat-heavy diets|meat-heavy diet} that need far more water to produce.', 'Nông nghiệp tiêu thụ khoảng 70%, nhất là khi thu nhập tăng làm chế độ ăn nhiều thịt phổ biến hơn, vốn cần nhiều nước hơn để sản xuất.'));
+      await S(actBudget()); hideCap();
+      await S(actPlates()); hideCap();
+      await S(mcq('Checkpoint 3 of 4', 'Which sector consumes roughly 70% of global fresh water?', ['Household cooking, bathing and drinking', 'Microchip and paper factories', 'Agriculture and food production', 'Ocean desalination plants'], 2, 'Agriculture and food production use about 70%.'));
+      await S(mcq('Checkpoint 4 of 4', 'What if the world ran out of drinkable water tomorrow? What does freshwater’s journey teach us about preventing a crisis?', ['Turning off bathroom taps alone saves 70% of global water', 'Because accessible fresh water relies heavily on hidden groundwater and 92% goes to farming and industry, protecting water requires smarter food, industrial and local groundwater management', 'Rivers hold nearly all of Earth’s fresh water, so underground rock doesn’t matter', 'Every region on Earth has the exact same local water supply'], 1, 'Smarter food, industry and groundwater care protect the water we have.'));
+    } },
+];
 
-              <rect x="559" y="42" width="225" height="148" rx="14" fill="${s === 'rivers' ? 'rgba(245,185,66,0.18)' : 'rgba(255,255,255,0.04)'}" stroke="${s === 'rivers' ? '#f5b942' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
-              <text x="671" y="84" text-anchor="middle" fill="#fde68a" font-size="24" font-weight="800">0.3%</text>
-              <text x="671" y="112" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Visible Rivers &amp; Lakes</text>
-              <text x="671" y="138" text-anchor="middle" fill="#94a3b8" font-size="10.5">100× smaller than groundwater!</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Frozen Majority</div><p class="text-xs text-slate-300">Up to 70% of fresh water is frozen in ${term('ice cap', 'ice caps')} and glaciers.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Invisible Lifeline</div><p class="text-xs text-slate-300">${term('groundwater', 'Groundwater')} (~30%) dwarfs visible rivers and lakes (0.3%).</p></div>
-          </div>`;
-        dom.presentationStage.querySelectorAll('[data-s2-store]').forEach(btn => btn.addEventListener('click', () => { state.s2Store = btn.dataset.s2Store; SoundEngine.playClick(560); renderSlide(false); }));
-      }
+// ---------- review ----------
+const SENT = [
+  ['Water that contains very little dissolved salt is called ___.', 'freshwater', ['freshwater']],
+  ['A large permanent layer of ice covering a wide area of land is an ___.', 'ice cap', ['icecap', 'icecaps']],
+  ['Water stored beneath the surface in soil and rock is called ___.', 'groundwater', ['groundwater']],
+  ['When demand for water is high compared with what is available, we call it ___.', 'water stress', ['waterstress']],
+  ['The development and expansion of industries is called ___.', 'industrialization', ['industrialization', 'industrialisation']],
+  ['Eating a ___ increases the water needed to produce our food.', 'meat-heavy diet', ['meatheavydiet', 'meatheavydiets', 'meatheavy']],
+];
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const shuffle = (a) => a.slice().sort(() => Math.random() - 0.5);
+async function review(S) {
+  hideCap(); let r1 = 0; const order = shuffle(WORDS);
+  modal('<div class="kicker">Review · Round 1</div><h2>Which word is it?</h2><p>Read the meaning and pick the matching word. Need help? There are hints.</p><button class="btn primary" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
+  for (const w of order) {
+    let tries = 0; const opts = shuffle([w].concat(shuffle(WORDS.filter(x => x !== w)).slice(0, 3)));
+    showCard('<div class="step">Review · Round 1 · ' + (order.indexOf(w) + 1) + ' / ' + order.length + '</div><h3>Which word?</h3><div class="def">' + esc(GL[w].en) + '</div><button class="hintlink" id="rhint">Hint (tiếng Việt)</button><div class="opts" id="ropt">' + opts.map(o => '<button data-w="' + o + '">' + GL[o].w + '</button>').join('') + '</div><div class="fb" id="msg"></div>');
+    await S(new Promise(res => {
+      $('rhint').onclick = () => { $('msg').textContent = '🇻🇳 ' + GL[w].vi.split(',')[0]; };
+      document.querySelectorAll('#ropt button').forEach(b => b.onclick = () => { if (b.dataset.w === w) { Snd.sfx.good(); if (!tries) r1++; b.classList.add('good'); setTimeout(res, 500); } else { tries++; Snd.sfx.bad(); b.classList.add('bad'); b.disabled = true; $('msg').textContent = tries > 1 ? 'Hint: it starts with “' + GL[w].w[0] + '” and has ' + GL[w].w.replace(/[^A-Za-z]/g, '').length + ' letters.' : 'Not that one. Tap 🇻🇳 Hint, or try another.'; } });
+    })); hideCard();
+  }
+  Score.ok += r1; Score.total += order.length; let ok2 = 0;
+  for (let i = 0; i < SENT.length; i++) {
+    const [s, ans, acc] = SENT[i], g = GL[ans];
+    const pat = (n) => { let k = 0; return ans.split('').map(c => /[a-z0-9]/i.test(c) ? (k++ < n ? c : '_') : c).join(' '); };
+    const bank = shuffle(WORDS).map(w => '<button type="button" data-w="' + esc(GL[w].w) + '">' + GL[w].w + '</button>').join('');
+    const sh = modal('<div class="kicker">Review · Round 2 · type it · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>Type the missing word</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="def">🇻🇳 Gợi ý: ' + esc(g.vi.split(',')[0]) + '</div><div class="def" id="h2" style="font-size:22px;letter-spacing:2px;color:var(--pop)">' + pat(0) + '</div><div class="chips2" id="bank">' + bank + '</div><div class="typein"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="type or tap a word above"><button class="btn" id="chk">Check</button></div><div class="fb" id="fb"></div><button class="hintlink" id="hint">Hint: show a letter</button>');
+    let tries = 0, shown = 0; const inp = $('ans'); if (!matchMedia('(pointer:coarse)').matches) inp.focus();
+    const more = () => { shown = Math.min(ans.length, shown + (shown === 0 ? 1 : 2)); $('h2').textContent = pat(shown); };
+    $('hint').onclick = more; document.querySelectorAll('#bank button').forEach(bt => bt.onclick = () => { inp.value = bt.dataset.w; inp.focus(); });
+    await S(new Promise(res => {
+      const check = () => { const v = norm(inp.value); if (!v) return; if (v === norm(ans) || acc.includes(v)) { $('gap').textContent = ans; $('gap').classList.add('ok'); Snd.sfx.good(); if (!tries) ok2++; inp.disabled = true; setTimeout(res, 1200); } else { tries++; Snd.sfx.bad(); $('fb').textContent = tries > 1 ? 'Not yet. A new letter was revealed for you.' : 'Not quite. Read the sentence and the hint again.'; if (tries > 1) more(); inp.select(); } };
+      $('chk').onclick = check; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); else if (e.key.length === 1) Snd.sfx.key(); });
+    }));
+  }
+  closeModal(); Score.ok += ok2; Score.total += SENT.length;
+  const pct = Score.ok / Math.max(1, Score.total), stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Stage.confetti();
+  modal('<div class="kicker">Journey complete</div><h2>You traced the journey of freshwater!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center;font-weight:600">' + Score.ok + ' of ' + Score.total + ' right on the first try.</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="btn" id="again">↻ Play again</button></div>');
+  $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: Math.round(pct * 100) }, location.origin); } catch (e) {}
+}
+function buildDots() { const d = $('dots'); d.innerHTML = ''; SCENES.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1) + ': ' + s.title); b.title = s.title; b.onclick = () => { Snd.unlock(); startScene(i); }; d.appendChild(b); }); }
+function paintDots(i) { [...$('dots').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; }); }
+async function startScene(i) {
+  const tk = ++Run.tok, S = guardFor(tk); Run.scene = i; resetScene(); $('start').hidden = true;
+  try {
+    paintDots(i); const isRev = i >= SCENES.length, title = isRev ? 'Review time' : SCENES[i].title; $('sceneNo').textContent = isRev ? 'REVIEW' : 'SCENE ' + (i + 1) + ' / ' + SCENES.length; $('sceneTitle').textContent = title; Snd.setMood(isRev ? 1 : SCENES[i].mood);
+    await transition(isRev ? 'REVIEW' : 'SCENE ' + (i + 1), title, isRev ? 4 : i); if (tk !== Run.tok) return;
+    if (isRev) await review(S); else { await SCENES[i].run(S); hideCap(); await S(sleep(.5)); startScene(i + 1); }
+  } catch (e) { if (e !== CANCEL) console.error(e); }
+}
 
-      function renderScene3() {
-        const isSahara = state.s3Region === 'sahara';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 3 of 4 · Local Reality &amp; Household Share</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">A Global Issue That Lives Locally</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Population growth and ${term('industrialization')} sent water demand soaring, though ${term('water stress')} is always local: Seattle is not the Sahara. Surprisingly, everyday household habits (drinking, cooking, bathing) are only <span class="text-sky-300 font-semibold">8%</span> of global freshwater use.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compare Local Water Supply</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s3SeaBtn" type="button" class="${!isSahara ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Seattle (Water-Rich)</button>
-                <button id="s3SahBtn" type="button" class="${isSahara ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Sahara (High Stress)</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Local water stress comparison and 8 percent household freshwater share">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <rect x="55" y="42" width="350" height="142" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isSahara ? '#f5b942' : '#38bdf8'}" stroke-width="1.6" />
-              <text x="230" y="72" text-anchor="middle" fill="${isSahara ? '#fde68a' : '#7dd3fc'}" font-size="13" font-weight="800">${isSahara ? 'SAHARA: EXTREME WATER STRESS' : 'SEATTLE: ABUNDANT RAINFALL'}</text>
-              <text x="230" y="106" text-anchor="middle" fill="#e2e8f0" font-size="11.5">${isSahara ? 'Demand far exceeds local rainfall & recharge.' : 'Local climate supplies steady freshwater.'}</text>
-              <text x="230" y="136" text-anchor="middle" fill="#94a3b8" font-size="11">Water scarcity depends on local geography!</text>
+// ---------- main loop ----------
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  if (!Run.paused && !Run.held) { for (let i = Run.timers.length - 1; i >= 0; i--) { const t = Run.timers[i]; t.left -= dt * FAST; if (t.left <= 0) { Run.timers.splice(i, 1); t.res(); } } }
+  updateCap(dt * FAST); Stage.frame(Run.paused ? 0 : dt);
+}
+function boot() {
+  try { Stage.init(cv); } catch (e) { console.error(e); const d = document.createElement('div'); d.id = 'nogl'; d.innerHTML = '<div><h2>This 3D toy world needs WebGL</h2><p>Please open the page in a recent version of Chrome, Edge, Safari or Firefox.</p></div>'; $('app').appendChild(d); return; }
+  buildDots(); paintDots(-1); addEventListener('resize', () => Stage.resize()); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => Stage.fontsReady());
+  document.addEventListener('visibilitychange', () => Snd.suspend(document.hidden));
+  $('go').onclick = () => { Snd.unlock(); Snd.musicStart(); Snd.setMood(0); startScene(0); };
+  $('bPause').onclick = () => { Run.paused = !Run.paused; $('bPause').textContent = Run.paused ? '▶' : '⏸'; $('bPause').classList.toggle('on', Run.paused); };
+  $('bVi').onclick = () => { Run.vi = !Run.vi; $('bVi').setAttribute('aria-pressed', Run.vi); $('bVi').classList.toggle('on', Run.vi); $('capVi').hidden = !Run.vi || !$('capVi').textContent; };
+  $('bSay').onclick = () => { Run.narrate = !Run.narrate; $('bSay').setAttribute('aria-pressed', Run.narrate); $('bSay').classList.toggle('on', Run.narrate); if (!Run.narrate) try { speechSynthesis.cancel(); } catch (e) {} };
+  $('bMus').onclick = () => { Snd.unlock(); const on = !Snd.musicOn; Snd.setMusic(on); $('bMus').setAttribute('aria-pressed', on); $('bMus').classList.toggle('on', on); };
+  $('vol').oninput = (e) => { Snd.unlock(); Snd.setVolume(+e.target.value); };
+  last = performance.now(); requestAnimationFrame(loop);
+  if (TESTMODE) window.__T = { Stage, Run, Act, startScene, review, actFind, actStores, actDemand, actBudget, actPlates };
+  const sc = Q.get('scene'); if (sc !== null) { $('start').hidden = true; startScene(+sc); }
+}
+boot();
 
-              <rect x="435" y="42" width="350" height="142" rx="14" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="1.6" />
-              <text x="610" y="72" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">HOUSEHOLD USE: ONLY 8%</text>
-              <rect x="470" y="96" width="280" height="24" rx="8" fill="rgba(255,255,255,0.08)" />
-              <rect x="470" y="96" width="24" height="24" rx="6" fill="#38bdf8" />
-              <text x="610" y="148" text-anchor="middle" fill="#cbd5e1" font-size="11">Cooking, bathing, &amp; drinking = small slice (8%)</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Always Local</div><p class="text-xs text-slate-300">${term('water stress', 'Water stress')} varies wildly by region—Seattle is not the Sahara.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Where Does 92% Go?</div><p class="text-xs text-slate-300">After ${term('industrialization')} and population growth, 92% goes outside homes!</p></div>
-          </div>`;
-        document.getElementById('s3SeaBtn').addEventListener('click', () => { state.s3Region = 'seattle'; SoundEngine.playClick(540); renderSlide(false); });
-        document.getElementById('s3SahBtn').addEventListener('click', () => { state.s3Region = 'sahara'; SoundEngine.playClick(460); renderSlide(false); });
-      }
-
-      function renderScene4() {
-        const sec = state.s4Sector;
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 4 of 4 · The Other 92%</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">The Hidden Water Behind Food and Goods</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Where does the other 92% go? Industry uses <span class="text-sky-300 font-semibold">22%</span> (power, paper, microchips). Agriculture consumes roughly <span class="text-emerald-300 font-semibold">70%</span>—especially where rising wealth increases ${term('meat-heavy diet', 'meat-heavy diets')} that require far more water to produce.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Inspect Global Freshwater Sectors</span>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${[{ id: 'agri', label: '70% Agriculture' }, { id: 'ind', label: '22% Industry' }, { id: 'home', label: '8% Households' }].map(b => `
-                  <button type="button" data-s4-sec="${b.id}" class="${sec === b.id ? 'px-2 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-2 py-1.5 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">${b.label}</button>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Global freshwater usage chart: 70 percent agriculture, 22 percent industry, 8 percent households">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <text x="64" y="46" fill="#cbd5e1" font-size="11.5" font-weight="800">GLOBAL FRESHWATER CONSUMPTION (100%)</text>
-              <rect x="64" y="64" width="498" height="44" rx="8" fill="${sec === 'agri' ? '#34d399' : 'rgba(52,211,153,0.35)'}" />
-              <rect x="568" y="64" width="156" height="44" rx="8" fill="${sec === 'ind' ? '#38bdf8' : 'rgba(56,189,248,0.35)'}" />
-              <rect x="730" y="64" width="56" height="44" rx="8" fill="${sec === 'home' ? '#f5b942' : 'rgba(245,185,66,0.35)'}" />
-              <text x="313" y="91" text-anchor="middle" fill="#080c18" font-size="13" font-weight="800">70% AGRICULTURE</text>
-              <text x="646" y="91" text-anchor="middle" fill="#080c18" font-size="12" font-weight="800">22% IND.</text>
-              <text x="758" y="91" text-anchor="middle" fill="#080c18" font-size="11" font-weight="800">8%</text>
-
-              <rect x="64" y="130" width="722" height="58" rx="12" fill="rgba(8,12,24,0.9)" stroke="rgba(255,255,255,0.14)" />
-              <text x="86" y="156" fill="#6ee7b7" font-size="12" font-weight="800">
-                ${sec === 'agri' ? 'AGRICULTURE (70%): Crops & livestock—meat-heavy diets demand far more water!' : sec === 'ind' ? 'INDUSTRY (22%): Power generation, paper mills, and microchip factories.' : 'HOUSEHOLDS (8%): Drinking, cooking, bathing, and home cleaning.'}
-              </text>
-              <text x="86" y="175" fill="#cbd5e1" font-size="11">Protecting water means smarter food systems, industrial recycling, and local groundwater care.</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Food &amp; Diet</div><p class="text-xs text-slate-300">${term('meat-heavy diet', 'Meat-heavy diets')} drive up the 70% agricultural water footprint.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Finish Lesson</div><p class="text-xs text-slate-300">Click <strong>Finish &amp; Start Practice Test →</strong> below to complete your checkpoints!</p></div>
-          </div>`;
-        dom.presentationStage.querySelectorAll('[data-s4-sec]').forEach(btn => btn.addEventListener('click', () => { state.s4Sector = btn.dataset.s4Sec; SoundEngine.playClick(560); renderSlide(false); }));
-      }
-
-      function renderTimeline() {
-        dom.slideTimeline.innerHTML = '';
-        SLIDES.forEach((slide, idx) => {
-          const pill = document.createElement('button'); pill.type = 'button'; pill.title = `Scene ${slide.order}: ${slide.title}`; pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`); pill.disabled = !canNavigateTo(idx);
-          const active = idx === state.currentIndex, done = state.completedScenes.has(slide.id);
-          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-sky-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'}`;
-          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
-          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
-          dom.slideTimeline.appendChild(pill);
-          getCheckpointsAfter(slide.id).forEach(cp => {
-            const passed = state.passedCheckpoints.has(cp.id), d = document.createElement('span');
-            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
-            dom.slideTimeline.appendChild(d);
-          });
-        });
-      }
-      function updateNavButtons() {
-        const isLast = state.currentIndex === SLIDES.length - 1;
-        dom.prevSlideBtn.disabled = state.currentIndex === 0;
-        dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →';
-        dom.nextSlideBtn.disabled = false;
-      }
-      function openCheckpointModal(cp) {
-        state.activeCheckpoint = cp; state.selectedAnswer = null;
-        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
-        dom.checkpointAttemptMeta.textContent = 'Server-validated'; dom.checkpointQuestion.textContent = cp.question;
-        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed'; dom.checkpointFeedback.textContent = '';
-        dom.submitCheckpointBtn.classList.remove('hidden'); dom.continueCheckpointBtn.classList.add('hidden'); dom.submitCheckpointBtn.disabled = true;
-        dom.checkpointInputArea.innerHTML = '';
-        const group = document.createElement('div'); group.className = 'flex flex-col gap-2'; group.setAttribute('role', 'radiogroup');
-        cp.options.forEach(opt => {
-          const btn = document.createElement('button'); btn.type = 'button';
-          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
-          btn.textContent = opt.label;
-          btn.addEventListener('click', () => {
-            SoundEngine.playClick(560);
-            group.querySelectorAll('button').forEach(b => { b.classList.remove('border-amber-400', 'bg-amber-400/15'); b.classList.add('border-white/10', 'bg-hall-elevated'); });
-            btn.classList.remove('border-white/10', 'bg-hall-elevated'); btn.classList.add('border-amber-400', 'bg-amber-400/15');
-            state.selectedAnswer = opt.key; dom.submitCheckpointBtn.disabled = false;
-          });
-          group.appendChild(btn);
-        });
-        dom.checkpointInputArea.appendChild(group); dom.checkpointBackdrop.classList.remove('hidden'); dom.checkpointBackdrop.classList.add('flex');
-      }
-      function closeCheckpointModal() { dom.checkpointBackdrop.classList.add('hidden'); dom.checkpointBackdrop.classList.remove('flex'); state.activeCheckpoint = null; renderTimeline(); updateProgress(); updateNavButtons(); }
-      async function handleSubmitCheckpoint() {
-        const cp = state.activeCheckpoint; if (!cp || !state.selectedAnswer) return;
-        dom.submitCheckpointBtn.disabled = true; dom.submitCheckpointBtn.textContent = 'Checking…';
-        try {
-          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
-          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
-          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
-          dom.checkpointFeedback.classList.remove('hidden');
-          if (res.passed && res.canAdvance) {
-            SoundEngine.playChime(true); state.passedCheckpoints.add(cp.id); saveSessionCache();
-            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
-            dom.submitCheckpointBtn.classList.add('hidden'); dom.continueCheckpointBtn.classList.remove('hidden'); updateProgress(); renderTimeline();
-          } else {
-            SoundEngine.playChime(false); dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.submitCheckpointBtn.disabled = false;
-          }
-        } catch (err) {
-          SoundEngine.playChime(false); dom.checkpointFeedback.textContent = err.message || 'Server validation failed.'; dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.checkpointFeedback.classList.remove('hidden'); dom.submitCheckpointBtn.disabled = false;
-        } finally { dom.submitCheckpointBtn.textContent = 'Check Answer'; }
-      }
-      function handleContinueCheckpoint() {
-        SoundEngine.playClick(600); const slide = SLIDES[state.currentIndex]; const nextPending = getNextPendingCheckpoint(slide.id);
-        if (nextPending) { openCheckpointModal(nextPending); return; }
-        closeCheckpointModal();
-        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
-        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
-      }
-
-      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
-      function renderAuthGate() {
-        dom.prevSlideBtn.disabled = true; dom.nextSlideBtn.disabled = true; dom.toggleConceptsBtn.disabled = true;
-        dom.presentationStage.innerHTML = `<div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl"><span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span><h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2><p class="mt-2 text-sm text-slate-300 leading-relaxed">Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.</p><div class="mt-6 flex flex-wrap items-center justify-center gap-3"><a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a><a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a></div></div>`;
-      }
-      function handleNext() {
-        if (!HAS_ACCOUNT) return;
-        SoundEngine.playClick(540); const slide = SLIDES[state.currentIndex];
-        state.completedScenes.add(slide.id); saveSessionCache(); ServerValidator.saveScene(slide.id).catch(() => {});
-        const pendingCp = getNextPendingCheckpoint(slide.id);
-        if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; }
-        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
-        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
-      }
-      function handlePrev() { if (!HAS_ACCOUNT) return; if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); } }
-      function setDrawer(open) { state.drawerOpen = open; dom.explorationDrawer.classList.toggle('translate-x-full', !open); dom.drawerBackdrop.classList.toggle('hidden', !open); dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open)); }
-
-      dom.nextSlideBtn.addEventListener('click', handleNext); dom.prevSlideBtn.addEventListener('click', handlePrev);
-      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
-      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false)); dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
-      dom.toggleViBtn.addEventListener('click', () => { state.showVietnamese = !state.showVietnamese; SoundEngine.playClick(560); syncViButtonUI(); saveSessionCache(); renderDrawerConcepts(); if (state.activePopoverKey) { dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi; dom.popoverVi.classList.toggle('hidden', !state.showVietnamese); } });
-      dom.toggleSoundBtn.addEventListener('click', () => { const n = !SoundEngine.isEnabled(); SoundEngine.setEnabled(n); dom.toggleSoundBtn.setAttribute('aria-pressed', String(n)); dom.toggleSoundBtn.textContent = n ? 'Sound: On' : 'Sound: Off'; if (n) SoundEngine.playChime(true); });
-      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
-      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
-      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal); dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint); dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { if (state.activeCheckpoint) closeCheckpointModal(); else if (state.drawerOpen) setDrawer(false); else if (state.activePopoverKey) closeConceptPopover(); return; }
-        if (!state.activeCheckpoint && !state.drawerOpen) { if (e.key === 'ArrowRight') handleNext(); else if (e.key === 'ArrowLeft') handlePrev(); }
-      });
-      if (!HAS_ACCOUNT) renderAuthGate(); else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
-    })();
-  </script>
+</script>
 </body>
 </html>
