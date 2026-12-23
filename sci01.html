@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CALLR — SCI01: The Secret Inside the Trumpet</title>
+<meta name="description" content="A 3D interactive video: see inside a trumpet, buzz the lips, change the pitch, press the valves and learn the music vocabulary in context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--soot:#060302;--panel:#1a0f0a;--tallow:#f6ead0;--dim:#c3ac8c;--amber:#ffb454;--gold:#e7bd62;--claret:#a3111f;--ink:#24160e;--paper:#f8f0dc;--cool:#69c8ff;
+ --display:"Abril Fatface",Georgia,serif;--ui:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--soot);color:var(--tallow);font-family:var(--ui);overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:fixed;inset:0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+#gl.hand{cursor:pointer}#gl.drag{cursor:grabbing}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,rgba(0,0,0,0) 46%,rgba(0,0,0,.55) 100%)}
+.btn{border:1px solid rgba(231,189,98,.5);background:rgba(20,11,6,.74);color:var(--tallow);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);white-space:nowrap}
+.btn:hover{border-color:var(--gold);background:rgba(44,24,10,.9)}
+.btn.primary{background:var(--gold);color:var(--ink);border-color:var(--gold)}.btn.primary:hover{background:#f3cf7e}
+.btn.icon{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:16px}
+.btn[aria-pressed="false"]{opacity:.55}
+.btn.on{background:rgba(231,189,98,.22);border-color:var(--gold)}
+/* header */
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0;z-index:6;pointer-events:none}
+#top>*{pointer-events:auto}
+#tag{pointer-events:none;line-height:1.1;text-shadow:0 1px 12px #000;min-width:0}
+#tag small{display:block;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+#tag b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(20px,3.6vw,32px)}
+#ctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#dots{display:flex;gap:6px;align-items:center;margin-right:4px}
+#dots button{width:12px;height:12px;border-radius:50%;padding:0;border:1.5px solid var(--gold);background:transparent}
+#dots button.done{background:rgba(231,189,98,.55)}#dots button.cur{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+#vol{width:74px;accent-color:var(--gold)}
+/* caption */
+#cap{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(92vw,880px);z-index:5;text-align:center;padding:14px 20px 13px;border-radius:18px;background:linear-gradient(180deg,rgba(14,7,4,.62),rgba(14,7,4,.82));border:1px solid rgba(231,189,98,.22);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity .35s;min-height:0}
+#cap.off{opacity:0;pointer-events:none}
+#capEn{font-size:clamp(17px,2.35vw,25px);line-height:1.38;font-weight:500;text-wrap:balance}
+#capVi{font-size:clamp(13px,1.6vw,16px);line-height:1.4;color:var(--dim);font-style:italic;margin-top:6px;text-wrap:balance}
+.w{opacity:0;transition:opacity .35s}.w.on{opacity:1}
+.g{color:var(--gold);border-bottom:1.5px dotted var(--gold);cursor:help;font-weight:700}
+.g:hover,.g.act{background:rgba(231,189,98,.18)}
+#tip{position:fixed;z-index:30;width:min(300px,86vw);background:var(--paper);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.6);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#tip.on{opacity:1;transform:none}
+#tip b{font-family:var(--display);font-weight:400;font-size:22px;display:block;line-height:1.1}
+#tip i{font-style:normal;color:#8a5a1c;font-size:14px}
+#tip .vi{font-weight:600;margin-top:5px;font-size:15px}#tip .df{color:#5d4a3a;font-size:13px;margin-top:3px;line-height:1.35}
+/* act card */
+#card{position:absolute;right:14px;top:max(64px,calc(env(safe-area-inset-top) + 56px));width:min(340px,calc(100vw - 28px));z-index:6;background:linear-gradient(180deg,rgba(32,18,10,.9),rgba(18,10,6,.94));border:1px solid rgba(231,189,98,.45);border-radius:18px;padding:15px 16px 14px;box-shadow:0 24px 70px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:10px;transform-origin:top right;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(-8px)}}
+#card h3{margin:0;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.1;color:var(--gold)}
+#card .step{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#card p{margin:0;font-size:14.5px;line-height:1.42}
+#card .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#card .skip{align-self:flex-end;background:none;border:0;color:var(--dim);font-size:12.5px;text-decoration:underline;padding:2px 4px}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.chk li{display:flex;align-items:center;gap:8px;font-size:14px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.05);transition:background .3s}
+.chk li::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold);flex:none;display:grid;place-items:center}
+.chk li.ok{background:rgba(120,200,120,.15)}.chk li.ok::before{content:"✓";background:#79c779;border-color:#79c779;color:#10230f;font-size:11px;font-weight:800;line-height:1}
+.chk li.now{background:rgba(231,189,98,.18)}
+.seg{display:flex;gap:5px;flex-wrap:wrap}
+.seg button{flex:1;min-width:52px;padding:8px 6px;border-radius:10px;border:1px solid rgba(231,189,98,.4);background:rgba(0,0,0,.3);font-weight:700;font-size:14px}
+.seg button.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.seg button small{display:block;font-weight:500;font-size:10.5px;opacity:.8}
+.vbtn{width:56px;height:60px;border-radius:14px;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 30%,#f7f1e3,#cfc6b0);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 5px 0 #7a5a1c;transition:transform .06s,box-shadow .06s}
+.vbtn small{display:block;font-size:10px;font-weight:600;color:#6b5230}
+.vbtn.on{transform:translateY(4px);box-shadow:0 1px 0 #7a5a1c;background:radial-gradient(circle at 50% 30%,#ffe9a8,#e7bd62)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.big{font-family:var(--display);font-size:26px;color:var(--tallow)}
+.mini{font-size:12.5px;color:var(--dim)}
+/* blow */
+#blow{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px);z-index:7;width:96px;height:96px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,rgba(255,226,150,.5),rgba(80,44,12,.85));font-weight:800;font-size:15px;line-height:1.1;box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 0 0 rgba(255,180,84,.5);touch-action:none;user-select:none;-webkit-user-select:none;animation:ring 1.8s infinite}
+#blow small{display:block;font-weight:500;font-size:11px;color:var(--dim);margin-top:2px}
+#blow.down{background:radial-gradient(circle at 50% 35%,#ffe9a8,#c98a1c);color:var(--ink);transform:scale(.95);animation:none}
+@keyframes ring{0%{box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 0 0 rgba(255,180,84,.55)}70%{box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 0 16px rgba(255,180,84,0)}100%{box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 0 0 rgba(255,180,84,0)}}
+/* note hud */
+#note{position:absolute;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 62px));transform:translateX(-50%);z-index:5;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;text-shadow:0 2px 16px #000}
+#note.on{opacity:1}
+#note b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,74px);line-height:1;color:var(--tallow)}
+#note span{font-size:14px;color:var(--gold);letter-spacing:.1em}
+/* part popup */
+#part{position:absolute;left:14px;top:max(64px,calc(env(safe-area-inset-top) + 56px));width:min(300px,calc(100vw - 28px));z-index:6;background:var(--paper);color:var(--ink);border-radius:16px;padding:13px 15px;box-shadow:0 20px 60px rgba(0,0,0,.55);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+#part b{font-family:var(--display);font-weight:400;font-size:25px;line-height:1}
+#part i{font-style:normal;color:#8a5a1c;margin-left:6px;font-size:14px}
+#part .vi{font-weight:700;margin-top:5px}#part p{margin:4px 0 0;font-size:14px;line-height:1.38;color:#4a3a2c}
+/* modals */
+.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:rgba(5,3,2,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);overflow:auto}
+.sheet{background:var(--paper);color:var(--ink);border-radius:20px;width:min(100%,520px);padding:22px 22px 18px;box-shadow:0 30px 90px rgba(0,0,0,.65);display:flex;flex-direction:column;gap:12px;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.sheet h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.08}
+.sheet .kicker{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;color:#8a5a1c;font-weight:700}
+.sheet p{margin:0;line-height:1.4}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:11px 14px;border-radius:12px;border:1.5px solid rgba(36,22,14,.25);background:#fffdf4;font-weight:600;font-size:15.5px;color:var(--ink)}
+.opts button:hover{border-color:#b9791d;background:#fff6dc}
+.opts button.ok{background:#d6efc8;border-color:#5aa24a}.opts button.no{background:#f6d4cf;border-color:#c95a4a;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:1.4em;font-size:14px;color:#5d4a3a}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:9px 14px;border-radius:999px;border:1.5px solid rgba(36,22,14,.3);background:#fffdf4;font-weight:700;font-size:15px;color:var(--ink)}
+.chip.used{opacity:.3;pointer-events:none}.chip:hover{border-color:#b9791d}
+.slotrow{display:flex;gap:7px;flex-wrap:wrap;min-height:44px;padding:8px;border-radius:12px;background:rgba(36,22,14,.07);align-items:center}
+.sheet .btn{background:var(--ink);color:var(--paper);border-color:var(--ink)}.sheet .btn:hover{background:#3a2516}
+.stars{font-size:38px;letter-spacing:6px;color:#e0a024;text-align:center}
+.sent{font-size:19px;line-height:1.55;font-weight:500}
+.gap{display:inline-block;min-width:110px;border-bottom:2.5px solid #b9791d;text-align:center;color:#b9791d;font-weight:800;margin:0 3px}.gap.ok{color:#2f7a2a;border-color:#5aa24a}
+#prompt{position:absolute;left:50%;transform:translateX(-50%);top:max(66px,calc(env(safe-area-inset-top) + 58px));z-index:8;background:rgba(14,7,4,.88);border:1.5px solid var(--gold);border-radius:16px;padding:10px 20px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);width:min(92vw,460px)}
+#prompt small{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#prompt b{font-family:var(--display);font-weight:400;font-size:30px;color:var(--gold)}
+/* start / wipe / toast */
+#start{position:absolute;inset:0;z-index:40;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(ellipse at 50% 60%,rgba(70,30,12,.75),rgba(6,3,2,.96) 70%)}
+#start h1{font-family:var(--display);font-weight:400;font-size:clamp(38px,8vw,84px);line-height:.95;margin:0 0 10px;text-shadow:0 0 40px rgba(255,160,60,.35)}
+#start p{max-width:540px;margin:0 auto 22px;color:var(--dim);line-height:1.5;font-size:clamp(15px,2vw,18px)}
+#start .btn{font-size:18px;padding:13px 30px}
+#wipe{position:absolute;inset:0;z-index:30;background:#050202;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .45s}
+#wipe.on{opacity:1}
+#wipe small{display:block;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-size:13px}
+#wipe b{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,72px);display:block;margin-top:8px}
+#toast{position:absolute;left:50%;top:max(120px,16vh);transform:translateX(-50%);z-index:35;background:rgba(20,11,6,.92);border:1px solid rgba(231,189,98,.55);border-radius:999px;padding:9px 18px;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;max-width:90vw}
+#toast.on{opacity:1}
+#nogl{position:absolute;inset:0;z-index:50;display:grid;place-items:center;text-align:center;padding:30px;background:#0b0604}
+@media (max-width:760px){
+ #card{right:10px;left:10px;width:auto;top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);max-height:50vh;overflow:auto;padding:12px 14px}
+ #card .mini{display:none}#card p{font-size:13.5px}.vbtn{width:48px;height:50px;font-size:17px}
+ #cap{padding:10px 14px}#blow{width:84px;height:84px;bottom:auto;top:max(110px,calc(env(safe-area-inset-top) + 100px));left:auto;right:12px}
+ #part{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);left:10px;right:10px;width:auto}
+ #tag b{font-size:20px}#vol{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="A 3D brass trumpet on a stage. Click or tap its parts."></canvas>
+  <div id="vig"></div>
+  <header id="top">
+    <div id="tag"><small id="sceneNo">Interactive video</small><b id="sceneTitle">How a trumpet works</b></div>
+    <div id="ctl">
+      <div id="dots" role="group" aria-label="Scenes"></div>
+      <button class="btn icon" id="bPause" title="Pause" aria-label="Pause">⏸</button>
+      <button class="btn icon" id="bVi" title="Vietnamese captions" aria-pressed="false" aria-label="Vietnamese captions">VI</button>
+      <button class="btn icon" id="bSay" title="Read captions aloud" aria-pressed="false" aria-label="Read aloud">🗣</button>
+      <button class="btn icon" id="bMus" title="Music" aria-pressed="true" aria-label="Music">♪</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume">
+    </div>
+  </header>
+  <div id="note" aria-live="polite"><b id="noteN">C4</b><span id="noteF"></span></div>
+  <div id="part" hidden></div>
+  <aside id="card" hidden></aside>
+  <button id="blow" hidden aria-label="Hold to blow">BLOW<small>hold · Space</small></button>
+  <div id="prompt" hidden></div>
+  <div id="cap" class="off"><div id="capEn"></div><div id="capVi" hidden></div></div>
+  <div id="tip" role="tooltip"></div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="wipe"><div><small id="wipeNo"></small><b id="wipeT"></b></div></div>
+  <div id="toast" role="status"></div>
+  <div id="start">
+    <div>
+      <h1>How a trumpet<br>really works</h1>
+      <p>A 3D interactive video. Tap the brass, buzz the lips, change the pitch and press the valves. Gold words show their meaning in Vietnamese. Sound on, please.</p>
+      <button class="btn primary" id="go">▶ Start</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>if(!window.THREE){document.getElementById('start').innerHTML='<div><h2>3D could not load</h2><p>Check your internet connection, then reload this page.</p></div>';}</script>
+<script>
+"use strict";
+// ---------- AUDIO: everything is synthesised (WebAudio), nothing is loaded ----------
+const Snd = (() => {
+  let ac = null, master = null, musicBus = null, sfxBus = null, wet = null, noiseBuf = null;
+  let musicOn = true, vol = 0.8, duck = 1, started = false;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  function init() {
+    if (ac) return true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      ac = new AC();
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5; comp.attack.value = 0.004; comp.release.value = 0.2;
+      master = ac.createGain(); master.gain.value = vol; master.connect(comp); comp.connect(ac.destination);
+      musicBus = ac.createGain(); musicBus.gain.value = musicOn ? 0.55 : 0; musicBus.connect(master);
+      sfxBus = ac.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+      // a small hall: decaying noise as the impulse response
+      const len = Math.floor(ac.sampleRate * 2.1), ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) { const t = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.8) * (i < 300 ? i / 300 : 1); } }
+      const conv = ac.createConvolver(); conv.buffer = ir;
+      wet = ac.createGain(); wet.gain.value = 0.34; wet.connect(conv); conv.connect(master);
+      const nl = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, nl, ac.sampleRate);
+      const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nl; i++) nd[i] = Math.random() * 2 - 1;
+      return true;
+    } catch (e) { ac = null; return false; }
+  }
+  function unlock() { if (!init()) return false; if (ac.state === 'suspended') ac.resume().catch(() => {}); return true; }
+  const ok = () => ac && ac.state === 'running';
+  function send(node, amt, bus) { node.connect(bus || sfxBus); if (amt) { const s = ac.createGain(); s.gain.value = amt; node.connect(s); s.connect(wet); } }
+
+  function noise(o) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.at || 0), src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.freq || 2000, t0); f.Q.value = o.q || 0.8;
+    if (o.freqTo) f.frequency.exponentialRampToValueAtTime(o.freqTo, t0 + o.dur);
+    const g = ac.createGain(), a = o.attack || 0.003;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(o.gain || 0.2, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + o.dur);
+    src.connect(f); f.connect(g); send(g, o.send, o.bus); src.start(t0, Math.random()); src.stop(t0 + a + o.dur + 0.05);
+  }
+  function tone(o) {
+    if (!ok()) return; const t0 = ac.currentTime + (o.at || 0), osc = ac.createOscillator(); osc.type = o.wave || 'sine';
+    osc.frequency.setValueAtTime(o.freq, t0); if (o.freqTo) osc.frequency.exponentialRampToValueAtTime(o.freqTo, t0 + o.dur);
+    const g = ac.createGain(), a = o.attack || 0.004;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(o.gain || 0.15, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + o.dur);
+    let n = osc; if (o.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; osc.connect(f); n = f; }
+    n.connect(g); send(g, o.send, o.bus); osc.start(t0); osc.stop(t0 + a + o.dur + 0.05);
+  }
+
+  // ---- the voice: a sustained trumpet note we can bend, gate and re-pitch ----
+  const V = { on: false, nodes: null, buzzOnly: false };
+  function voiceBuild() {
+    if (V.nodes || !ok()) return;
+    const t = ac.currentTime;
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), o3 = ac.createOscillator();
+    o1.type = 'sawtooth'; o2.type = 'sawtooth'; o3.type = 'square'; o2.detune.value = 5;
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.2; lg.gain.value = 0; lfo.connect(lg); lg.connect(o1.detune); lg.connect(o2.detune);
+    const g3 = ac.createGain(); g3.gain.value = 0.12; o3.connect(g3);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2.2; lp.frequency.value = 800;
+    const formant = ac.createBiquadFilter(); formant.type = 'peaking'; formant.frequency.value = 1150; formant.Q.value = 1.3; formant.gain.value = 5;
+    const bz = ac.createBiquadFilter(); bz.type = 'bandpass'; bz.frequency.value = 900; bz.Q.value = 0.9; // used for lip-only buzz
+    const out = ac.createGain(); out.gain.value = 0.0001;
+    const bright = ac.createGain(); bright.gain.value = 1;
+    o1.connect(bright); o2.connect(bright); g3.connect(bright); bright.connect(lp); lp.connect(formant); formant.connect(out);
+    send(out, 0.38, sfxBus);
+    [o1, o2, o3, lfo].forEach(o => o.start(t));
+    V.nodes = { o1, o2, o3, lfo, lg, lp, out, bright, bz, g3 };
+  }
+  // freq: Hz, amp: 0..1 loudness, mode: 'trumpet' | 'buzz'
+  function voiceSet(freq, amp, mode) {
+    if (!ok()) return; voiceBuild(); const n = V.nodes, t = ac.currentTime;
+    const buzz = mode === 'buzz';
+    n.o1.frequency.setTargetAtTime(freq, t, 0.025); n.o2.frequency.setTargetAtTime(freq, t, 0.025); n.o3.frequency.setTargetAtTime(freq * 2, t, 0.025);
+    n.lg.gain.setTargetAtTime(buzz ? 14 : 5.5 * Math.min(1, V.age || 0), t, 0.25);
+    n.g3.gain.setTargetAtTime(buzz ? 0.0 : 0.12, t, 0.05);
+    const cut = buzz ? Math.min(1500, freq * 3.2) : Math.min(7500, freq * (3.2 + 4.8 * amp));
+    n.lp.frequency.setTargetAtTime(cut, t, 0.06);
+    n.out.gain.setTargetAtTime((buzz ? 0.045 : 0.1) * (0.35 + 0.65 * amp), t, 0.035);
+    V.on = true; V.buzzOnly = buzz; V.age = Math.min(1, (V.age || 0) + 0.03);
+  }
+  function voiceOff() {
+    if (!V.nodes) return; const t = ac.currentTime; V.nodes.out.gain.setTargetAtTime(0.0001, t, 0.05); V.on = false; V.age = 0; V.nodes.lg.gain.setTargetAtTime(0, t, 0.1);
+  }
+  // air only: a hiss that follows the blow
+  const AIR = { src: null, g: null, f: null };
+  function airSet(level, freq) {
+    if (!ok()) return;
+    if (!AIR.src) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6; const g = ac.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); send(g, 0.1, sfxBus); s.start(); AIR.src = s; AIR.g = g; AIR.f = f; }
+    const t = ac.currentTime; AIR.g.gain.setTargetAtTime(level * 0.16, t, 0.05); if (freq) AIR.f.frequency.setTargetAtTime(freq, t, 0.08);
+  }
+
+  // ---- one-shots ----
+  const sfx = {
+    valve(down) { noise({ dur: 0.025, type: 'highpass', freq: 3200, gain: down ? 0.2 : 0.14 }); tone({ freq: down ? 190 : 260, freqTo: down ? 120 : 330, dur: 0.07, gain: 0.1, wave: 'triangle' }); },
+    // tapping the metal: inharmonic partials, decaying
+    ring(f0, size) { const k = size || 1; [1, 2.76, 5.4, 8.93].forEach((m, i) => tone({ freq: f0 * m, dur: (0.9 * k) / (1 + i * 0.8), gain: 0.13 / (1 + i * 0.9), send: 0.6 })); noise({ dur: 0.012, type: 'highpass', freq: 3500, gain: 0.12 }); },
+    pop() { tone({ freq: 420, freqTo: 900, dur: 0.09, gain: 0.14, wave: 'triangle' }); },
+    good() { tone({ freq: 660, dur: 0.09, gain: 0.12, wave: 'triangle' }); tone({ at: 0.08, freq: 990, dur: 0.14, gain: 0.12, wave: 'triangle', send: 0.4 }); },
+    bad() { tone({ freq: 200, freqTo: 130, dur: 0.22, gain: 0.14, wave: 'sawtooth', lp: 700 }); },
+    star() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone({ at: i * 0.09, freq: f, dur: 0.24, gain: 0.1, wave: 'triangle', send: 0.5 })); },
+    whoosh() { noise({ dur: 0.7, type: 'bandpass', freq: 250, freqTo: 3000, q: 1.1, gain: 0.14, attack: 0.35 }); },
+    page() { noise({ dur: 0.18, type: 'bandpass', freq: 3000, freqTo: 1400, q: 0.7, gain: 0.1, attack: 0.03 }); },
+    clap(n) { const m = n || 28; for (let i = 0; i < m; i++) noise({ at: R(0, 1.6) * (0.4 + i / m), dur: R(0.02, 0.06), type: 'bandpass', freq: R(1200, 3600), q: 0.9, gain: R(0.04, 0.1) * (1 - i / m * 0.5), send: 0.5 }); },
+    hit(f) { tone({ freq: f || 520, dur: 0.16, gain: 0.1, wave: 'triangle', send: 0.4 }); },
+  };
+
+  // ---- background music: soft late-night jazz trio in C, with a mood per scene ----
+  const M = { on: false, timer: 0, nextT: 0, step: 0, mood: 0, bpm: 78 };
+  // chords as [bass root midi, [voicing midis]]
+  const PROGS = [
+    // 0 mystery: sparse, minor
+    [[45, [60, 64, 67, 71]], [38, [57, 62, 65, 69]], [43, [59, 62, 65, 69]], [45, [60, 64, 67, 71]]],
+    // 1 jazz ii-V-I-vi
+    [[38, [60, 65, 69, 72]], [31, [59, 65, 69, 74]], [36, [59, 64, 67, 71]], [33, [58, 64, 67, 72]]],
+    // 2 brighter turnaround
+    [[36, [64, 67, 71, 74]], [33, [60, 64, 67, 71]], [38, [60, 65, 69, 72]], [31, [59, 65, 69, 74]]],
+  ];
+  function pluckEP(midi, t, vel, len) {
+    const f = mtof(midi), g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 * vel, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + (len || 1.6));
+    [[1, 1], [2, 0.28], [4.01, 0.08]].forEach(([m, a], i) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f * m; o.detune.value = R(-4, 4); og.gain.value = a; o.connect(og); og.connect(g); o.start(t); o.stop(t + (len || 1.6) + 0.1); });
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; g.connect(lp); send(lp, 0.45, musicBus);
+  }
+  function bassNote(midi, t, len, vel) {
+    const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.value = mtof(midi); lp.type = 'lowpass'; lp.frequency.value = 520;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * vel, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(lp); lp.connect(g); g.connect(musicBus); o.start(t); o.stop(t + len + 0.05);
+  }
+  function brush(t, vel, open) {
+    const s = ac.createBufferSource(); s.buffer = noiseBuf; const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = open ? 6200 : 8500; const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03 * vel, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + (open ? 0.2 : 0.06));
+    s.connect(f); f.connect(g); g.connect(musicBus); s.start(t, Math.random()); s.stop(t + 0.3);
+  }
+  function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + 0.22); }
+  function musicTick() {
+    if (!M.on || !ok()) return; const now = ac.currentTime; if (M.nextT < now) M.nextT = now + 0.08;
+    const beat = 60 / M.bpm, eighth = beat / 2, prog = PROGS[M.mood];
+    while (M.nextT < now + 0.5) {
+      const st = M.step, bar = Math.floor(st / 8) % 4, e = st % 8, ch = prog[bar], swing = (e % 2) ? eighth * 0.16 : 0, t = M.nextT + swing;
+      const sparse = M.mood === 0;
+      if (e === 0) { ch[1].forEach((m, i) => pluckEP(m, t + i * 0.012, 0.8, 3.0)); bassNote(ch[0], t, beat * 1.7, 1); }
+      if (!sparse) {
+        if (e === 3 && Math.random() < 0.7) pluckEP(ch[1][Math.floor(R(1, 4))] + 12, t, 0.6, 1.2);
+        if (e === 4) bassNote(ch[0] + (bar % 2 ? 7 : 12), t, beat * 0.9, 0.8);
+        if (e === 6) bassNote(ch[0] + 5 * (bar % 2 ? 1 : 0) + 2, t, beat * 0.5, 0.6);
+        if (e % 2 === 0) brush(t, e % 4 === 0 ? 1 : 0.7, false); if (e === 3 || e === 7) brush(t, 0.9, true);
+        if (e === 0 && bar % 2 === 0) kick(t);
+      } else { if (e === 4 && Math.random() < 0.6) pluckEP(ch[1][2] + 12, t, 0.5, 2.4); }
+      M.nextT += eighth; M.step++;
+    }
+  }
+  function musicStart() { if (M.on) return; M.on = true; M.nextT = 0; if (!M.timer) M.timer = setInterval(musicTick, 120); }
+
+  return {
+    unlock, get ready() { return ok(); }, get ctx() { return ac; },
+    sfx, noise, tone, voiceSet, voiceOff, airSet,
+    musicStart, setMood(m) { M.mood = m; M.bpm = m === 0 ? 66 : m === 1 ? 84 : 92; },
+    setMusic(on) { musicOn = on; if (musicBus) musicBus.gain.setTargetAtTime(on ? 0.55 : 0, ac.currentTime, 0.1); },
+    get musicOn() { return musicOn; },
+    setVolume(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ac.currentTime, 0.05); },
+    // music gets out of the way of the soloist
+    setDuck(d) { duck = d; if (musicBus && ac) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * d : 0, ac.currentTime, 0.15); },
+    suspend(s) { if (!ac) return; if (s) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); },
+  };
+})();
+
+// ---------- STAGE: a 3D brass trumpet on a candle-lit stage (Three.js r160) ----------
+const Stage = (() => {
+  const T = THREE;
+  const V3 = (x, y, z) => new T.Vector3(x, y, z);
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const damp = (k, dt) => 1 - Math.exp(-k * dt);
+  const R = (a, b) => a + Math.random() * (b - a);
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let renderer, scene, camera, canvas, W = 1, H = 1, simT = 0;
+  const rig = new T.Group(), trumpet = new T.Group();
+  rig.position.set(0, 1.9, 0); trumpet.position.set(-0.6, 0, 0); rig.add(trumpet);
+
+  // live state shared with the lesson script
+  const S = { blow: 0, buzz: false, partial: 0, valves: [0, 0, 0], slow: false, showLips: false, wave: 0, ghost: 0, rings: 0, air: 0, exploded: 0, speed: 1 };
+  const BASE = 261.63, RATIO = [1, 1.5, 2, 2.5], SEMI = [2, 1, 3];
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  function semis() { return S.valves[0] * SEMI[0] + S.valves[1] * SEMI[1] + S.valves[2] * SEMI[2]; }
+  function freq() { return BASE * RATIO[S.partial] * Math.pow(2, -semis() / 12); }
+  function noteName() {
+    const midi = Math.round(60 + 12 * Math.log2(freq() / BASE)); const oct = Math.floor(midi / 12) - 1;
+    return NAMES[((midi % 12) + 12) % 12] + oct;
+  }
+
+  // ----- geometry helpers -----
+  function line(a, b, step) { const o = [], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let i = 0; i <= n; i++) o.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); return o; }
+  function arc(c, r, a0, a1, step) { const o = [], n = Math.max(4, Math.round(Math.abs(a1 - a0) * r / step)); for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); o.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); } return o; }
+  function join(...parts) { const o = []; for (const p of parts) for (const q of p) { const l = o[o.length - 1]; if (!l || Math.hypot(l[0] - q[0], l[1] - q[1]) > 1e-4) o.push(q); } return o; }
+  // planar tube whose radius can change along its length
+  function tubeGeo(pts, rfn, radial) {
+    radial = radial || 22; const n = pts.length, pos = new Float32Array(n * (radial + 1) * 3), idx = [], cum = [0];
+    for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = cum[n - 1]; let o = 0;
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const nx = -ty, ny = tx, r = rfn(cum[i] / L, pts[i], cum[i]);
+      for (let j = 0; j <= radial; j++) { const an = j / radial * Math.PI * 2, c = Math.cos(an), s = Math.sin(an); pos[o++] = pts[i][0] + nx * c * r; pos[o++] = pts[i][1] + ny * c * r; pos[o++] = s * r; }
+    }
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < radial; j++) { const p = i * (radial + 1) + j, q = p + radial + 1; idx.push(p, q, p + 1, p + 1, q, q + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const nr = g.attributes.normal.array; for (let i = 0; i < n; i++) { const a = i * (radial + 1) * 3, b = (i * (radial + 1) + radial) * 3; for (let c = 0; c < 3; c++) { const v = (nr[a + c] + nr[b + c]) / 2; nr[a + c] = nr[b + c] = v; } }
+    return g;
+  }
+
+  // ----- materials -----
+  const brassMats = [], tubeMats = [];
+  function brass(color, rough) { const m = new T.MeshStandardMaterial({ color: color || 0xd9a23c, metalness: 1, roughness: rough == null ? 0.24 : rough, envMapIntensity: 1.7, side: T.DoubleSide }); m.userData.hl = 0; brassMats.push(m); return m; }
+
+  // ----- the trumpet -----
+  const parts = {};            // key -> { mats:[], meshes:[] }
+  const pickMeshes = [];
+  const VX = [-0.5, 0.4, 1.3], LOOP_D = [0.85, 0.55, 1.35]; // valve x positions, depth of each valve's extra tubing (v1 middle, v2 shortest, v3 longest)
+  const RUN = { y1: 0, y2: 1.1, y3: 2.2, bowR: 0.55, x0: -4.0, xr: 2.0, xl: -2.4, xb: 5.0 };
+  const pistons = [], tubes = {};
+  function reg(key, mesh, mat) { (parts[key] = parts[key] || { mats: [], meshes: [] }); parts[key].mats.push(mat); parts[key].meshes.push(mesh); mesh.userData.key = key; pickMeshes.push(mesh); mesh.castShadow = true; mesh.receiveShadow = true; }
+  function addTube(key, pts, rfn, ghost, color) { const m = brass(color); const mesh = new T.Mesh(tubeGeo(pts, rfn), m); trumpet.add(mesh); reg(key, mesh, m); if (ghost) tubeMats.push(m); return mesh; }
+
+  function buildTrumpet() {
+    const st = 0.07, rT = 0.085;
+    const run1 = line([RUN.x0, 0], [RUN.xr, 0], st);
+    const bow1 = arc([RUN.xr, RUN.bowR], RUN.bowR, -Math.PI / 2, Math.PI / 2, st);
+    const run2 = line([RUN.xr, RUN.y2], [RUN.xl, RUN.y2], st);
+    const bow2 = arc([RUN.xl, RUN.y2 + RUN.bowR], RUN.bowR, -Math.PI / 2, -Math.PI * 1.5, st);
+    const run3a = line([RUN.xl, RUN.y3], [2.3, RUN.y3], st);
+    const bell = line([2.3, RUN.y3], [RUN.xb, RUN.y3], 0.05);
+    addTube('leadpipe', run1, () => rT, true);
+    addTube('tubing', join(bow1, run2), () => rT, true);
+    addTube('tuning', bow2, () => rT * 1.12, true, 0xe8bd62);
+    addTube('tubing', run3a, () => rT, true);
+    addTube('bell', bell, (t, p, c) => { const u = (p[0] - 2.3) / (RUN.xb - 2.3); return rT + 0.02 + 0.82 * Math.pow(u, 2.9) + 0.06 * Math.pow(u, 14); }, true).material.roughness = 0.2;
+    // ferrules and the bell rim
+    const rim = new T.Mesh(new T.TorusGeometry(0.9, 0.05, 12, 72), brass(0xe6b04a, 0.18)); rim.rotation.y = Math.PI / 2; rim.position.set(RUN.xb + 0.01, RUN.y3, 0); trumpet.add(rim); reg('bell', rim, rim.material);
+    const fer = (x, y, ang, key) => { const m = brass(0xf0cd7a, 0.2), f = new T.Mesh(new T.CylinderGeometry(0.115, 0.115, 0.1, 20), m); f.position.set(x, y, 0); f.rotation.z = ang; trumpet.add(f); reg(key, f, m); };
+    fer(-3.4, 0, Math.PI / 2, 'leadpipe'); fer(RUN.xl + 0.05, RUN.y2, Math.PI / 2, 'tuning'); fer(RUN.xl + 0.05, RUN.y3, Math.PI / 2, 'tuning'); fer(2.0, 0, Math.PI / 2, 'tubing');
+    // braces
+    [[-1.7, 0, 1.1], [0.2, 1.1, 2.2], [-3.3, 0, 0.0]].forEach(([x, a, b], i) => { if (b === 0) return; const m = brass(0xc9922f), c = new T.Mesh(new T.CylinderGeometry(0.034, 0.034, b - a, 10), m); c.position.set(x, (a + b) / 2, 0); trumpet.add(c); reg('tubing', c, m); });
+
+    // mouthpiece (silver plated)
+    const prof = [[0.035, 0.3], [0.06, 0.22], [0.12, 0.12], [0.165, 0.04], [0.18, 0.0], [0.225, 0.0], [0.235, 0.02], [0.2, 0.08], [0.15, 0.2], [0.115, 0.33], [0.1, 0.46], [0.092, 0.62]].map(([r, y]) => new T.Vector2(r, y));
+    const mg = new T.LatheGeometry(prof, 40); mg.rotateZ(-Math.PI / 2);
+    const mm = new T.MeshStandardMaterial({ color: 0xe4e7ec, metalness: 1, roughness: 0.14, envMapIntensity: 1.8, side: T.DoubleSide }); brassMats.push(mm);
+    const mp = new T.Mesh(mg, mm); mp.position.set(-4.58, 0, 0); trumpet.add(mp); reg('mouthpiece', mp, mm);
+
+    // valves: casing + piston (stem + pearl button) + a loop of extra tubing
+    for (let i = 0; i < 3; i++) {
+      const x = VX[i];
+      const cm = brass(0xe0a93f, 0.22), cp = [[0.0, -0.34], [0.19, -0.34], [0.19, -0.3], [0.165, -0.28], [0.165, 0.42], [0.2, 0.44], [0.2, 0.5], [0.15, 0.54], [0.0, 0.55]].map(([r, y]) => new T.Vector2(r, y));
+      const cas = new T.Mesh(new T.LatheGeometry(cp, 32), cm); cas.position.set(x, 0, 0); trumpet.add(cas); reg('valve' + i, cas, cm);
+      const g = new T.Group(); g.position.set(x, 0, 0); trumpet.add(g);
+      const sm = brass(0xcfd3d9, 0.2), stem = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.38, 14), sm); stem.position.y = 0.72; g.add(stem); reg('valve' + i, stem, sm);
+      const bm = new T.MeshStandardMaterial({ color: 0xf3efe4, metalness: 0.1, roughness: 0.18, envMapIntensity: 1.2 }), btn = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 0.09, 24), bm); btn.position.y = 0.94; g.add(btn); reg('valve' + i, btn, bm);
+      const ring = new T.Mesh(new T.TorusGeometry(0.15, 0.025, 8, 24), brass(0xe6b04a)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.895; g.add(ring); reg('valve' + i, ring, ring.material);
+      pistons.push({ g, y: 0, key: 'valve' + i });
+      // extra tubing: a U that hangs below the valve
+      const d = LOOP_D[i], hw = 0.15, up = line([x - hw, -0.3], [x - hw, -d + hw], st), bot = arc([x, -d + hw], hw, Math.PI, 2 * Math.PI, 0.05), up2 = line([x + hw, -d + hw], [x + hw, -0.3], st);
+      const lm = addTube('tubing', join(up, bot, up2), () => 0.062, false, 0xcf942c); lm.userData.loop = i;
+    }
+  }
+
+  // ----- the air path (changes with the valves) -----
+  const NP = 520; const eff = new Float32Array(NP * 3); let effLen = 1, effDirty = true, airTubeMesh = null;
+  const basePath = (() => { const p = []; const a = line([-5.4, 0], [RUN.xr, 0], 0.05); a.forEach(q => p.push(q)); arc([RUN.xr, RUN.bowR], RUN.bowR, -Math.PI / 2, Math.PI / 2, 0.05).forEach(q => p.push(q)); line([RUN.xr, RUN.y2], [RUN.xl, RUN.y2], 0.05).forEach(q => p.push(q)); arc([RUN.xl, RUN.y2 + RUN.bowR], RUN.bowR, -Math.PI / 2, -Math.PI * 1.5, 0.05).forEach(q => p.push(q)); line([RUN.xl, RUN.y3], [RUN.xb, RUN.y3], 0.05).forEach(q => p.push(q)); return join(p); })();
+  let effPts2d = basePath;
+  function rebuildPath() {
+    const out = []; let i = 0; const pts = basePath;
+    while (i < pts.length) {
+      const p = pts[i]; let diverted = false;
+      if (p[1] === 0 && p[0] < RUN.xr) for (let v = 0; v < 3; v++) if (S.valves[v] && Math.abs(p[0] - (VX[v] - 0.15)) < 0.026) {
+        const x = VX[v], d = LOOP_D[v], hw = 0.15; line([x - hw, 0], [x - hw, -d + hw], 0.05).forEach(q => out.push(q)); arc([x, -d + hw], hw, Math.PI, 2 * Math.PI, 0.05).forEach(q => out.push(q)); line([x + hw, -d + hw], [x + hw, 0], 0.05).forEach(q => out.push(q));
+        while (i < pts.length && pts[i][0] < x + hw + 0.01 && pts[i][1] === 0) i++; diverted = true; break;
+      }
+      if (!diverted) { out.push(p); i++; }
+    }
+    effPts2d = join(out);
+    const cum = [0]; for (let k = 1; k < effPts2d.length; k++) cum.push(cum[k - 1] + Math.hypot(effPts2d[k][0] - effPts2d[k - 1][0], effPts2d[k][1] - effPts2d[k - 1][1]));
+    effLen = cum[cum.length - 1]; let k = 0;
+    for (let n = 0; n < NP; n++) { const s = effLen * n / (NP - 1); while (k < cum.length - 2 && cum[k + 1] < s) k++; const u = (s - cum[k]) / ((cum[k + 1] - cum[k]) || 1); eff[n * 3] = lerp(effPts2d[k][0], effPts2d[k + 1][0], u); eff[n * 3 + 1] = lerp(effPts2d[k][1], effPts2d[k + 1][1], u); eff[n * 3 + 2] = 0; }
+    // the glowing air column inside the tube
+    if (airTubeMesh) { trumpet.remove(airTubeMesh); airTubeMesh.geometry.dispose(); }
+    const inner = effPts2d.filter(q => q[0] > -4.4);
+    airTubeMesh = new T.Mesh(tubeGeo(inner, (t, p) => p[0] > 2.3 ? 0.05 + 0.78 * Math.pow((p[0] - 2.3) / 2.7, 2.9) : 0.05, 12), airMat); trumpet.add(airTubeMesh);
+    effDirty = false;
+  }
+  const airMat = new T.MeshBasicMaterial({ color: 0x69c8ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false });
+  function atS(s, out) { const u = clamp(s / effLen, 0, 1) * (NP - 1), i = Math.min(NP - 2, Math.floor(u)), f = u - i; out.x = lerp(eff[i * 3], eff[i * 3 + 3], f); out.y = lerp(eff[i * 3 + 1], eff[i * 3 + 4], f); out.dx = eff[i * 3 + 3] - eff[i * 3]; out.dy = eff[i * 3 + 4] - eff[i * 3 + 1]; return out; }
+
+  // ----- particles: air, beads (standing wave), rings (sound leaving the bell) -----
+  let airPts, beads, ringPool = [], lips, lipU, lipL, bellRef;
+  const NA = 190, aS = new Float32Array(NA), aOff = new Float32Array(NA * 2), aSpd = new Float32Array(NA);
+  const NB = 110; const tmpP = { x: 0, y: 0, dx: 0, dy: 0 }; const dummy = new T.Object3D(), col = new T.Color();
+  function buildFx() {
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(NA * 3), 3)); g.setAttribute('aSize', new T.BufferAttribute(new Float32Array(NA), 1)); g.setAttribute('aAlpha', new T.BufferAttribute(new Float32Array(NA), 1));
+    for (let i = 0; i < NA; i++) { aS[i] = R(-0.5, 12); aOff[i * 2] = R(-1, 1); aOff[i * 2 + 1] = R(-1, 1); aSpd[i] = R(0.8, 1.25); }
+    airPts = new T.Points(g, new T.ShaderMaterial({ uniforms: { px: { value: 600 }, tint: { value: new T.Color(0.55, 0.85, 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: 'attribute float aSize, aAlpha; uniform float px; varying float vA; void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = max(1.0, aSize * px / max(0.1, -mv.z)); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 tint; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = smoothstep(1.0, 0.0, d); a *= a; gl_FragColor = vec4(tint * (0.6 + 1.2 * a), a * vA); }' }));
+    airPts.frustumCulled = false; trumpet.add(airPts);
+    beads = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), new T.MeshBasicMaterial({ transparent: true, opacity: 0.95, toneMapped: false }), NB); beads.frustumCulled = false; beads.visible = false;
+    for (let i = 0; i < NB; i++) beads.setColorAt(i, col.set(0xffffff)); trumpet.add(beads);
+    for (let i = 0; i < 9; i++) { const m = new T.Mesh(new T.TorusGeometry(1, 0.016, 8, 64), new T.MeshBasicMaterial({ color: 0xffc66b, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); m.geometry.rotateY(Math.PI / 2); m.visible = false; trumpet.add(m); ringPool.push({ m, age: 9 }); }
+    // lips (side view): two soft lobes that press on the mouthpiece
+    lips = new T.Group(); lips.position.set(-4.69, 0, 0);
+    const lm = new T.MeshStandardMaterial({ color: 0xd9626f, roughness: 0.5, metalness: 0, emissive: 0x3a0a10, envMapIntensity: 0.5 });
+    lipU = new T.Mesh(new T.SphereGeometry(1, 28, 18), lm); lipL = new T.Mesh(new T.SphereGeometry(1, 28, 18), lm.clone()); lipU.scale.set(0.12, 0.075, 0.26); lipL.scale.set(0.13, 0.09, 0.27);
+    lipU.castShadow = lipL.castShadow = true; lips.add(lipU, lipL); lips.visible = false; trumpet.add(lips);
+  }
+  const ringT = { next: 0 };
+  function updateFx(dt) {
+    const k = S.blow, f = freq(), buzzing = S.buzz && k > 0.05;
+    const slow = S.slow ? 0.12 : 1, wv = simT * (S.slow ? 2.2 : 14 + Math.log2(f / 200) * 6);
+    // lips
+    lips.visible = S.showLips || S.showLips === 'auto'; lips.scale.setScalar(1);
+    const amp = buzzing ? 0.05 : 0, osc = Math.sin(wv * (S.slow ? 1 : 1.0)) * amp;
+    const press = S.buzz ? 0.062 : 0.088, tight = buzzing ? 0.9 : 1;
+    lipU.position.y = press + Math.max(0, osc) + (k > 0.05 && !S.buzz ? 0.04 : 0) * 0; lipL.position.y = -press - Math.max(0, -osc * 0) - Math.max(0, osc) * 0.6 * 0;
+    lipU.position.y = press + osc; lipL.position.y = -press - osc * 0.7; lipU.scale.y = 0.075 * tight; lipL.scale.y = 0.09 * tight;
+    // air: moves along the effective path, then spreads out of the bell
+    const sp = (S.slow ? 1.1 : 3.4) * (0.35 + k) * S.speed, apos = airPts.geometry.attributes.position.array, asz = airPts.geometry.attributes.aSize.array, aal = airPts.geometry.attributes.aAlpha.array;
+    const show = clamp(S.air * (k > 0.02 ? 1 : 0), 0, 1), L = effLen;
+    for (let i = 0; i < NA; i++) {
+      aS[i] += dt * sp * aSpd[i] * (k > 0.02 ? 1 : 0.0);
+      if (aS[i] > L + 3.2) aS[i] = -0.8 - Math.random() * 0.6; if (k < 0.02 && aS[i] > L) aS[i] = -R(0, 6);
+      const s = aS[i]; let x, y, z = 0, size = 0.1, al = show;
+      if (s < 0) { x = -5.4 + (s + 0.8) * 0.2 - 0.0; y = aOff[i * 2] * 0.06; x = -5.4 + s * 0.0 + (s + 0.8) * 0.0; const q = 0; atS(0, tmpP); x = tmpP.x + s * 0.7; y = tmpP.y + aOff[i * 2] * 0.05 * (1 + -s); z = aOff[i * 2 + 1] * 0.05 * (1 - s); al *= clamp(1 + s * 0.9, 0, 1); }
+      else if (s <= L) { atS(s, tmpP); const n = Math.hypot(tmpP.dx, tmpP.dy) || 1, nx = -tmpP.dy / n, ny = tmpP.dx / n; const rr = s > L - 2.7 ? 0.05 + 0.78 * Math.pow(clamp((tmpP.x - 2.3) / 2.7, 0, 1), 2.9) : 0.05; x = tmpP.x + nx * aOff[i * 2] * rr * 0.8; y = tmpP.y + ny * aOff[i * 2] * rr * 0.8; z = aOff[i * 2 + 1] * rr * 0.8; }
+      else { const e = s - L; atS(L, tmpP); const spread = 0.05 + 0.9 + e * 0.45; x = tmpP.x + e * 1.3; y = tmpP.y + aOff[i * 2] * spread; z = aOff[i * 2 + 1] * spread; size = 0.12; al *= clamp(1 - e / 3.2, 0, 1) * 0.8; }
+      apos[i * 3] = x; apos[i * 3 + 1] = y; apos[i * 3 + 2] = z;
+      // compressions: air bunches up where the lips vibrate
+      const comp = buzzing ? 0.55 + 0.45 * Math.sin(s * (2.2 + S.partial * 1.3) - wv * 1.6) : 1;
+      asz[i] = (S.slow ? 0.17 : 0.13) * (0.5 + comp) * size / 0.1 * (s < 0 ? 0.7 : 1); aal[i] = al * (buzzing ? 0.35 + 0.65 * comp : 0.7);
+    }
+    airPts.geometry.attributes.position.needsUpdate = true; airPts.geometry.attributes.aSize.needsUpdate = true; airPts.geometry.attributes.aAlpha.needsUpdate = true;
+    airPts.material.uniforms.px.value = H / (2 * Math.tan(camera.fov * Math.PI / 360));
+    // standing wave beads
+    beads.visible = S.wave > 0.01; airMat.opacity = clamp(S.ghost * 0.22 + S.wave * 0.14, 0, 0.4) * (S.blow > 0.02 || S.wave > 0.5 ? 1 : 0.4);
+    if (beads.visible) {
+      const m = S.partial + 1, ph = Math.cos(simT * (S.slow ? 2 : 9 + S.partial * 2));
+      for (let i = 0; i < NB; i++) { const u = (i + 0.5) / NB, s = u * effLen; atS(s, tmpP); const A = Math.sin(m * Math.PI * (1 - u) * 1.0 + 0.0) * ph * (S.blow > 0.02 && S.buzz ? 1 : 0.15), mag = Math.abs(A);
+        dummy.position.set(tmpP.x, tmpP.y, 0); const r = (0.028 + 0.075 * mag) * (tmpP.x > 2.3 ? 1.5 : 1); dummy.scale.set(r, r, r); dummy.updateMatrix(); beads.setMatrixAt(i, dummy.matrix);
+        if (A >= 0) col.setRGB(1.0, 0.55 + 0.35 * mag, 0.2); else col.setRGB(0.3, 0.75 + 0.2 * mag, 1.0); col.multiplyScalar(S.wave); beads.setColorAt(i, col); }
+      beads.instanceMatrix.needsUpdate = true; beads.instanceColor.needsUpdate = true;
+    }
+    // rings out of the bell: faster for higher notes, wider for louder ones
+    ringT.next -= dt; const rate = (S.rings > 0 && k > 0.05) ? 1.6 + (f - 200) / 90 : 0;
+    if (rate > 0 && ringT.next <= 0) { ringT.next = 1 / rate; const r = ringPool.find(p => p.age >= 9 || p.age > 1.6); if (r) { r.age = 0; r.m.visible = true; r.k = 0.4 + 0.6 * k; } }
+    for (const r of ringPool) { if (!r.m.visible) continue; r.age += dt * (S.slow ? 0.5 : 1); const a = r.age / 1.5; if (a >= 1) { r.m.visible = false; r.age = 9; continue; }
+      const sc = 0.5 + a * 4.2 * r.k; r.m.scale.set(1, sc, sc); r.m.position.set(RUN.xb + 0.15 + a * 5.5 * r.k, RUN.y3, 0); r.m.material.opacity = (1 - a) * (1 - a) * 0.6 * S.rings; }
+  }
+
+  // ----- the set: floor, drapes, lights, dust -----
+  let spot, rim, fillL, hemi, dust, bokeh, cones = [];
+  function buildSet() {
+    // what shiny things reflect: a dark hall with warm stage lamps and one cold window
+    const pm = new T.PMREMGenerator(renderer), es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(40, 24, 12), new T.MeshBasicMaterial({ color: 0x120a07, side: T.BackSide })));
+    const lamp = (x, y, z, w, h, r, g, b) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(r, g, b), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
+    lamp(-12, 14, 8, 10, 4, 14, 8, 3); lamp(14, 10, 6, 6, 8, 6, 4, 2); lamp(0, 18, -2, 14, 5, 5, 4.2, 3.2); lamp(-18, 6, -10, 4, 12, 1, 2.2, 6); lamp(8, 4, 16, 14, 2, 3, 2, 1.2);
+    for (let i = 0; i < 18; i++) lamp(R(-24, 24), R(2, 14), R(-26, -20), 0.9, 0.9, R(5, 12), R(3, 7), R(1, 3));
+    scene.environment = pm.fromScene(es, 0.03).texture; pm.dispose();
+    hemi = new T.HemisphereLight(0x6a4c3a, 0x0a0504, 0.55); scene.add(hemi);
+    spot = new T.SpotLight(0xffd9a8, 2400, 40, 0.42, 0.55, 1.6); spot.position.set(2, 16, 9); spot.target.position.set(0, 2.4, 0); spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.03; spot.shadow.radius = 5; scene.add(spot, spot.target);
+    rim = new T.SpotLight(0x7aa2ff, 900, 40, 0.6, 0.7, 1.6); rim.position.set(-9, 8, -8); rim.target.position.set(0, 2.6, 0); scene.add(rim, rim.target);
+    fillL = new T.PointLight(0xffa24f, 90, 30, 1.7); fillL.position.set(-6, 3.4, 6); scene.add(fillL);
+    const warm = new T.PointLight(0xff8a3c, 60, 22, 1.8); warm.position.set(6.5, 1.2, 4); scene.add(warm);
+    // floor + a round riser with a brass trim
+    const wd = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#2a140a'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 900; i++) { x.strokeStyle = Math.random() < 0.5 ? 'rgba(110,60,28,.2)' : 'rgba(8,3,1,.28)'; x.lineWidth = 0.5 + Math.random() * 2.2; const y = Math.random() * 512; x.beginPath(); x.moveTo(0, y); for (let xx = 0; xx <= 512; xx += 32) x.lineTo(xx, y + Math.sin(xx * 0.03 + i) * 3); x.stroke(); } for (let b = 1; b < 4; b++) { x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, b * 128 - 1, 512, 2); } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(6, 6); t.anisotropy = 4; return t; })();
+    const floor = new T.Mesh(new T.CircleGeometry(60, 48), new T.MeshStandardMaterial({ map: wd, roughness: 0.42, metalness: 0.05, envMapIntensity: 0.7 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const riser = new T.Mesh(new T.CylinderGeometry(6.3, 6.5, 0.3, 72), new T.MeshStandardMaterial({ color: 0x4a0f18, roughness: 0.82, envMapIntensity: 0.3 })); riser.position.y = 0.15; riser.receiveShadow = true; scene.add(riser);
+    const trim = new T.Mesh(new T.TorusGeometry(6.42, 0.045, 10, 96), new T.MeshStandardMaterial({ color: 0xe6b04a, metalness: 1, roughness: 0.24, envMapIntensity: 1.6 })); trim.rotation.x = Math.PI / 2; trim.position.y = 0.3; scene.add(trim);
+    // pale glowing disc under the instrument
+    const glowTex = dotTex('glow'); const halo = new T.Mesh(new T.PlaneGeometry(12, 12), new T.MeshBasicMaterial({ map: glowTex, color: 0xffb36a, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = 0.32; scene.add(halo);
+    // drapes: folded velvet, lit from the front
+    const cg = new T.PlaneGeometry(70, 26, 160, 1), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const x = cp.getX(i); cp.setZ(i, Math.sin(x * 0.9) * 0.55 + Math.sin(x * 2.3 + 1) * 0.12); } cg.computeVertexNormals();
+    const cur = new T.Mesh(cg, new T.MeshStandardMaterial({ color: 0x5a0f1c, roughness: 0.9, metalness: 0, envMapIntensity: 0.25, side: T.DoubleSide })); cur.position.set(0, 12, -15); cur.receiveShadow = true; scene.add(cur);
+    // out-of-focus lights of a hall
+    bokeh = new T.Group(); const bt = dotTex('bokeh'), cols = [[1.0, 0.62, 0.28], [1.0, 0.4, 0.25], [0.5, 0.8, 1.0], [1.0, 0.85, 0.5]];
+    for (let i = 0; i < 40; i++) { const c = cols[i % 4], s = new T.Sprite(new T.SpriteMaterial({ map: bt, color: new T.Color(c[0], c[1], c[2]), transparent: true, opacity: R(0.08, 0.3), blending: T.AdditiveBlending, depthWrite: false })); const z = R(-12, -9), sz = R(0.6, 2.2); s.scale.set(sz, sz, 1); s.position.set(R(-20, 20), R(1.5, 12), z); s.userData = { o: s.material.opacity, ph: R(0, 9), sp: R(0.4, 1.3) }; bokeh.add(s); }
+    scene.add(bokeh);
+    // light shafts
+    const mkCone = (pos, tgt, rad, color, op) => { const h = pos.distanceTo(tgt), m = new T.Mesh(new T.ConeGeometry(rad, h, 48, 1, true), new T.MeshBasicMaterial({ color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); m.position.copy(pos).lerp(tgt, 0.5); m.lookAt(tgt); m.rotateX(Math.PI / 2); m.rotateX(Math.PI); scene.add(m); cones.push(m); return m; };
+    mkCone(V3(2, 16, 9), V3(0, 0.3, 0), 6.6, 0xffc58a, 0.035); mkCone(V3(-9, 8, -8), V3(0, 0.3, 0), 3.6, 0x7aa2ff, 0.02);
+    // dust in the beam
+    const ND = 160, dg = new T.BufferGeometry(), dp = new Float32Array(ND * 3); for (let i = 0; i < ND; i++) { dp[i * 3] = R(-8, 8); dp[i * 3 + 1] = R(0.4, 10); dp[i * 3 + 2] = R(-6, 7); }
+    dg.setAttribute('position', new T.BufferAttribute(dp, 3)); dust = new T.Points(dg, new T.PointsMaterial({ size: 0.07, map: glowTex, color: 0xffd9a0, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false })); dust.frustumCulled = false; scene.add(dust);
+  }
+  function dotTex(kind) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    if (kind === 'bokeh') { g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.8, 'rgba(255,255,255,.6)'); g.addColorStop(0.92, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+    else { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
+
+  // ----- camera -----
+  const CAMS = {
+    overview: { t: [0.6, 1.2, 0], o: [1.4, 0.9, 13.4], rot: 0.0 },
+    mouth: { t: [-4.1, 0.15, 0], o: [2.4, 0.5, 4.6], rot: 0.0 },
+    mouthWide: { t: [-3.0, 0.5, 0], o: [1.6, 0.8, 8.4], rot: 0.0 },
+    wave: { t: [0.6, 1.1, 0], o: [0.0, 0.2, 11.4], rot: 0.0 },
+    valves: { t: [0.4, -0.15, 0], o: [1.0, 1.2, 6.4], rot: 0.12 },
+    bell: { t: [3.9, 2.0, 0], o: [4.4, 0.9, 7.6], rot: -0.62 },
+    stage: { t: [1.2, 1.2, 0], o: [4.6, 1.2, 13.4], rot: -0.5 },
+    close: { t: [4.4, 2.2, 0], o: [3.0, 0.4, 5.0], rot: 0.0 },
+  };
+  let camName = 'overview'; const camPos = V3(0, 5, 13), camTgt = V3(0, 3, 0), tgtWorld = V3(0, 0, 0), curRot = { v: 0 }; let rotGoal = 0, userRot = 0;
+  function setCam(n, snap) { camName = n; rotGoal = CAMS[n].rot; if (snap) { curRot.v = rotGoal; place(1, true); } }
+  function place(k, snap) {
+    const c = CAMS[camName], fit = Math.max(1, Math.pow(1.55 / camera.aspect, 0.85)); rig.rotation.y = curRot.v + userRot + (camName === 'overview' ? Math.sin(simT * 0.35) * 0.22 : 0);
+    rig.updateMatrixWorld(true); tgtWorld.set(c.t[0], c.t[1], c.t[2]); trumpet.localToWorld(tgtWorld);
+    const goalPos = V3(tgtWorld.x + c.o[0] * fit, tgtWorld.y + c.o[1] * fit, tgtWorld.z + c.o[2] * fit);
+    if (snap) { camPos.copy(goalPos); camTgt.copy(tgtWorld); } else { camPos.lerp(goalPos, k); camTgt.lerp(tgtWorld, k); }
+    const sway = reduced ? 0 : 1; camera.position.set(camPos.x + Math.sin(simT * 0.31) * 0.07 * sway, camPos.y + Math.sin(simT * 0.23 + 1) * 0.04 * sway, camPos.z); camera.lookAt(camTgt);
+  }
+
+  // ----- picking + highlight -----
+  const ray = new T.Raycaster(), ndc = new T.Vector2(); let hoverKey = null, flash = {};
+  function pickAt(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickMeshes, false); return h.length ? h[0].object.userData.key : null; }
+  function partName(key) { if (!key) return null; if (key.startsWith('valve')) return 'valve'; if (key === 'leadpipe') return 'tubing'; if (key === 'tuning') return 'tuning slide'; return key; }
+  function setHover(key) { hoverKey = key; }
+  function pulse(key, v) { flash[key] = v == null ? 1 : v; }
+  function applyHighlights(dt) {
+    for (const key in parts) { const base = (hoverKey && (hoverKey === key || (partName(hoverKey) === partName(key) && !key.startsWith('valve')))) ? 0.5 : 0; const f = flash[key] || 0; if (f > 0) flash[key] = Math.max(0, f - dt * 2.2);
+      const v = Math.max(base, f); for (const m of parts[key].mats) { m.emissive = m.emissive || new T.Color(0); m.emissive.setRGB(0.5 * v, 0.28 * v, 0.06 * v); } }
+    // anything a guided step wants noticed
+    if (Stage.glow) for (const key of Stage.glow) { const v = 0.35 + 0.25 * Math.sin(simT * 4); if (parts[key]) for (const m of parts[key].mats) m.emissive.setRGB(0.6 * v, 0.34 * v, 0.06 * v); }
+  }
+
+  // ----- init / frame -----
+  function init(cv) {
+    canvas = cv;
+    try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return false; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    scene = new T.Scene(); scene.background = new T.Color(0x050202); scene.fog = new T.FogExp2(0x060303, 0.016);
+    camera = new T.PerspectiveCamera(32, 1, 0.1, 140);
+    buildSet(); buildTrumpet(); buildFx(); scene.add(rig); rebuildPath(); resize(); setCam('overview', true); return true;
+  }
+  function resize() { const r = canvas.getBoundingClientRect(); W = Math.max(2, r.width); H = Math.max(2, r.height); renderer.setSize(W, H, false); camera.aspect = W / H; applyShift(); }
+  let shiftG = 0, shiftV = 0, shiftGY = 0, shiftVY = 0;
+  function applyShift() { if (Math.abs(shiftV) < 0.001 && Math.abs(shiftVY) < 0.001) { camera.clearViewOffset(); } else camera.setViewOffset(W, H, shiftV * W, shiftVY * H, W, H); camera.updateProjectionMatrix(); }
+  function setShift(v, y) { shiftG = v; shiftGY = y || 0; }
+  let ghostK = 0, valveVis = [0, 0, 0];
+  function frame(dt) {
+    dt = Math.min(dt, 0.05); simT += dt; if (Math.abs(shiftG - shiftV) > 0.0005 || Math.abs(shiftGY - shiftVY) > 0.0005) { const k = 1 - Math.exp(-5 * dt); shiftV += (shiftG - shiftV) * k; shiftVY += (shiftGY - shiftVY) * k; applyShift(); }
+    curRot.v = lerp(curRot.v, rotGoal, damp(1.6, dt)); userRot *= Math.exp(-0.8 * dt);
+    if (effDirty) rebuildPath();
+    // ghost: the brass turns to glass so we can see the air inside
+    ghostK = lerp(ghostK, S.ghost, damp(3, dt)); for (const m of tubeMats) { m.transparent = ghostK > 0.01; m.opacity = 1 - 0.8 * ghostK; m.depthWrite = ghostK < 0.5; m.needsUpdate = m.needsUpdate; }
+    for (let i = 0; i < 3; i++) { const p = pistons[i]; p.y = lerp(p.y, S.valves[i] ? -0.24 : 0, damp(26, dt)); p.g.position.y = p.y; }
+    // trumpet bobs a little, like it hangs in the light
+    trumpet.position.y = Math.sin(simT * 0.8) * 0.05 + (camName === 'overview' ? 0.1 : 0);
+    updateFx(dt); applyHighlights(dt);
+    place(damp(2.6, dt));
+    if (spot) { spot.intensity = 2400 * (0.97 + 0.03 * Math.sin(simT * 7)); }
+    if (bokeh) for (const s of bokeh.children) s.material.opacity = s.userData.o * (0.7 + 0.3 * Math.sin(simT * s.userData.sp + s.userData.ph));
+    if (dust) { const p = dust.geometry.attributes.position.array; for (let i = 0; i < p.length; i += 3) { p[i] += Math.sin(simT * 0.2 + i) * 0.1 * dt; p[i + 1] += (0.05 + Math.sin(simT * 0.3 + i * 2) * 0.04) * dt; if (p[i + 1] > 10) p[i + 1] = 0.4; } dust.geometry.attributes.position.needsUpdate = true; }
+    renderer.render(scene, camera);
+  }
+  function setValves(a) { let ch = false; for (let i = 0; i < 3; i++) { const v = a[i] ? 1 : 0; if (S.valves[i] !== v) ch = true; S.valves[i] = v; } if (ch) effDirty = true; }
+  return { init, resize, frame, setShift, S, CAMS, setCam, setValves, freq, noteName, semis, pickAt, partName, setHover, pulse, glow: null, get effLen() { return effLen; }, get camera() { return camera; }, get renderer() { return renderer; }, nudgeRot(d) { userRot = clamp(userRot + d, -1.2, 1.2); }, get hoverKey() { return hoverKey; }, get time() { return simT; }, project(lx, ly, lz) { const v = V3(lx, ly, lz); trumpet.localToWorld(v); v.project(camera); const r = canvas.getBoundingClientRect(); return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height, z: v.z }; } };
+})();
+
+// ---------- LESSON: captions, interactions, scenes, review ----------
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const PASSAGE = Q.get('passage') || 'SCI01';
+const SS = Stage.S;
+{ const st = document.createElement('style'); st.textContent = '.bar{height:8px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e7bd62,#ffdf8a);transition:width .15s}.ro{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--dim)}.ro b{color:var(--tallow);font-weight:700}.tgt{font-family:var(--display);color:var(--gold);font-size:22px}'; document.head.appendChild(st); }
+
+// ---------- glossary (IPA is British English; check against a dictionary before publishing) ----------
+const GL = {
+  'musical instrument': { w: 'musical instrument', ipa: '/ˌmjuːzɪkl ˈɪnstrəmənt/', vi: 'nhạc cụ', df: 'An object you play to make music.' },
+  'beginner': { w: 'beginner', ipa: '/bɪˈɡɪnə/', vi: 'người mới bắt đầu', df: 'A person who has just started to learn.' },
+  'muscle': { w: 'muscle', ipa: '/ˈmʌsl/', vi: 'cơ bắp', df: 'A body part that tightens to make you move.' },
+  'stretch': { w: 'stretch', ipa: '/stretʃ/', vi: 'độ căng, sự đàn hồi', df: 'The ability to be pulled and spring back.' },
+  'puff': { w: 'puff', ipa: '/pʌf/', vi: 'luồng hơi ngắn', df: 'A short, small burst of air.' },
+  'tighten': { w: 'tighten', ipa: '/ˈtaɪtn/', vi: 'làm căng ra, siết chặt', df: 'To make firmer or more tense.' },
+  'competition': { w: 'competition', ipa: '/ˌkɒmpəˈtɪʃn/', vi: 'cuộc thi, cuộc tranh tài', df: 'An event where people try to win.' },
+  'talented': { w: 'talented', ipa: '/ˈtæləntɪd/', vi: 'có tài năng', df: 'Naturally very good at something.' },
+  'participant': { w: 'participant', ipa: '/pɑːˈtɪsɪpənt/', vi: 'thí sinh, người tham gia', df: 'A person who takes part.' },
+  'judge': { w: 'judge', ipa: '/dʒʌdʒ/', vi: 'giám khảo', df: 'A person who decides the winner.' },
+  'live': { w: 'live', ipa: '/laɪv/', vi: 'trực tiếp (biểu diễn)', df: 'Happening in front of people now.' },
+  'performance': { w: 'performance', ipa: '/pəˈfɔːməns/', vi: 'buổi biểu diễn', df: 'A show given to an audience.' },
+  'upload': { w: 'upload', ipa: '/ˌʌpˈləʊd/', vi: 'tải lên (mạng)', df: 'To put a file on the internet.' },
+  'trumpet': { w: 'trumpet', ipa: '/ˈtrʌmpɪt/', vi: 'kèn trumpet', df: 'A brass instrument with three valves.' },
+  'brass': { w: 'brass', ipa: '/brɑːs/', vi: 'đồng thau (kèn đồng)', df: 'A yellow metal; also the family of metal wind instruments.' },
+  'mouthpiece': { w: 'mouthpiece', ipa: '/ˈmaʊθpiːs/', vi: 'miệng kèn (phần ngậm)', df: 'The cup you press your lips against.' },
+  'valve': { w: 'valve', ipa: '/vælv/', vi: 'van (nút bấm đổi nốt)', df: 'A button that sends the air through extra tubing.' },
+  'bell': { w: 'bell', ipa: '/bel/', vi: 'loa kèn', df: 'The wide, flared end of the trumpet.' },
+  'tubing': { w: 'tubing', ipa: '/ˈtjuːbɪŋ/', vi: 'hệ thống ống', df: 'The long tubes that the air travels through.' },
+  'tuning slide': { w: 'tuning slide', ipa: '/ˈtjuːnɪŋ slaɪd/', vi: 'ống trượt chỉnh âm', df: 'A U-shaped tube you slide to tune the trumpet.' },
+  'lips': { w: 'lips', ipa: '/lɪps/', vi: 'đôi môi', df: 'The soft edges of your mouth.' },
+  'vibrate': { w: 'vibrate', ipa: '/vaɪˈbreɪt/', vi: 'rung (rất nhanh)', df: 'To move quickly back and forth.' },
+  'vibration': { w: 'vibration', ipa: '/vaɪˈbreɪʃn/', vi: 'sự rung động', df: 'A fast back-and-forth movement.' },
+  'airflow': { w: 'airflow', ipa: '/ˈeəfləʊ/', vi: 'luồng khí', df: 'Air moving in one direction.' },
+  'wave': { w: 'wave', ipa: '/weɪv/', vi: 'sóng', df: 'A vibration that travels through air.' },
+  'standing wave': { w: 'standing wave', ipa: '/ˈstændɪŋ weɪv/', vi: 'sóng dừng', df: 'A wave that seems to stay still in the tube.' },
+  'pitch': { w: 'pitch', ipa: '/pɪtʃ/', vi: 'cao độ (âm cao hay thấp)', df: 'How high or low a note sounds.' },
+  'harmonic series': { w: 'harmonic series', ipa: '/hɑːˈmɒnɪk ˈsɪəriːz/', vi: 'chuỗi hoạ âm', df: 'The set of notes one tube can make without valves.' },
+  'semitone': { w: 'semitone', ipa: '/ˈsemitəʊn/', vi: 'nửa cung', df: 'The smallest step between two notes.' },
+  'volume': { w: 'volume', ipa: '/ˈvɒljuːm/', vi: 'âm lượng', df: 'How loud or quiet a sound is.' },
+  'audience': { w: 'audience', ipa: '/ˈɔːdiəns/', vi: 'khán giả', df: 'The people who listen to a show.' },
+  'note': { w: 'note', ipa: '/nəʊt/', vi: 'nốt nhạc', df: 'One musical sound with a pitch.' },
+};
+const PARTS = {
+  'mouthpiece': { en: 'The metal cup your lips press against.', vi: 'Chén kim loại mà môi bạn áp vào.', snd: () => Snd.sfx.ring(1900, 0.4) },
+  'tubing': { en: 'Long brass tubes. The sound travels through them.', vi: 'Các ống đồng dài. Âm thanh đi qua chúng.', snd: () => Snd.sfx.ring(540, 1) },
+  'valve': { en: 'Press it and the air takes a longer road.', vi: 'Bấm xuống để luồng khí đi đường dài hơn.', snd: () => Snd.sfx.valve(true) },
+  'tuning slide': { en: 'Slide it out to make the tube a little longer.', vi: 'Kéo ra để ống dài thêm một chút (chỉnh âm).', snd: () => Snd.sfx.ring(760, 0.8) },
+  'bell': { en: 'The flared end that sends the sound out.', vi: 'Đầu loe ra để đưa âm thanh đi xa.', snd: () => Snd.sfx.ring(330, 1.7) },
+};
+
+// ---------- timeline + control state ----------
+const Run = { paused: false, held: false, timers: [], tok: 0, scene: -1, narrate: false, vi: false };
+const CANCEL = { cancel: true };
+const Ctl = { blowHeld: false, blowOK: false, vol: 0.75, keys: [0, 0, 0], sticky: [0, 0, 0] };
+const Act = { cur: null };
+let last = 0, toastT = 0;
+
+function toast(m, ms) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2400); }
+function sleep(sec) { return new Promise(res => Run.timers.push({ left: sec, res })); }
+function raw(ms) { return new Promise(r => setTimeout(r, ms)); }
+function guardFor(t) { return (p) => Promise.resolve(p).then(v => { if (t !== Run.tok) throw CANCEL; return v; }); }
+
+// speech (optional narration, and click-a-word pronunciation)
+function speak(text, rate) {
+  try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = rate || 0.92; speechSynthesis.speak(u); } catch (e) {}
+}
+
+// ---------- captions ----------
+const WD = 0.3;
+const Cap = { n: 0, t: 0, run: false, res: null, dwell: 1, spans: [] };
+function markup(src) {
+  const frag = document.createDocumentFragment(); const n = { c: 0 };
+  src.split(/(\{[^}]+\})/).forEach(tok => {
+    if (!tok) return; const gold = tok[0] === '{'; let txt = tok, key = null;
+    if (gold) { const inner = tok.slice(1, -1), p = inner.split('|'); txt = p[0]; key = (p[1] || p[0]).toLowerCase(); }
+    txt.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(' ')); return; }
+      const s = document.createElement('span'); s.className = 'w' + (gold ? ' g' : ''); s.textContent = w; if (gold) s.dataset.k = key; frag.appendChild(s); n.c++; }); });
+  return { frag, n: n.c };
+}
+function say(en, vi) {
+  const el = $('capEn'), m = markup(en); el.innerHTML = ''; el.appendChild(m.frag); Cap.spans = [...el.querySelectorAll('.w')]; Cap.n = m.n; Cap.t = 0; Cap.dwell = 1.0 + m.n * 0.05;
+  $('capVi').textContent = vi || ''; $('capVi').hidden = !Run.vi || !vi; $('cap').classList.remove('off');
+  if (Run.narrate) speak(en.replace(/\{([^}|]+)(\|[^}]*)?\}/g, '$1'));
+  return new Promise(res => { Cap.res = res; Cap.run = true; });
+}
+function hideCap() { $('cap').classList.add('off'); Cap.run = false; }
+function updateCap(dt) {
+  if (!Cap.run || Run.paused || Run.held) return; Cap.t += dt;
+  const shown = Math.min(Cap.n, Math.floor(Cap.t / WD) + 1); for (let i = 0; i < shown; i++) Cap.spans[i].classList.add('on');
+  if (Cap.t > Cap.n * WD + Cap.dwell) { Cap.run = false; Cap.res(); }
+}
+// gold-word tooltip: pauses the story while you read
+const tip = $('tip'); let tipOff = 0;
+function showTip(el) {
+  const g = GL[el.dataset.k]; if (!g) return; clearTimeout(tipOff); Run.held = true; document.querySelectorAll('.g.act').forEach(x => x.classList.remove('act')); el.classList.add('act');
+  tip.innerHTML = '<b>' + g.w + '</b> <i>' + g.ipa + '</i><div class="vi">🇻🇳 ' + g.vi + '</div><div class="df">' + g.df + '</div>';
+  const r = el.getBoundingClientRect(); tip.classList.add('on'); const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, r.left + r.width / 2 - tw / 2)) + 'px'; tip.style.top = Math.max(8, r.top - th - 10) + 'px';
+}
+function hideTip() { tipOff = setTimeout(() => { tip.classList.remove('on'); Run.held = false; document.querySelectorAll('.g.act').forEach(x => x.classList.remove('act')); }, 140); }
+document.addEventListener('pointerover', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g && e.pointerType !== 'touch') showTip(g); });
+document.addEventListener('pointerout', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g && e.pointerType !== 'touch') hideTip(); });
+document.addEventListener('click', (e) => { const g = e.target.closest && e.target.closest('.g'); if (g) { if (g.classList.contains('act') && e.pointerType === 'touch') { hideTip(); } else showTip(g); speak(GL[g.dataset.k].w, 0.8); } else if (!e.target.closest('#tip') && tip.classList.contains('on') && e.pointerType === 'touch') hideTip(); });
+
+// ---------- audio driver + HUD ----------
+function driveAudio() {
+  const b = SS.blow;
+  if (b > 0.04 && Ctl.blowOK) {
+    if (SS.buzz) { Snd.voiceSet(Stage.freq(), b, 'trumpet'); Snd.airSet(0.15 * b, 2400); Snd.setDuck(0.35); } else { Snd.voiceOff(); Snd.airSet(b, 1800); Snd.setDuck(0.8); }
+  } else { Snd.voiceOff(); Snd.airSet(0); Snd.setDuck(1); }
+  const on = b > 0.08 && SS.buzz; $('note').classList.toggle('on', on);
+  if (on) { $('noteN').textContent = Stage.noteName(); $('noteF').textContent = Math.round(Stage.freq()) + ' Hz'; }
+}
+
+// ---------- input: blow, valves, picking ----------
+function setBlow(v) { Ctl.blowHeld = v; $('blow').classList.toggle('down', v); if (v) Snd.unlock(); }
+const bb = $('blow');
+bb.addEventListener('pointerdown', (e) => { e.preventDefault(); bb.setPointerCapture(e.pointerId); setBlow(true); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => bb.addEventListener(ev, () => setBlow(false)));
+function applyValves() { Stage.setValves([0, 1, 2].map(i => (Ctl.keys[i] || Ctl.sticky[i]) ? 1 : 0)); }
+function toggleValve(i) { Ctl.sticky[i] = Ctl.sticky[i] ? 0 : 1; applyValves(); Snd.sfx.valve(!!Ctl.sticky[i]); }
+function tapValve(i) { Snd.sfx.valve(true); Ctl.keys[i] = 1; applyValves(); setTimeout(() => { Ctl.keys[i] = 0; applyValves(); Snd.sfx.valve(false); }, 260); }
+addEventListener('keydown', (e) => {
+  if (e.repeat || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space' && Ctl.blowOK) { e.preventDefault(); setBlow(true); }
+  if (Ctl.valvesOK && ['Digit1', 'Digit2', 'Digit3', 'KeyJ', 'KeyK', 'KeyL'].includes(e.code)) { const i = e.code.startsWith('Digit') ? +e.code[5] - 1 : 'JKL'.indexOf(e.code[3]); if (!Ctl.keys[i]) { Ctl.keys[i] = 1; applyValves(); Snd.sfx.valve(true); } }
+  if (Ctl.lipsOK && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); setPartial(SS.partial + (e.code === 'ArrowRight' ? 1 : -1)); }
+});
+addEventListener('keyup', (e) => {
+  if (e.code === 'Space') setBlow(false);
+  if (['Digit1', 'Digit2', 'Digit3', 'KeyJ', 'KeyK', 'KeyL'].includes(e.code)) { const i = e.code.startsWith('Digit') ? +e.code[5] - 1 : 'JKL'.indexOf(e.code[3]); if (Ctl.keys[i]) { Ctl.keys[i] = 0; applyValves(); Snd.sfx.valve(false); } }
+});
+function setPartial(p) { p = Math.max(0, Math.min(3, p)); if (p !== SS.partial) { SS.partial = p; } }
+
+const cv = $('gl'); let down = null, hoverT = 0;
+cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => {
+  if (down) { const dx = e.clientX - down.lx; down.lx = e.clientX; if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7) { down.moved = true; cv.classList.add('drag'); } if (down.moved) Stage.nudgeRot(dx * 0.006); return; }
+  const now = performance.now(); if (now - hoverT < 40) return; hoverT = now; const k = Stage.pickAt(e.clientX, e.clientY); Stage.setHover(k); cv.classList.toggle('hand', !!k);
+});
+cv.addEventListener('pointerup', (e) => { const d = down; down = null; cv.classList.remove('drag'); if (!d || d.moved) return; const k = Stage.pickAt(e.clientX, e.clientY); if (k) onPartClick(k); });
+cv.addEventListener('pointerleave', () => { Stage.setHover(null); });
+
+let partT = 0;
+function onPartClick(key) {
+  Snd.unlock(); const name = Stage.partName(key), info = PARTS[name], g = GL[name]; if (!info) return;
+  Stage.pulse(key, 1);
+  if (key.startsWith('valve')) { const i = +key[5]; if (Ctl.valvesOK) toggleValve(i); else tapValve(i); } else info.snd();
+  const p = $('part'); p.hidden = false; p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+  p.innerHTML = '<b>' + g.w + '</b><i>' + g.ipa + '</i><div class="vi">🇻🇳 ' + g.vi + '</div><p>' + info.en + '</p><p style="color:#8a5a1c;font-style:italic">' + info.vi + '</p>';
+  clearTimeout(partT); partT = setTimeout(() => { if (!Act.cur || !Act.cur.keepPart) p.hidden = true; }, 7000);
+  if (Act.cur && Act.cur.onPart) Act.cur.onPart(name, key);
+}
+
+// ---------- cards (the interactive popups) ----------
+function showCard(html) { const c = $('card'); c.innerHTML = html; c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; Stage.setShift(innerWidth > 760 ? 0.1 : 0, innerWidth > 760 ? 0 : 0.2); }
+function hideCard() { $('card').hidden = true; Stage.setShift(0); }
+function setBlowUI(on) { Ctl.blowOK = on; $('blow').hidden = !on; if (!on) setBlow(false); }
+function cardHead(step, title, text) { return '<div class="step">' + step + '</div><h3>' + title + '</h3><p>' + text + '</p>'; }
+const SKIP = '<button class="skip" id="skip">Skip this ▸</button>';
+function lipsSeg() { return '<div class="ro"><span>Lip tension</span><b id="partialName"></b></div><input type="range" id="tens" min="0" max="3" step="1" value="' + SS.partial + '" aria-label="Lip tension"><div class="ro"><span>loose</span><span>tight</span></div>'; }
+function valvesRow() { return '<div class="ro"><span>Valves <small>(keys 1 · 2 · 3)</small></span><b id="vinfo"></b></div><div class="row" style="justify-content:center;gap:12px">' + [1, 2, 3].map(i => '<button class="vbtn" data-v="' + (i - 1) + '">' + i + '<small>' + ['−2', '−1', '−3'][i - 1] + '</small></button>').join('') + '</div>'; }
+function bindCtl(root) {
+  const t = root.querySelector('#tens'); if (t) t.addEventListener('input', () => setPartial(+t.value));
+  root.querySelectorAll('.vbtn').forEach(b => b.addEventListener('click', () => toggleValve(+b.dataset.v)));
+}
+function refreshCtl() {
+  const t = $('tens'); if (t && +t.value !== SS.partial) t.value = SS.partial; const pn = $('partialName'); if (pn) pn.textContent = ['1st · loose', '2nd', '3rd', '4th · tight'][SS.partial];
+  document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('on', !!SS.valves[+b.dataset.v]));
+  const vi = $('vinfo'); if (vi) { const s = Stage.semis(), pct = SS.valves[0] * 13 + SS.valves[1] * 6 + SS.valves[2] * 20; vi.textContent = s ? '−' + s + ' semitone' + (s > 1 ? 's' : '') + ' · +' + pct + '% tubing' : 'open · normal road'; }
+}
+function endAct(res, delay) { const a = Act.cur; Act.cur = null; setTimeout(() => { hideCard(); setBlowUI(false); Ctl.valvesOK = false; Ctl.lipsOK = false; res(); }, delay == null ? 900 : delay); if (a) a.done = true; }
+
+// act 1: tap the parts
+function actExplore() {
+  return new Promise(res => {
+    const need = ['mouthpiece', 'tubing', 'valve', 'tuning slide', 'bell'], got = new Set(); let fin = false;
+    showCard(cardHead('Interact 1 of 7', 'Explore the trumpet', 'Click or tap the parts of the 3D trumpet. Find at least <b>4</b>.') + '<ul class="chk">' + need.map(n => '<li data-n="' + n + '">' + n + '</li>').join('') + '</ul>' + SKIP);
+    Act.cur = { keepPart: true, onPart(name) { if (!need.includes(name) || got.has(name)) return; got.add(name); $('card').querySelector('[data-n="' + name + '"]').classList.add('ok'); Snd.sfx.good(); if (got.size >= 4 && !fin) { fin = true; toast('Great! You know the trumpet’s parts.'); endAct(res, 2200); } } };
+    $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+  });
+}
+// act 2: blow air only
+function actBlowAir() {
+  return new Promise(res => {
+    let t = 0, fin = false; SS.buzz = false; SS.air = 1; setBlowUI(true);
+    showCard(cardHead('Interact 2 of 7', 'Blow air into the trumpet', 'Hold the <b>BLOW</b> button (or the Space bar). Listen carefully.') + '<div class="bar"><i id="pb"></i></div><div class="mini">Keep blowing for a few seconds…</div>' + SKIP);
+    Act.cur = { update(dt) { if (SS.blow > 0.3 && !fin) { t += dt; $('pb').style.width = Math.min(100, t / 2.6 * 100) + '%'; if (t > 2.6) { fin = true; endAct(res, 300); } } } };
+    $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+  });
+}
+// act 3: buzz the lips
+function actBuzz() {
+  return new Promise(res => {
+    let t = 0, fin = false, nag = 0; SS.buzz = false; SS.air = 1; setBlowUI(true);
+    showCard(cardHead('Interact 3 of 7', 'Make the lips buzz', 'Turn <b>lip buzz</b> ON, then hold <b>BLOW</b>. Try slow motion to see the lips move!') + '<div class="row"><button class="btn" id="bz" aria-pressed="false">Lip buzz: OFF</button><button class="btn" id="sl" aria-pressed="false">Slow motion: OFF</button></div><div class="bar"><i id="pb"></i></div>' + SKIP);
+    const bz = $('bz'), sl = $('sl');
+    bz.onclick = () => { SS.buzz = !SS.buzz; bz.textContent = 'Lip buzz: ' + (SS.buzz ? 'ON' : 'OFF'); bz.classList.toggle('on', SS.buzz); bz.setAttribute('aria-pressed', SS.buzz); Snd.sfx.pop(); };
+    sl.onclick = () => { SS.slow = !SS.slow; sl.textContent = 'Slow motion: ' + (SS.slow ? 'ON' : 'OFF'); sl.classList.toggle('on', SS.slow); sl.setAttribute('aria-pressed', SS.slow); Snd.sfx.pop(); };
+    Act.cur = { update(dt) { if (fin) return; if (SS.blow > 0.3 && !SS.buzz) { nag += dt; if (nag > 2.2) { nag = -3; toast('Only air again! Turn lip buzz ON.'); } }
+      if (SS.blow > 0.3 && SS.buzz) { t += dt; $('pb').style.width = Math.min(100, t / 2.8 * 100) + '%'; if (t > 2.8) { fin = true; SS.slow = false; toast('A real note! The lips made it.'); endAct(res, 700); } } } };
+    $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+  });
+}
+// act 4: lip tension changes the pitch
+function actTension() {
+  return new Promise(res => {
+    const seen = new Set(); let hold = 0, fin = false; SS.buzz = true; SS.air = 1; setBlowUI(true); Ctl.lipsOK = true;
+    showCard(cardHead('Interact 4 of 7', 'Change the pitch with your lips', 'Hold <b>BLOW</b> and slide the lip tension. Find <b>3</b> different notes.') + lipsSeg() + '<ul class="chk" id="seen">' + ['C4', 'G4', 'C5', 'E5'].map((n, i) => '<li data-p="' + i + '">' + n + '</li>').join('') + '</ul>' + SKIP);
+    bindCtl($('card'));
+    Act.cur = { update(dt) { refreshCtl(); if (fin) return; if (SS.blow > 0.3) { hold += dt; if (hold > 0.5) { if (!seen.has(SS.partial)) { seen.add(SS.partial); $('card').querySelector('[data-p="' + SS.partial + '"]').classList.add('ok'); Snd.sfx.good(); } } } else hold = 0;
+      if (seen.size >= 3) { fin = true; toast('Higher notes need tighter lips.'); endAct(res, 1500); } if (hold > 0 && seen.size < 3 && hold < 0.05) hold = 0; } };
+    const t = $('tens'); t.addEventListener('input', () => { hold = 0; });
+    $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+  });
+}
+// act 5: the valves
+function actValves() {
+  return new Promise(res => {
+    const used = [0, 0, 0]; let fin = false; SS.buzz = true; SS.air = 1; setBlowUI(true); Ctl.valvesOK = true; Ctl.lipsOK = true;
+    showCard(cardHead('Interact 5 of 7', 'Press the valves', 'Hold <b>BLOW</b>, then press each valve and listen: the note goes <b>down</b>. Try all three!') + valvesRow() + '<ul class="chk" id="vs">' + [1, 2, 3].map((n, i) => '<li data-v="' + i + '">Valve ' + n + '</li>').join('') + '</ul>' + SKIP);
+    bindCtl($('card'));
+    Act.cur = { update() { refreshCtl(); if (fin) return; for (let i = 0; i < 3; i++) if (SS.valves[i] && SS.blow > 0.3 && !used[i]) { used[i] = 1; $('card').querySelector('li[data-v="' + i + '"]').classList.add('ok'); Snd.sfx.good(); }
+      if (used[0] && used[1] && used[2]) { fin = true; toast('Longer road = lower note.'); endAct(res, 1500); } }, onPart() {} };
+    $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+  });
+}
+// act 6: two simple missions on stage (one control at a time)
+function actStage() {
+  return new Promise(res => {
+    const M = [
+      { t: 'C5', txt: 'Make a <b>high</b> note: slide the lips to <b>tight</b>.', tgt: 'C5', ctl: 'lips' },
+      { t: 'A4', txt: 'Now go <b>lower</b>: keep the lips tight and press <b>valve 3</b>.', tgt: 'A4', ctl: 'valve' }];
+    let cur = 0, hold = 0, fin = false; SS.buzz = true; SS.air = 1; SS.rings = 1; SS.partial = 0; setBlowUI(true); Ctl.valvesOK = true; Ctl.lipsOK = true;
+    const draw = () => {
+      const m = M[cur];
+      showCard('<div class="step">Interact 6 of 7 · mission ' + (cur + 1) + ' / ' + M.length + '</div><h3>Play a <span class="tgt">' + m.tgt + '</span></h3><p>' + m.txt + '</p><p class="mini" style="display:block">Hold <b>BLOW</b> while you play.</p>' + (m.ctl === 'lips' ? lipsSeg() : valvesRow()) + SKIP);
+      bindCtl($('card')); $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
+    };
+    draw();
+    Act.cur = { update(dt) { refreshCtl(); if (fin) return;
+      if (SS.blow > 0.3 && Stage.noteName() === M[cur].t) { hold += dt; if (hold > 0.6) { Snd.sfx.star(); hold = 0; cur++; if (cur >= M.length) { fin = true; Snd.sfx.clap(34); toast('Bravo! The audience loves it.', 3000); endAct(res, 2600); } else { toast('Nice! One more.', 1400); draw(); } } } else hold = 0; }, onPart() {} };
+  });
+}
+
+// ---------- checkpoints (modals) ----------
+function modal(html) { const m = $('modal'); m.innerHTML = '<div class="sheet">' + html + '</div>'; m.hidden = false; return m.firstChild; }
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+function mcq(kick, q, opts, correct, why) {
+  return new Promise(res => {
+    const sh = modal('<div class="kicker">' + kick + '</div><h2>' + q + '</h2><div class="opts">' + opts.map((o, i) => '<button data-i="' + i + '">' + o + '</button>').join('') + '</div><div class="fb" id="fb"></div>');
+    let tries = 0;
+    sh.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.classList.contains('ok')) return; if (+b.dataset.i === correct) { b.classList.add('ok'); Snd.sfx.good(); $('fb').innerHTML = '<b>' + (tries ? 'Right!' : 'Perfect!') + '</b> ' + why; setTimeout(() => { closeModal(); res(); }, 2600); sh.querySelectorAll('button').forEach(x => x.disabled = true); }
+      else { tries++; b.classList.add('no'); Snd.sfx.bad(); $('fb').textContent = 'Not quite. Think about the scene you just saw, and try again.'; } });
+  });
+}
+function reorder(kick, q, items, why) {
+  return new Promise(res => {
+    const order = items.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5); let picked = [], tries = 0;
+    const sh = modal('<div class="kicker">' + kick + '</div><h2>' + q + '</h2><div class="slotrow" id="slots"></div><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
+    const draw = () => { $('slots').innerHTML = picked.map((p, n) => '<span class="chip" style="background:#e7bd62">' + (n + 1) + '. ' + p.t + '</span>').join('') || '<span class="mini" style="color:#8a7a68">Click the words in order, first to last.</span>'; $('chips').innerHTML = order.map(o => '<button class="chip' + (picked.includes(o) ? ' used' : '') + '" data-i="' + o.i + '">' + o.t + '</button>').join(''); sh.querySelectorAll('#chips .chip').forEach(b => b.onclick = () => { const o = order.find(x => x.i === +b.dataset.i); picked.push(o); Snd.sfx.hit(500 + picked.length * 90); draw(); check(); }); };
+    const check = () => { if (picked.length < items.length) return; if (picked.every((p, n) => p.i === n)) { Snd.sfx.good(); $('fb').innerHTML = '<b>Yes!</b> ' + why; setTimeout(() => { closeModal(); res(); }, 3000); sh.querySelectorAll('#chips .chip').forEach(x => x.style.pointerEvents = 'none'); } else { tries++; Snd.sfx.bad(); $('fb').textContent = 'Not yet. The sound starts with the lips. Try again!'; setTimeout(() => { picked = []; draw(); }, 900); } };
+    draw();
+  });
+}
+
+// ---------- scene plumbing ----------
+function resetScene() {
+  hideCap(); hideCard(); closeModal(); setBlowUI(false); $('part').hidden = true; $('prompt').hidden = true; Act.cur = null; Ctl.valvesOK = false; Ctl.lipsOK = false; Ctl.sticky = [0, 0, 0]; Ctl.keys = [0, 0, 0]; applyValves(); setBlow(false);
+  Object.assign(SS, { blow: 0, buzz: false, partial: 0, slow: false, showLips: false, wave: 0, ghost: 0, rings: 0, air: 0 }); Stage.glow = null; Run.timers.length = 0;
+}
+async function transition(no, title) {
+  $('wipeNo').textContent = no; $('wipeT').textContent = title; $('wipe').classList.add('on'); Snd.sfx.whoosh(); await raw(520); $('wipe').classList.remove('on'); await raw(450);
+}
+const SCENES = [
+  { title: 'The mystery of the metal', mood: 0, async run(S) {
+      Stage.setCam('overview'); SS.air = 0;
+      await S(say('Before a school concert, a shiny {musical instrument} rests on a chair.', 'Trước buổi hoà nhạc ở trường, một nhạc cụ sáng bóng nằm trên ghế.'));
+      await S(say('This is a {trumpet}. It is a long, shiny {brass} tube, bent into loops.', 'Đây là cây kèn trumpet: một ống đồng dài, sáng bóng, được uốn thành nhiều vòng.'));
+      await S(say('Look closely. It has a {mouthpiece}, three {valves|valve} and a wide {bell}.', 'Hãy nhìn kỹ: có miệng kèn, ba van và một loa kèn rộng.'));
+      await S(actExplore()); hideCap();
+      Stage.setCam('mouthWide'); await S(sleep(1.2));
+      await S(say('Imagine a {beginner} who simply blows into it. What happens?', 'Hãy tưởng tượng một người mới học chỉ thổi hơi vào kèn. Chuyện gì xảy ra?'));
+      await S(actBlowAir());
+      await S(say('Only air comes out. There is no note! The metal alone is silent.', 'Chỉ có hơi thoát ra, không có nốt nhạc nào! Riêng kim loại thì im lặng.'));
+      await S(say('So where does the sound come from?', 'Vậy âm thanh đến từ đâu?'));
+    } },
+  { title: 'The answer is the lips', mood: 1, async run(S) {
+      Stage.setCam('mouth'); SS.showLips = true; SS.air = 1; await S(sleep(0.8));
+      await S(say('The secret is not in the metal. It is in your {lips}.', 'Bí mật không nằm ở kim loại, mà ở đôi môi của bạn.'));
+      await S(say('When air passes through tight lips, they {vibrate} very fast, like a tiny buzzing door.', 'Khi hơi đi qua đôi môi mím chặt, môi rung rất nhanh, như một cánh cửa nhỏ đang ù ù.'));
+      await S(say('The lips open and close too fast for each {muscle|muscle} to move them. Their own {stretch} and the moving air keep them swinging.', 'Môi mở và khép quá nhanh, cơ không thể điều khiển từng lần. Độ căng đàn hồi của môi và luồng khí giữ cho môi rung.'));
+      await S(say('Each small {puff} of air passes through the cup-shaped mouthpiece.', 'Mỗi luồng hơi nhỏ đi qua miệng kèn hình chén.'));
+      await S(actBuzz()); hideCap();
+      await S(say('The {vibration} moves the air inside the tube. The {airflow} becomes a musical {note}!', 'Rung động làm không khí trong ống chuyển động. Luồng khí trở thành một nốt nhạc!'));
+      await S(mcq('Checkpoint 1', 'What really makes the sound in a trumpet?', ['The brass metal', 'The lips vibrating', 'The three valves', 'The wide bell'], 1, 'The lips vibrate; the trumpet makes the sound bigger and gives it a pitch.'));
+    } },
+  { title: 'The returning wave', mood: 1, async run(S) {
+      Stage.setCam('wave'); SS.showLips = true; SS.ghost = 1; SS.wave = 1; SS.air = 1; SS.buzz = true; await S(sleep(1.2));
+      await S(say('The vibration travels along the tube and leaves through the bell. But some of it bounces back.', 'Rung động chạy dọc ống rồi thoát ra qua loa kèn. Nhưng một phần dội ngược trở lại.'));
+      await S(say('The returning {wave} meets the new vibration and makes a {standing wave}.', 'Sóng dội ngược gặp rung động mới và tạo thành sóng dừng.'));
+      await S(say('By {tightening|tighten} the lips, a player can jump to a higher note.', 'Bằng cách mím môi căng hơn, người chơi có thể nhảy lên nốt cao hơn.'));
+      await S(say('Tighter lips fit more waves inside the tube, so the {pitch} goes up.', 'Môi căng hơn khiến nhiều sóng nằm trong ống hơn, nên cao độ tăng lên.'));
+      await S(actTension()); hideCap();
+      await S(say('These notes are the {harmonic series}: one tube, many notes!', 'Những nốt này là chuỗi hoạ âm: một ống, nhiều nốt!'));
+    } },
+  { title: 'Three valves, longer roads', mood: 2, async run(S) {
+      Stage.setCam('valves'); SS.showLips = true; SS.ghost = 1; SS.wave = 0.7; SS.air = 1; SS.buzz = true; await S(sleep(1.2));
+      await S(say('Only four notes? A song needs many more. That is why a trumpet has three {valves|valve}.', 'Chỉ có bốn nốt thôi sao? Một bài hát cần nhiều hơn. Vì vậy kèn có ba van.'));
+      await S(say('Press a valve and the air takes a longer road through extra {tubing}. A longer road makes a lower note.', 'Bấm một van và luồng khí đi đường dài hơn qua ống phụ. Đường dài hơn tạo nốt thấp hơn.'));
+      await S(actValves()); hideCap();
+      await S(say('Each valve lowers the note by some {semitones|semitone}: valve 2 by one, valve 1 by two, valve 3 by three.', 'Mỗi van hạ nốt xuống vài nửa cung: van 2 hạ một, van 1 hạ hai, van 3 hạ ba.'));
+      await S(mcq('Checkpoint 2', 'Which valve sends the air on the longest road?', ['Valve 1', 'Valve 2', 'Valve 3', 'None of them'], 2, 'Valve 3 has the longest extra tubing, so it lowers the note by three semitones.'));
+    } },
+  { title: 'On stage', mood: 2, async run(S) {
+      Stage.setCam('stage'); SS.showLips = true; SS.air = 1; SS.buzz = true; SS.rings = 1; await S(sleep(1.2));
+      await S(say('Now put it all together, on the big stage.', 'Bây giờ hãy kết hợp tất cả trên sân khấu lớn.'));
+      await S(say('At a music {competition}, a {talented} {participant} controls air, lips and valves while every {judge} listens.', 'Tại một cuộc thi âm nhạc, một thí sinh tài năng điều khiển hơi, môi và van trong khi mọi giám khảo lắng nghe.'));
+      Stage.setCam('bell'); await S(sleep(0.8));
+      await S(say('The lips buzz. The tube builds a wave. The valves choose the length. And the {bell} sends the sound to the {audience}.', 'Môi rung. Ống tạo sóng. Van chọn độ dài. Và loa kèn đưa âm thanh đến khán giả.'));
+      await S(actStage()); hideCap();
+      await S(say('Tight lips for a high {pitch}, a longer road for a lower one. That is how a trumpet plays a tune!', 'Môi căng cho âm cao, đường khí dài hơn cho âm thấp. Đó là cách kèn chơi một giai điệu!'));
+      await S(say('After the {live} {performance}, someone may {upload} a video and others ask, “How can three buttons do all that?” The buttons do not work alone!', 'Sau buổi biểu diễn trực tiếp, ai đó có thể đăng video lên mạng và người khác hỏi: “Sao ba cái nút làm được tất cả?” Các nút không làm việc một mình!'));
+      Stage.setCam('overview'); SS.ghost = 0; SS.wave = 0; SS.rings = 0;
+      await S(reorder('Checkpoint 3', 'Put the journey of the sound in order.', ['Lips buzz', 'Mouthpiece', 'Tubing and valves', 'Bell'], 'The sound begins at the lips, travels through the tubing and leaves from the bell.'));
+    } },
+];
+
+// ---------- review: find it in 3D, then fill the gap ----------
+async function review(S) {
+  Stage.setCam('overview'); SS.ghost = 0; SS.wave = 0; SS.showLips = false;
+  const names = ['mouthpiece', 'bell', 'valve', 'tubing', 'tuning slide'].sort(() => Math.random() - 0.5);
+  hideCap(); await S(sleep(0.4));
+  const sh = modal('<div class="kicker">Review · Round 1</div><h2>Find it in 3D</h2><p>I will say a word. Click that part of the trumpet.</p><button class="btn" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
+  let r1 = 0;
+  for (const n of names) {
+    let tries = 0; $('prompt').hidden = false; $('prompt').innerHTML = '<small>Find the</small><b>' + GL[n].w + '</b><div class="mini">' + GL[n].ipa + ' · ' + GL[n].vi + '</div>'; speak(GL[n].w, 0.85);
+    await S(new Promise(res => { Act.cur = { onPart(name) { if (name === n) { if (!tries) r1++; Snd.sfx.good(); res(); } else { tries++; Snd.sfx.bad(); toast('That is the ' + name + '. Try again!'); } } }; }));
+    Act.cur = null; $('part').hidden = true;
+  }
+  $('prompt').hidden = true;
+  const SENT = [
+    ['To make a sound, your ___ must vibrate very fast.', 'lips', ['lips', 'bell', 'valve', 'mouthpiece']], ['The cup you press your lips against is the ___.', 'mouthpiece', ['mouthpiece', 'bell', 'valve', 'tubing']],
+    ['When you press a ___, the air takes a longer road.', 'valve', ['valve', 'bell', 'lips', 'wave']], ['Tighter lips make the ___ higher.', 'pitch', ['pitch', 'volume', 'tubing', 'bell']],
+    ['The wide end of the trumpet is called the ___.', 'bell', ['bell', 'mouthpiece', 'valve', 'tubing']], ['A single tube can play many notes because of the ___ series.', 'harmonic', ['harmonic', 'brass', 'valve', 'airflow']],
+    ['A ___ is the smallest step between two notes.', 'semitone', ['semitone', 'volume', 'pitch', 'wave']], ['Air moving through the trumpet is called ___.', 'airflow', ['airflow', 'pitch', 'volume', 'tubing']],
+  ];
+  let ok2 = 0;
+  for (let i = 0; i < SENT.length; i++) {
+    const [s, ans, opts] = SENT[i], sh2 = modal('<div class="kicker">Review · Round 2 · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>Fill the gap</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
+    let tries = 0; const shuf = opts.slice().sort(() => Math.random() - 0.5); $('chips').innerHTML = shuf.map(o => '<button class="chip">' + o + '</button>').join('');
+    await S(new Promise(res => { sh2.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.textContent === ans) { $('gap').textContent = ans; $('gap').classList.add('ok'); Snd.sfx.good(); if (!tries) ok2++; sh2.querySelectorAll('.chip').forEach(x => x.style.pointerEvents = 'none'); setTimeout(res, 1100); } else { tries++; b.classList.add('used'); Snd.sfx.bad(); $('fb').textContent = 'Not that one. Read the sentence again.'; } }); }));
+  }
+  // Find in 3D: 0.8 each (max 4). Fill the gap: 2 each (max 16). Counted in tenths to avoid rounding errors.
+  const tenths = r1 * 8 + ok2 * 20, score = tenths / 10, passed = tenths >= PASS * 10;
+  const pct = score / MAX, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Snd.sfx.clap(30);
+  reportDone();
+  const words = ['mouthpiece', 'vibrate', 'airflow', 'pitch', 'harmonic series', 'valve', 'tighten', 'puff', 'beginner', 'participant'];
+  const framed = window.parent !== window;
+  const fin = modal('<div class="kicker">Well played</div><h2>You can explain how a trumpet works!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + score + ' / ' + MAX + '</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need ' + PASS + ' points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + words.map(w => '<span class="chip" title="' + GL[w].vi + '">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button><button class="btn" id="redo">Retry review</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
+  $('again').onclick = () => { closeModal(); startScene(0); };
+  $('redo').onclick = () => { closeModal(); startScene(SCENES.length); };
+  if (framed) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: MAX, stamp: passed }, location.origin);
+}
+
+const MAX = 20, PASS = 14;
+let reported = false;
+function reportDone() {
+  const id = Q.get('learnerId');
+  if (reported || !id || id === 'guest') return;
+  reported = true;
+  fetch('/api/sheet', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+    body: JSON.stringify({ action: 'saveProgress', learnerId: id, username: id, themeCode: 'SCI', passageCode: PASSAGE, passage_code: PASSAGE, section: 'Learn', status: 'reading', completed: true })
+  }).catch(() => { reported = false; });
+}
+
+function buildDots() { const d = $('dots'); d.innerHTML = ''; for (let i = 0; i < SCENES.length; i++) { const b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1) + ': ' + SCENES[i].title); b.title = SCENES[i].title; b.onclick = () => { Snd.unlock(); startScene(i); }; d.appendChild(b); } }
+function paintDots(i) { [...$('dots').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; }); }
+async function startScene(i) {
+  const tk = ++Run.tok, S = guardFor(tk); Run.scene = i; resetScene(); $('start').hidden = true; Stage.glow = null;
+  try {
+    paintDots(i); const isRev = i >= SCENES.length;
+    const title = isRev ? 'Review time' : SCENES[i].title; $('sceneNo').textContent = isRev ? 'Review' : 'Scene ' + (i + 1) + ' / ' + SCENES.length; $('sceneTitle').textContent = title;
+    Snd.setMood(isRev ? 2 : SCENES[i].mood);
+    await transition(isRev ? 'Review' : 'Scene ' + (i + 1), title); if (tk !== Run.tok) return;
+    if (isRev) await review(S); else { await SCENES[i].run(S); hideCap(); if (i + 1 < SCENES.length) { await S(sleep(0.5)); startScene(i + 1); } else { await S(sleep(0.5)); startScene(SCENES.length); } }
+  } catch (e) { if (e !== CANCEL) console.error(e); }
+}
+
+// ---------- main loop ----------
+function loop(now) {
+  requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+  const want = Ctl.blowOK && Ctl.blowHeld ? Ctl.vol : 0; SS.blow += (want - SS.blow) * (1 - Math.exp(-14 * dt)); if (!want && SS.blow < 0.01) SS.blow = 0;
+  if (!Run.paused && !Run.held) { for (let i = Run.timers.length - 1; i >= 0; i--) { const t = Run.timers[i]; t.left -= dt; if (t.left <= 0) { Run.timers.splice(i, 1); t.res(); } } }
+  updateCap(dt); if (Act.cur && Act.cur.update) Act.cur.update(dt); driveAudio();
+  Stage.frame(dt);
+}
+function boot() {
+  if (!THREE || !Stage.init($('gl'))) { $('app').insertAdjacentHTML('beforeend', '<div id="nogl"><div><h2 style="font-family:var(--display);font-weight:400;font-size:34px">3D is not available</h2><p style="color:var(--dim);max-width:420px">This lesson needs WebGL. Please open it in an up-to-date Chrome, Edge, Safari or Firefox.</p></div></div>'); return; }
+  buildDots(); paintDots(-1);
+  addEventListener('resize', () => Stage.resize()); document.addEventListener('visibilitychange', () => Snd.suspend(document.hidden));
+  $('go').onclick = () => { Snd.unlock(); Snd.musicStart(); Snd.setMood(0); startScene(0); };
+  $('bPause').onclick = () => { Run.paused = !Run.paused; $('bPause').textContent = Run.paused ? '▶' : '⏸'; $('bPause').classList.toggle('on', Run.paused); toast(Run.paused ? 'Paused' : 'Playing', 900); };
+  $('bVi').onclick = () => { Run.vi = !Run.vi; $('bVi').setAttribute('aria-pressed', Run.vi); $('bVi').classList.toggle('on', Run.vi); $('capVi').hidden = !Run.vi || !$('capVi').textContent; };
+  $('bSay').onclick = () => { Run.narrate = !Run.narrate; $('bSay').setAttribute('aria-pressed', Run.narrate); $('bSay').classList.toggle('on', Run.narrate); if (!Run.narrate) try { speechSynthesis.cancel(); } catch (e) {} };
+  $('bMus').onclick = () => { Snd.unlock(); const on = !Snd.musicOn; Snd.setMusic(on); $('bMus').setAttribute('aria-pressed', on); $('bMus').classList.toggle('on', on); };
+  $('bVi').setAttribute('aria-pressed', 'false'); $('bSay').setAttribute('aria-pressed', 'false');
+  $('vol').oninput = (e) => { Snd.unlock(); Snd.setVolume(+e.target.value); };
+  last = performance.now(); requestAnimationFrame(loop);
+}
+boot();
+
+</script>
+</body>
+</html>
