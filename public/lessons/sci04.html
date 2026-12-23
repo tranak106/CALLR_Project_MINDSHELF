@@ -486,18 +486,30 @@ function revHard(){
  function end(){revResult('Hard done!',pts>=14?3:pts>=10?2:1,'Score '+pts+'/16',missed,revHard,'Try the Easy level',revEasy)}
  ask();
 }
-function revResult(title,stars,line,words,again,otherTxt,other){
- head(title,'');const r=h('div','rs');
- r.append(h('div','stars','★'.repeat(stars)+'☆'.repeat(3-stars)),h('div','big',line));
- const m=h('div','miss');
- if(words.length){m.append('Words to practise again: ');words.forEach(w=>m.append(h('span','chip',w)))}else m.textContent='No word to practise again. Excellent!';
- r.append(m);
- const bt=h('div','btns'),a=h('button','rv-b sec','Play again'),o=h('button','rv-b',otherTxt),mn=h('button','rv-b sec','Choose level'),st=h('button','rv-b sec','Watch the story again'),hm=homeBtn('rv-b sec');
- [a,o,mn,st].forEach(b=>b.type='button');
- a.onclick=again;o.onclick=other;mn.onclick=()=>{head('','');revMenu()};st.onclick=()=>go(0);
- bt.append(a,o,mn,st,hm);r.append(bt);REV.append(r);
+let sent=false;
+function reportDone(){
+  const id=new URLSearchParams(location.search).get('learnerId');
+  if(sent||!id||id==='guest')return;
+  sent=true;
+  fetch('/api/sheet',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+    body:JSON.stringify({action:'saveProgress',learnerId:id,username:id,themeCode:'SCI',
+      passageCode:'SCI04',passage_code:'SCI04',section:'Learn',status:'reading',completed:true})
+  }).catch(()=>{sent=false});
+}
+function goTest(){
+  window.parent.postMessage({type:'CALLR_LESSON_COMPLETED',passageCode:'SCI04'},location.origin);
 }
 
+function revResult(title,stars,line,words,again,otherTxt,other){
+ reportDone();                          // thêm dòng này
+ head(title,'');const r=h('div','rs');
+ // ... các dòng cũ giữ nguyên ...
+ [a,o,mn,st].forEach(b=>b.type='button');
+ a.onclick=again;o.onclick=other;mn.onclick=()=>{head('','');revMenu()};st.onclick=()=>go(0);
+ bt.append(a,o,mn,st,hm);
+ const t=h('button','rv-b','Take the test →');t.type='button';t.onclick=goTest;bt.append(t);   // thêm dòng này
+ r.append(bt);REV.append(r);
+}
 /* hovering a gold word */
 const tip=$('tip'),stage=$('stage');
 function showTip(btn){
