@@ -111,8 +111,14 @@ useEffect(() => {
       if (cancelled) return;
       const inner = json?.mode === "sheet" && json?.data ? json.data : json;
       const liveRows = inner?.data?.questions;
-      if (Array.isArray(liveRows) && liveRows.length > 0) {
-        setPracticeQuestions(liveRows);
+      const isValid = (q: any) =>
+        ((q.type === "mcq" || q.type === "true_false") && Array.isArray(q.options) && typeof q.correct_index === "number") ||
+        (q.type === "gap_fill" && Boolean(q.correct_answer)) ||
+        (q.type === "ordering" && Array.isArray(q.options) && Array.isArray(q.correct_order)) ||
+        q.type === "comprehension";
+
+      if (Array.isArray(liveRows) && liveRows.length > 0 && liveRows.every(isValid)) {
+         setPracticeQuestions(liveRows);
       }
     })
     .catch((err) => {
