@@ -667,10 +667,11 @@ async function review(S) {
     }));
   }
   closeModal(); Score.ok += ok2; Score.total += SENT.length;
-  const pct = Score.ok / Math.max(1, Score.total), stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Stage.confetti();
-  modal('<div class="kicker">Journey complete</div><h2>You traced the journey of freshwater!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center;font-weight:600">' + Score.ok + ' of ' + Score.total + ' right on the first try.</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="btn" id="again">↻ Play again</button></div>');
+  const revScore = r1 + ok2, revMax = order.length + SENT.length;
+  const pct = revScore / revMax, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Stage.confetti();
+  modal('<div class="kicker">Journey complete</div><h2>You traced the journey of freshwater!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center;font-weight:600">' + revScore + ' of ' + revMax + ' right on the first try in the review.</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="btn" id="again">↻ Play again</button></div>');
   $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: Math.round(pct * 100) }, location.origin); } catch (e) {}
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: revScore, maxScore: revMax }, location.origin); } catch (e) {}
 }
 function buildDots() { const d = $('dots'); d.innerHTML = ''; SCENES.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1) + ': ' + s.title); b.title = s.title; b.onclick = () => { Snd.unlock(); startScene(i); }; d.appendChild(b); }); }
 function paintDots(i) { [...$('dots').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; }); }
