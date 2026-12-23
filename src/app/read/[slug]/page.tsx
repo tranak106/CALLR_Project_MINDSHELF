@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLessonBySlug, getLessons, getThemeBySlug } from "@/lib/catalog";
 import { LessonPlayer } from "@/components/LessonPlayer";
+import { Suspense } from "react";
 
 // Đồng bộ danh sách bài có giao diện slide tương tác với LessonPlayer.tsx
 const INTERACTIVE_LESSONS = new Set([
@@ -32,7 +33,15 @@ export async function generateMetadata({ params }: PageProps<"/read/[slug]">) {
   };
 }
 
-export default async function ReadLessonPage({ params }: PageProps<"/read/[slug]">) {
+export default function ReadLessonPage({ params }: PageProps<"/read/[slug]">) {
+  return (
+    <Suspense fallback={<div className="px-5 pt-10 label">Loading lesson…</div>}>
+      <LessonContent params={params} />
+    </Suspense>
+  );
+}
+
+async function LessonContent({ params }: Pick<PageProps<"/read/[slug]">, "params">) {
   const { slug } = await params;
   const lesson = getLessonBySlug(slug);
   if (!lesson) notFound();
