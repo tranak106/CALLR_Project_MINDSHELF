@@ -623,10 +623,12 @@ async function review(S) {
       $('chk').onclick = check; inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); else { const k = e.key.length === 1 ? e.key.toUpperCase() : null; if (k) { keyLit[k] = 0.14; Snd.sfx.key(); } } }); }));
   }
   closeModal(); Score.ok += ok2; Score.total += SENT.length;
-  const pct = Score.ok / Math.max(1, Score.total), stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); V.flash = 1;
-  modal('<div class="kicker">Level complete</div><h2>You speak a little binary now!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center">' + Score.ok + ' of ' + Score.total + ' right on the first try.</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="pxb" id="again">↻ Play again</button></div>');
+  // review-only score out of 20: round 1 is worth 4, round 2 is worth 16; checkpoints do not count
+  const pts = (r1 * 4) / order.length + (ok2 * 16) / SENT.length, shownPts = Math.floor(pts * 10 + 1e-9) / 10, stamp = pts >= 14 - 1e-9;
+  const pct = pts / 20, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); V.flash = 1;
+  modal('<div class="kicker">Level complete</div><h2>You speak a little binary now!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center">Review score: ' + shownPts + ' / 20<br>' + (stamp ? '🏅 Stamp earned!' : 'You need 14 / 20 for a stamp.') + '</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="pxb" id="again">↻ Play again</button>' + (window.parent !== window ? ' <a class="pxb" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: Math.round(pct * 100) }, location.origin); } catch (e) {}
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: pts, maxScore: 20 }, location.origin); } catch (e) {}
 }
 function buildDots() { const d = $('dots'); d.innerHTML = ''; SCENES.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1) + ': ' + s.title); b.title = s.title; b.onclick = () => { Snd.unlock(); startScene(i); }; d.appendChild(b); }); }
 function paintDots(i) { [...$('dots').children].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'cur' : ''; }); }

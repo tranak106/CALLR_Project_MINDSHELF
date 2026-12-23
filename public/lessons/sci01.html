@@ -991,10 +991,10 @@ async function review(S) {
   reportDone();
   const words = ['mouthpiece', 'vibrate', 'airflow', 'pitch', 'harmonic series', 'valve', 'tighten', 'puff', 'beginner', 'participant'];
   const framed = window.parent !== window;
-  const fin = modal('<div class="kicker">Well played</div><h2>You can explain how a trumpet works!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + score + ' / ' + MAX + '</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need ' + PASS + ' points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + words.map(w => '<span class="chip" title="' + GL[w].vi + '">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button><button class="btn" id="redo">Retry review</button>' + (framed ? '<button class="btn" id="toTest">Continue to practice test →</button>' : '') + '</div>');
+  const fin = modal('<div class="kicker">Well played</div><h2>You can explain how a trumpet works!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + score + ' / ' + MAX + '</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need ' + PASS + ' points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + words.map(w => '<span class="chip" title="' + GL[w].vi + '">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button><button class="btn" id="redo">Retry review</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { closeModal(); startScene(0); };
   $('redo').onclick = () => { closeModal(); startScene(SCENES.length); };
-  if (framed) $('toTest').onclick = () => window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: MAX, stamp: passed }, location.origin);
+  if (framed) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: MAX, stamp: passed }, location.origin);
 }
 
 const MAX = 20, PASS = 14;

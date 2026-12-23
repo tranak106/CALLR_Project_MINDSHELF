@@ -937,11 +937,13 @@ async function review(S) {
     let tries = 0; $('chips').innerHTML = opts.slice().sort(() => Math.random() - 0.5).map(o => '<button class="chip">' + o + '</button>').join('');
     await S(new Promise(res => { sh2.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.textContent === ans) { $('gap').textContent = ans; $('gap').classList.add('ok'); Snd.sfx.good(); if (!tries) ok2++; sh2.querySelectorAll('.chip').forEach(x => x.style.pointerEvents = 'none'); setTimeout(res, 1100); } else { tries++; b.classList.add('used'); Snd.sfx.bad(); $('fb').textContent = 'Not that one. Read the sentence again.'; } }); }));
   }
-  Score.ok += ok2; Score.total += SENT.length;
-  const pct = Score.ok / Math.max(1, Score.total), stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Snd.cheer(true);
-  const fin = modal('<div class="kicker">Full time</div><h2>You can explain the physics of a free kick!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center">' + Score.ok + ' of ' + Score.total + ' right on the first try.</p><div class="chips" style="justify-content:center">' + WORDS.map(w => '<span class="chip">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button></div>');
+  // Stamp score out of 20: Round 1 = 4 points, Round 2 = 16 points. Checkpoints do not count.
+  const score = (r1 * 4) / order.length + (ok2 * 16) / SENT.length, shown = Math.floor(score * 10 + 1e-9) / 10, passed = score >= 14 - 1e-9;
+  const framed = window.parent !== window;
+  const pct = score / 20, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Snd.cheer(true);
+  const fin = modal('<div class="kicker">Full time</div><h2>You can explain the physics of a free kick!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + shown + ' / 20</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need 14 points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + WORDS.map(w => '<span class="chip">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
-  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: Math.round(pct * 100) }, location.origin); } catch (e) {}
+  try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: 20 }, location.origin); } catch (e) {}
 }
 
 function buildDots() { const d = $('dots'); d.innerHTML = ''; for (let i = 0; i < SCENES.length; i++) { const b = document.createElement('button'); b.setAttribute('aria-label', 'Scene ' + (i + 1) + ': ' + SCENES[i].title); b.title = SCENES[i].title; b.onclick = () => { Snd.unlock(); startScene(i); }; d.appendChild(b); } }

@@ -438,6 +438,62 @@ export function recordPracticeAttempt(
   }
 }
 
+/**
+ * Records the result of a lesson's in-clip review (replaces the Practice Test).
+ * Keeps the highest score and medal; a stamp is earned from 70% and is never taken away.
+ */
+export function recordReviewResult(passageCode: string, score: number, maxScore: number): void {
+  if (!passageCode || !readActiveKey()) return;
+  const { reg, key, bucket } = getOrCreateBucket();
+  const prev = bucket.progress[passageCode];
+
+  // Round down so that 69.9% never counts as a pass.
+  const percentage = Math.min(100, Math.max(0, Math.floor((score / maxScore) * 100 + 1e-9)));
+  const bestScore = Math.max(prev?.quiz_score ?? 0, percentage);
+  const bestMedal = higherMedal(prev?.medal, computeMedal(bestScore));
+  const stamp = Boolean(prev?.stamp) || percentage >= MEDAL_THRESHOLDS.bronze;
+  const stampDate = prev?.stamp_date ?? (stamp ? new Date().toISOString() : undefined);
+  const finalStatus: ProgressStatus = prev?.status === "done" || stamp ? "done" : "reading";
+  const attempts = (prev?.attempts ?? 0) + 1;
+
+  bucket.progress[passageCode] = {
+    ...prev,
+    passage_code: passageCode,
+    status: finalStatus,
+    quiz_score: bestScore,
+    medal: bestMedal,
+    stamp,
+    stamp_date: stampDate,
+    attempts,
+    checkpoints_completed: true,
+    missed_question_ids: [],
+    updated_at: new Date().toISOString(),
+  };
+  writeRegistry(reg);
+
+  if (key !== GUEST_KEY) {
+    void postToSheet({
+      action: "saveProgress",
+      learnerId: bucket.username,
+      username: bucket.username,
+      themeCode: deriveThemeCode(passageCode),
+      passageCode,
+      passage_code: passageCode,
+      section: "Review",
+      status: finalStatus,
+      score: bestScore,
+      scorePercent: bestScore,
+      quiz_score: bestScore,
+      reviewScore: bestScore / 5,
+      stamp: stamp ? "Y" : "N",
+      stampDate: stampDate ?? "",
+      medal: bestMedal,
+      attempts,
+      completed: finalStatus === "done",
+    });
+  }
+}
+
 export function saveLearnerWord(word: SavedWord): void {
   if (!readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();

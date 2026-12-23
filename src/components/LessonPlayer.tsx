@@ -8,6 +8,7 @@ import {
   recordCheckpointsCompleted,
   recordLessonProgress,
   recordPracticeAttempt,
+  recordReviewResult,
   removeLearnerWord,
   saveLearnerWord,
   subscribeLearnerState,
@@ -31,6 +32,9 @@ const INTERACTIVE_LESSONS = new Set([
   "MAT01",
   "SOC01",
 ]);
+
+// Lessons whose in-clip review replaces the Practice Test.
+const REVIEW_LESSONS = new Set(["SCI01", "SCI02", "SCI04", "MAT01"]);
 
 type FontSizeKey = "sm" | "md" | "lg";
 
@@ -150,8 +154,16 @@ useEffect(() => {
         event.data?.type === "CALLR_LESSON_COMPLETED" &&
         String(event.data?.passageCode || "").toUpperCase() === passageCode
       ) {
+        if (REVIEW_LESSONS.has(passageCode)) {
+          // Save the review score and keep the clip on screen.
+          const { score, maxScore } = event.data;
+          if (typeof score === "number" && typeof maxScore === "number" && maxScore > 0) {
+            recordReviewResult(lesson.passage_code, score, maxScore);
+          }
+          return;
+        }
         recordCheckpointsCompleted(lesson.passage_code);
-        setShowPracticePanel(true); // Tự động mở bài kiểm tra cho BẤT KỲ bài nào
+        setShowPracticePanel(true); // Tự động mở bài kiểm tra cho các bài chưa có review
       }
     };
     window.addEventListener("message", onMessage);
@@ -304,7 +316,7 @@ useEffect(() => {
           />
         </div>
 
-        {practiceUnlocked && practiceQuestions.length > 0 ? (
+        {!REVIEW_LESSONS.has(passageCode) && practiceUnlocked && practiceQuestions.length > 0 ? (
           <div className="mt-3 flex justify-end">
             <button
               type="button"

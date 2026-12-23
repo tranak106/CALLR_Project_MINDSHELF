@@ -135,6 +135,8 @@ export interface LessonProgress {
   status: ProgressStatus;
   quiz_score: number | null;
   medal?: MedalTier;
+  stamp?: boolean;
+  stamp_date?: string;
   attempts?: number;
   checkpoints_completed?: boolean;
   missed_question_ids?: string[];
