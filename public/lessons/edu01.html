@@ -1,1180 +1,803 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CALLR — EDU01: Discover the Secrets of Learning</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            hall: {
-              bg: '#080c18',
-              surface: '#0e1526',
-              elevated: '#162038',
-              cyan: '#38bdf8',
-              amber: '#f5b942',
-              emerald: '#34d399',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    :root { color-scheme: dark; }
-
-    html, body {
-      height: 100%;
-      margin: 0;
-      background-color: #080c18;
-      color: #f8fafc;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow: hidden;
-    }
-
-    @keyframes slideFadeIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.994); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-    @keyframes synapseFlow {
-      0% { stroke-dashoffset: 180; }
-      100% { stroke-dashoffset: 0; }
-    }
-    @keyframes neuronPulse {
-      0%, 100% { opacity: 0.45; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.14); }
-    }
-    .anim-synapse {
-      stroke-dasharray: 12 10;
-      animation: synapseFlow 1.4s linear infinite;
-    }
-    .anim-neuron {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: neuronPulse 1.8s ease-in-out infinite;
-    }
-
-    .concept-term {
-      display: inline;
-      color: #f5b942;
-      font-weight: 600;
-      border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78);
-      padding-bottom: 0.5px;
-      cursor: pointer;
-      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
-      border-radius: 3px;
-    }
-    .concept-term:hover,
-    .concept-term:focus-visible {
-      color: #fef08a;
-      background-color: rgba(245, 185, 66, 0.16);
-      border-bottom-color: #fef08a;
-      outline: none;
-    }
-
-    .callout-glass {
-      background: rgba(14, 21, 38, 0.82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EDU01 · Discover the Secrets of Learning</title>
+<style>
+:root{
+  --bg:#eef3f2;--panel:#fff;--ink:#15272c;--muted:#506469;--line:#d5e1df;
+  --accent:#0f6f66;--accent-ink:#fff;--good:#1c7c43;--bad:#b0402c;--gold:#8a5a00;--gold-bg:#fbefcf;
+  --stage-a:#fff;--stage-b:#d9e6e6;--float:rgba(255,255,255,.9);
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0a1114;--panel:#111b20;--ink:#e5f0ee;--muted:#95aaae;--line:#25363c;
+  --accent:#63e0cc;--accent-ink:#052520;--good:#7fdc9f;--bad:#ff9d85;--gold:#ffd57a;--gold-bg:#3a2f14;
+  --stage-a:#16272e;--stage-b:#060b0d;--float:rgba(17,27,32,.9);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,.g:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,36vw,460px);grid-template-rows:minmax(0,1fr)}
+#stage{position:relative;overflow:hidden;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 42%,var(--stage-a),var(--stage-b) 80%);transition:filter .6s}
+#stage.night{background:radial-gradient(ellipse at 50% 42%,#1d2b52,#070a18 80%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl.over{cursor:pointer}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1 var(--body);padding:5px 9px;border-radius:99px;background:var(--float);border:1px solid var(--line)}
+.tag.sel{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+#hint{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:3px 12px;border-radius:14px;background:var(--float);text-align:center;color:var(--muted);font-size:12.5px;pointer-events:none}
+#hint:empty{display:none}
+.bar-g{position:absolute;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:0 8px;pointer-events:none}
+.bar-g>*{pointer-events:auto}
+#top{top:9px}#tools{bottom:10px}
+.group{display:flex;align-items:center;gap:3px;background:var(--float);border:1px solid var(--line);border-radius:12px;padding:3px}
+label.group{padding:2px 10px;gap:8px;font-size:12.5px;font-weight:600}
+input[type=range]{width:clamp(70px,13vw,150px);height:28px;accent-color:var(--accent)}
+.tool{min-width:32px;height:30px;padding:0 9px;border:0;border-radius:8px;background:transparent;font-size:12.5px;font-weight:600}
+.tool:hover{background:var(--line)}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+#panel{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line)}
+#head{padding:14px 20px 0}
+.where{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12.5px}
+#dots{display:flex;gap:5px;margin:7px 0 10px}
+#dots button{flex:1;height:14px;border:0;background:transparent;position:relative}
+#dots button::after{content:"";position:absolute;left:0;right:0;top:5px;height:4px;border-radius:4px;background:var(--line)}
+#dots button.done::after{background:var(--accent)}#dots button.cur::after{background:var(--ink)}
+#dots button:disabled{cursor:default}
+h1{font:700 clamp(24px,2.5vw,31px)/1.13 var(--display);text-wrap:balance}
+h2{font:700 clamp(20px,2vw,25px)/1.18 var(--display);text-wrap:balance}
+h3{font:600 11px/1.3 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+#mid{flex:1;min-height:0;overflow-y:auto;padding:10px 20px}
+#capEn{font-size:16.5px;line-height:1.55}
+#capVi{margin-top:5px;font-size:13.5px;color:var(--muted)}
+.w{opacity:0;transition:opacity .25s}.w.on{opacity:1}
+.g{background:var(--gold-bg);color:var(--gold);font-weight:650;border-radius:5px;padding:0 3px;cursor:help}
+#act{margin-top:12px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:7px}
+.opts{display:grid;gap:6px;margin-top:8px}.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:13.8px;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.ok{border-color:var(--good);box-shadow:inset 0 0 0 2px var(--good)}
+.opt.no{border-color:var(--bad);opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:13px}
+.chip:hover:not(:disabled){border-color:var(--ink)}
+.chip.sel{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chip.ok{border-color:var(--good);box-shadow:inset 0 0 0 1.5px var(--good)}
+.chip.no{opacity:.4;border-color:var(--bad)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.fb{min-height:1.4em;margin-top:8px;font-size:13.8px}.fb.good{color:var(--good);font-weight:600}.fb.bad{color:var(--bad);font-weight:600}
+.btn{min-height:42px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.4;cursor:default}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+#nav{display:flex;gap:8px;padding:10px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#next{flex:1}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.card b{font-family:var(--display);font-size:17px}
+.meter{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .8s}
+.tiles{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:8px}
+.tile{height:34px;border-radius:7px;display:grid;place-items:center;font-weight:700;color:#10262c}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.days button{height:30px;border-radius:7px;border:1px solid var(--line);background:transparent;font-size:12.5px}
+.days button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+svg.curve{width:100%;height:78px;margin-top:6px}
+.gap{display:inline-block;min-width:96px;border-bottom:2px solid var(--ink);text-align:center;font-weight:700}
+.gap.ok{color:var(--good);border-color:var(--good)}
+.stars{font-size:34px;color:#e3a23f;letter-spacing:4px;text-align:center}
+#tip{position:fixed;z-index:20;max-width:min(280px,calc(100vw - 16px));padding:9px 12px;border-radius:10px;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.4;pointer-events:none}
+#words{position:absolute;inset:50px 10px 56px auto;width:min(340px,calc(100% - 20px));overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;z-index:5}
+#words div{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+#words button{border:0;background:none;font-weight:700}
+@media (max-width:760px) and (orientation:portrait){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,40fr) minmax(0,60fr)}
+  #panel{border-left:0;border-top:1px solid var(--line)}
+  #head{padding:8px 14px 0}#dots{margin:3px 0 4px}#mid{padding:6px 14px}#nav{padding-left:14px;padding-right:14px;padding-top:8px}
+  h1{font-size:22px}h2{font-size:19px}#capEn{font-size:14.8px;line-height:1.45}#capVi{font-size:12.5px}
+  .opt{font-size:12.8px;padding:6px 10px}#act{margin-top:8px}.btn{min-height:38px}
+  .tool{min-width:27px;padding:0 6px;font-size:12px}input[type=range]{width:60px}#hint{display:none}
+}
+@media (max-width:760px) and (orientation:portrait){
+  #app.compact{grid-template-rows:minmax(0,27fr) minmax(0,73fr)}
+  #gl,#tags{top:42px!important;height:calc(100% - 42px)!important}
+  #app.compact #tools{display:none}
+  #app.compact #capEn,#app.compact #capVi{display:none}
+  #app.compact #act{margin-top:0}
+  #app.compact #act>div:first-child>.chips,#app.compact #act>div:first-child:not(.cpbox)>.fb,#app.compact #act .note{display:none}
+  #app.compact #act .chips.keep{display:flex!important}
+  .card{padding:7px 10px;margin-top:6px}.chip{min-height:30px;padding:3px 10px;font-size:12.5px}
+  #app.compact h3{margin:2px 0 4px}#app.compact .fb{margin-top:4px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  #app.compact #capEn,#app.compact #capVi{display:none}
+  #head{padding-top:6px}h2{font-size:18px}#capEn{font-size:14px;line-height:1.4}.opt{font-size:12.5px;padding:5px 9px}.btn{min-height:34px}#nav{padding-top:6px;padding-bottom:6px}#hint{display:none}
+}
+#home[hidden]{display:none}
+#home{flex:none;align-self:center;margin-right:8px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:inherit;font-weight:700;text-decoration:none;white-space:nowrap}
+#home:hover,#home:focus-visible{border-color:currentColor}
+.where #crumb{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.where #count{flex:none;white-space:nowrap}
+/* short phone frame: inside the app the lesson gets about 600px of height */
+@media (max-width:760px) and (orientation:portrait) and (max-height:660px){
+  #app,#app.compact{grid-template-rows:minmax(0,25fr) minmax(0,75fr)}
+  #head{padding-top:5px}#dots{margin:2px 0}h2{font-size:17px}#mid{padding-top:4px}
+  #capEn{font-size:13.5px;line-height:1.4}#capVi{font-size:11.5px}.opt{font-size:12px;padding:4px 9px}
+  .card{padding:5px 9px;margin-top:4px}.chip{min-height:27px;padding:2px 9px;font-size:12px}.btn{min-height:33px}
+  #act{margin-top:4px}#act .note{display:none}#nav{padding-top:5px;padding-bottom:5px}#nav .btn{white-space:nowrap;padding-left:9px;padding-right:9px}
+  #act .days button{min-height:23px;padding:1px 0}#act svg{display:block;width:100%;max-height:42px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body class="antialiased selection:bg-sky-400/30 selection:text-sky-100">
-  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
-
-    <!-- 1. TOP TOOLBAR -->
-    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[11px] font-bold tracking-wider uppercase">
-          EDU01 · Education
-        </span>
-        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
-          Discover the Secrets of Learning
-        </h1>
-      </div>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
-          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 transition-all duration-300"></div>
-          </div>
-          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
-        </div>
-
-        <button id="toggleSoundBtn" type="button" aria-pressed="false"
-          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
-          Sound: Off
-        </button>
-
-        <button id="toggleViBtn" type="button" aria-pressed="false"
-          class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
-          VI: Off
-        </button>
-
-        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer"
-          class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400">
-          Concepts
-        </button>
-      </div>
-    </header>
-
-    <!-- 2. MAIN INTERACTIVE STAGE -->
-    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(56,189,248,0.09)_0%,rgba(245,185,66,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
-      <section id="presentationStage" aria-live="polite"
-        class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
-    </main>
-
-    <!-- 3. KEY CONCEPTS DRAWER & POPOVER -->
-    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
-    <aside id="explorationDrawer" aria-label="EDU01 Key Concepts"
-      class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
-        <div>
-          <h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2>
-          <p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p>
-        </div>
-        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer"
-          class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
-      </div>
-      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
-    </aside>
-
-    <div id="conceptPopover" role="dialog" aria-label="Concept definition"
-      class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-2 mb-1.5">
-        <div class="flex flex-wrap items-baseline gap-1.5">
-          <span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span>
-          <span id="popoverWord" class="text-sm font-bold text-amber-300"></span>
-          <span id="popoverPos" class="text-xs text-sky-300"></span>
-        </div>
-        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
-      </div>
-      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
-      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
-    </div>
-
-    <!-- 4. BOTTOM NAVIGATION & TIMELINE -->
-    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
-      <button id="prevSlideBtn" type="button"
-        class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">
-        ← Previous
-      </button>
-      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
-      <button id="nextSlideBtn" type="button"
-        class="px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition">
-        Next →
-      </button>
-    </footer>
-  </div>
-
-  <!-- 5. SERVER-VALIDATED CHECKPOINT MODAL -->
-  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span>
-        <span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span>
-      </div>
-      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
-      <div id="checkpointInputArea" class="mb-4"></div>
-      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
-        <button id="closeCheckpointBtn" type="button"
-          class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">
-          Review Scene
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="submitCheckpointBtn" type="button" disabled
-            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">
-            Check Answer
-          </button>
-          <button id="continueCheckpointBtn" type="button"
-            class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">
-            Continue →
-          </button>
-        </div>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="gl" aria-label="Interactive 3D view. Drag to turn it. The same choices are available as buttons in the lesson panel."></canvas>
+    <div id="tags"></div>
+    <div class="bar-g" id="top">
+      <div class="group">
+        <button class="tool" id="bVi" aria-pressed="false">Tiếng Việt</button>
+        <button class="tool" id="bSay" aria-pressed="false">Read aloud</button>
+        <button class="tool" id="bSnd" aria-pressed="true">Sound</button>
+        <button class="tool" id="bWords" aria-pressed="false">Words</button>
       </div>
     </div>
-  </div>
+    <p id="hint"></p>
+    <div id="words" hidden></div>
+    <div class="bar-g" id="tools">
+      <label class="group" id="sliceBox" for="slice" hidden>Look inside <input id="slice" type="range" min="0" max="100" value="0"></label>
+      <div class="group">
+        <button class="tool" id="zout" aria-label="Zoom out">&minus;</button>
+        <button class="tool" id="zin" aria-label="Zoom in">+</button>
+        <button class="tool" id="names" aria-pressed="true">Labels</button>
+        <button class="tool" id="reset">Reset</button>
+      </div>
+    </div>
+  </main>
+  <aside id="panel" aria-label="Lesson">
+    <div id="head">
+      <div class="where"><a id="home" href="/" target="_top" aria-label="Back to library">&#8592; Library</a><span id="crumb">EDU01 · Education</span><span id="count"></span></div>
+      <div id="dots"></div>
+      <h2 id="title" tabindex="-1"></h2>
+    </div>
+    <div id="mid"><div aria-live="polite"><p id="capEn"></p><p id="capVi" lang="vi" hidden></p></div><div id="act"></div></div>
+    <div id="nav"><button class="btn" id="back">Back</button><button class="btn" id="skip">Skip this ▸</button><button class="btn main" id="next">Next</button></div>
+  </aside>
+</div>
+<div id="tip" role="tooltip" hidden></div>
 
-  <script>
-    (() => {
-      'use strict';
+<script type="module">
+let THREE=null;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');}catch(e){console.warn('3D library unavailable',e.message);}
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      /* 1. PROCEDURAL WEB AUDIO SYNTHESIZER */
-      const SoundEngine = (() => {
-        let ctx = null;
-        let enabled = false;
-        function ensureCtx() {
-          if (!ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) ctx = new AudioCtx();
-          }
-          if (ctx && ctx.state === 'suspended') ctx.resume();
-          return ctx;
-        }
-        function setEnabled(val) { enabled = Boolean(val); if (enabled) ensureCtx(); }
-        function isEnabled() { return enabled; }
-        function playClick(freq = 540) {
-          if (!enabled) return;
-          const ac = ensureCtx();
-          if (!ac) return;
-          const now = ac.currentTime;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.045, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.connect(gain); gain.connect(ac.destination);
-          osc.start(now); osc.stop(now + 0.085);
-        }
-        function playChime(success = true) {
-          if (!enabled) return;
-          const ac = ensureCtx();
-          if (!ac) return;
-          const now = ac.currentTime;
-          const notes = success ? [523.25, 659.25, 783.99] : [240, 196];
-          notes.forEach((f, idx) => {
-            const osc = ac.createOscillator();
-            const gain = ac.createGain();
-            osc.type = success ? 'sine' : 'triangle';
-            const t0 = now + idx * 0.075;
-            osc.frequency.setValueAtTime(f, t0);
-            gain.gain.setValueAtTime(0.001, t0);
-            gain.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
-            osc.connect(gain); gain.connect(ac.destination);
-            osc.start(t0); osc.stop(t0 + 0.25);
-          });
-        }
-        return { setEnabled, isEnabled, playClick, playChime };
-      })();
+/* ================= platform ================= */
+const Q=new URLSearchParams(location.search);
+const PASSAGE=(Q.get('passage')||'EDU01').trim().toUpperCase();
+let stored='';try{stored=localStorage.getItem('callr_learner_id')||'';}catch(e){}
+const LEARNER=(Q.get('learnerId')||Q.get('userid')||stored).trim();
+const PREVIEW=location.protocol==='file:';
+if(PREVIEW)$('home').hidden=true;
+const SIGNED=PREVIEW||(!!LEARNER&&LEARNER.toLowerCase()!=='guest');
+const API='/api/sheet';
+const CACHE=`CALLR_PROGRESS_${PASSAGE}_${LEARNER||'guest'}`;
+const passed=new Set(), doneScenes=new Set();
+try{const c=JSON.parse(sessionStorage.getItem(CACHE)||'{}');(c.passedCheckpoints||[]).forEach(x=>passed.add(x));(c.completedScenes||[]).forEach(x=>doneScenes.add(x));}catch(e){}
+function cache(){try{sessionStorage.setItem(CACHE,JSON.stringify({completedScenes:[...doneScenes],passedCheckpoints:[...passed]}));}catch(e){}}
+function post(action,payload){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',keepalive:true,body:JSON.stringify({action,...payload,payload})});
+}
+function saveScene(id){
+  if(doneScenes.has(id))return;doneScenes.add(id);cache();
+  if(!PREVIEW&&SIGNED)post('saveSceneProgress',{learnerId:LEARNER,passageCode:PASSAGE,sceneId:`${PASSAGE}-${id}`,status:'completed'}).catch(()=>{});
+}
+async function validate(cp,answer){
+  const res=await post('submitCheckpointAnswer',{learnerId:LEARNER,passageCode:PASSAGE,checkpointId:`${PASSAGE}-${cp}`,answer});
+  let j=await res.json();if(j&&j.mode==='sheet'&&j.data)j=j.data;
+  if(!res.ok||j.success===false)throw new Error(j.error&&j.error.message||'The answer could not be checked.');
+  return j.data;
+}
+/* Saving the review score and stamp.
+   Inside the app, the page around the lesson saves them (LessonPlayer.tsx → recordReviewResult),
+   so only send the result up. Opened on its own, the lesson saves to the sheet itself.
+   Every finished review is sent: the app keeps the best score and never removes a stamp. */
+function complete(score,stamp){
+  if(window.parent!==window){window.parent.postMessage({type:'CALLR_LESSON_COMPLETED',passageCode:PASSAGE,score,maxScore:20,stamp},location.origin);return;}
+  if(PREVIEW||!SIGNED)return;
+  const pct=Math.floor(score*5+1e-9), medal=pct>=100?'gold':pct>=80?'silver':pct>=70?'bronze':null;
+  post('saveProgress',{username:LEARNER,learnerId:LEARNER,themeCode:PASSAGE.slice(0,3),passageCode:PASSAGE,passage_code:PASSAGE,section:'Review',status:stamp?'done':'reading',
+    score:pct,scorePercent:pct,quiz_score:pct,reviewScore:score,stamp:stamp?'Y':'N',stampDate:stamp?new Date().toISOString():'',medal,completed:stamp}).catch(e=>console.warn('Score not saved:',e.message));
+}
+if(!PREVIEW&&SIGNED){
+  fetch(`${API}?${new URLSearchParams({action:'getPassageExperience',passageCode:PASSAGE,learnerId:LEARNER})}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    if(j&&j.mode==='sheet')j=j.data;const d=j&&j.data;if(!d)return;const pre=new RegExp('^'+PASSAGE+'-','i');
+    (d.sceneProgress||[]).forEach(r=>{if(String(r.Status||r.status||'').toLowerCase()==='completed')doneScenes.add(String(r.SceneID||r.sceneId||'').replace(pre,''));});
+    (d.checkpointProgress||[]).forEach(r=>{const p=r.Passed??r.passed;if(p===true||String(p).toUpperCase()==='Y')passed.add(String(r.CheckpointID||r.checkpointId||'').replace(pre,''));});
+    cache();paintDots();
+  }).catch(()=>{});
+}
 
-      /* 2. URL PARAMS, SESSION STORAGE & /api/sheet CONNECTOR */
-      const URL_PARAMS = new URLSearchParams(window.location.search);
-      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'EDU01').trim().toUpperCase();
-      const RAW_LEARNER = (
-        URL_PARAMS.get('learnerId') ||
-        URL_PARAMS.get('userid') ||
-        (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') ||
-        ''
-      ).trim();
-      const LEARNER_ID = RAW_LEARNER || 'guest';
-      const API_ENDPOINT = '/api/sheet';
-      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+/* ================= sound ================= */
+let AC=null,soundOn=true;
+function tone(f,d=.12,type='sine',vol=.12,when=0){
+  if(!soundOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}
+}
+const sfx={tap:()=>tone(540,.07,'triangle',.07),good:()=>{tone(660,.14);tone(880,.22,'sine',.12,.09);},bad:()=>tone(190,.22,'sawtooth',.06),
+  star:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.1,i*.1)),pop:()=>tone(760,.09,'sine',.09),
+  night:()=>[196,247,294].forEach((f,i)=>tone(f,1.8,'sine',.05,i*.15))};
+function speak(text,rate){try{if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate||.93;speechSynthesis.speak(u);}catch(e){}}
 
-      const badgeEl = document.getElementById('passageBadge');
-      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Education`;
+/* ================= words ================= */
+const GL={
+ trainee:['trainee','/ˌtreɪˈniː/','người học việc, thực tập sinh','Someone who is learning a job.'],
+ resident:['resident','/ˈrezɪdənt/','bác sĩ nội trú','A doctor who is still training in a hospital.'],
+ stitch:['stitch','/stɪtʃ/','khâu; mũi khâu','To join with a needle and thread.'],
+ artery:['artery','/ˈɑːtəri/','động mạch','A tube that carries blood away from the heart.'],
+ temporary:['temporary','/ˈtemprəri/','tạm thời','Lasting only for a short time.'],
+ gradually:['gradually','/ˈɡrædʒuəli/','dần dần','Slowly, a little at a time.'],
+ storage:['storage','/ˈstɔːrɪdʒ/','sự lưu trữ','Keeping something to use later.'],
+ cram:['cram','/kræm/','học nhồi nhét','To study a lot in a very short time.'],
+ 'lock in':['lock in','/lɒk ɪn/','khắc sâu, ghi chắc','To make something stay.'],
+ pathway:['pathway','/ˈpɑːθweɪ/','đường dẫn truyền','A route that signals travel along.'],
+ mastery:['mastery','/ˈmɑːstəri/','sự thành thạo','Very good control of a skill or subject.'],
+ neuron:['neuron','/ˈnjʊərɒn/','nơ-ron (tế bào thần kinh)','A brain cell that passes signals.'],
+ consolidation:['consolidation','/kənˌsɒlɪˈdeɪʃn/','sự củng cố trí nhớ','The process that makes a new memory stable.'],
+ hippocampus:['hippocampus','/ˌhɪpəˈkæmpəs/','hồi hải mã','A structure important for forming new memories of facts and events.'],
+ neocortex:['neocortex','/ˌniːəʊˈkɔːteks/','vỏ não mới','The outer layer of the brain, used for thinking and long-term knowledge.'],
+ cerebellum:['cerebellum','/ˌserəˈbeləm/','tiểu não','A part at the back that fine-tunes movement and skills.'],
+ 'basal ganglia':['basal ganglia','/ˌbeɪsl ˈɡæŋɡliə/','hạch nền','Deep groups of cells that help habits and skills become automatic.'],
+ 'motor cortex':['motor cortex','/ˈməʊtə ˈkɔːteks/','vỏ não vận động','The strip of cortex that controls movement.'],
+ 'active retrieval':['active retrieval','/ˈæktɪv rɪˈtriːvl/','chủ động truy xuất (tự nhớ lại)','Recalling information without looking at the answer.'],
+ interleaving:['interleaving','/ˌɪntəˈliːvɪŋ/','học xen kẽ','Mixing different kinds of problems in one practice.'],
+ 'spaced practice':['spaced practice','/speɪst ˈpræktɪs/','luyện tập giãn cách','Spreading practice over time.']
+};
+const tip=$('tip');
+function showTip(el){
+  const g=GL[el.dataset.k];if(!g)return;Cap.held=true;
+  tip.innerHTML=`<b>${g[0]}</b> <i>${g[1]}</i><div>🇻🇳 ${g[2]}</div><div>${g[3]}</div>`;tip.hidden=false;
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+'px';
+}
+function hideTip(){tip.hidden=true;Cap.held=false;}
+document.addEventListener('pointerover',e=>{const g=e.target.closest?.('.g');if(g&&e.pointerType!=='touch')showTip(g);});
+document.addEventListener('pointerout',e=>{if(e.target.closest?.('.g')&&e.pointerType!=='touch')hideTip();});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('g'))showTip(e.target);});
+document.addEventListener('focusout',e=>{if(e.target.classList.contains('g'))hideTip();});
+document.addEventListener('click',e=>{const g=e.target.closest?.('.g');if(g){showTip(g);speak(GL[g.dataset.k][0],.8);}else hideTip();});
 
-      function saveSessionCache() {
-        try {
-          sessionStorage.setItem(CACHE_KEY, JSON.stringify({
-            completedScenes: Array.from(state.completedScenes),
-            passedCheckpoints: Array.from(state.passedCheckpoints),
-            showVietnamese: state.showVietnamese
-          }));
-        } catch {}
-      }
+/* ================= captions ================= */
+const Cap={spans:[],t:0,held:false};
+const plain=s=>s.replace(/\{([^}|]+)(\|[^}]*)?\}/g,'$1');
+function markup(src){
+  return src.split(/(\{[^}]+\})/).map(tok=>{
+    if(!tok)return'';
+    if(tok[0]==='{'){const [t,k]=tok.slice(1,-1).split('|');return `<span class="w g" tabindex="0" data-k="${(k||t).toLowerCase()}">${t}</span>`;}
+    return tok.split(/(\s+)/).map(w=>!w?'':/^\s+$/.test(w)?' ':`<span class="w">${w}</span>`).join('');
+  }).join('');
+}
+let showVi=false,readAloud=false;
+function say(en,vi){
+  $('capEn').innerHTML=markup(en);Cap.spans=[...$('capEn').querySelectorAll('.w')];Cap.t=0;
+  if(reduced)Cap.spans.forEach(s=>s.classList.add('on'));
+  $('capVi').textContent=vi;$('capVi').hidden=!showVi||!vi;
+  if(readAloud)speak(plain(en));
+}
+$('capEn').addEventListener('click',()=>Cap.spans.forEach(s=>s.classList.add('on')));
+setInterval(()=>{if(Cap.held||document.hidden)return;const s=Cap.spans.find(x=>!x.classList.contains('on'));if(s)s.classList.add('on');},110);
 
-      function hydrateFromSessionCache() {
-        try {
-          const raw = sessionStorage.getItem(CACHE_KEY);
-          if (!raw) return false;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.completedScenes)) parsed.completedScenes.forEach(id => state.completedScenes.add(String(id)));
-          if (Array.isArray(parsed.passedCheckpoints)) parsed.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
-          if (typeof parsed.showVietnamese === 'boolean') state.showVietnamese = parsed.showVietnamese;
-          return true;
-        } catch { return false; }
-      }
+/* ================= 3D ================= */
+const PARTS={
+ neocortex:{name:'Neocortex',color:'#e8a9a0',info:'The wrinkled outer layer. Much of your long-term knowledge is stored across it.',vi:'Lớp ngoài nhiều nếp gấp. Phần lớn kiến thức dài hạn được lưu ở đây.'},
+ motor:{name:'Motor cortex',color:'#4d7fce',info:'A strip across the top that sends the commands for movement, including your fingers.',vi:'Dải vỏ não ở đỉnh đầu, phát lệnh cho cử động, kể cả ngón tay.'},
+ hippocampus:{name:'Hippocampus',color:'#e3a23f',info:'A curved structure deep on each side. It helps form new memories of facts and events.',vi:'Cấu trúc cong nằm sâu ở mỗi bên, giúp hình thành ký ức mới về sự kiện, kiến thức.'},
+ basal:{name:'Basal ganglia',color:'#8b67bd',info:'Deep cell groups near the centre. With practice they help actions become automatic.',vi:'Các nhóm tế bào sâu gần trung tâm, giúp hành động dần trở nên tự động.'},
+ cerebellum:{name:'Cerebellum',color:'#27a596',info:'The finely ridged part at the back. It corrects timing and accuracy while you practise a movement.',vi:'Phần nhiều rãnh mịn ở phía sau, chỉnh nhịp và độ chính xác khi luyện động tác.'}
+};
+const S3={ok:false,view:'lab',yaw:0,pitch:.3,dist:12,zoom:1,target:[0,0,0],goal:null,labels:true,onPick:null,sel:null,hi:[],slice:0,clock:0};
+let R,scene,cam,groups={},pickables=[],tagList=[];
+function mat(c,o={}){return new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.02,...o});}
+function init3D(){
+  if(!THREE)return false;
+  try{R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});}catch(e){return false;}
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,.1,100);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x5a7078,2.2));
+  const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(4,7,6);scene.add(d);
+  buildLab();buildVessels();buildBrain();
+  return true;
+}
+function V(x,y,z){return new THREE.Vector3(x,y,z);}
+/* ---- lab: 38 residents + four-week calendar ---- */
+const people=[];let weeks=[],split=false;
+function buildLab(){
+  const g=groups.lab=new THREE.Group();scene.add(g);
+  const floor=new THREE.Mesh(new THREE.CylinderGeometry(5.2,5.2,.12,64),mat('#9fc4c0'));floor.position.y=-.08;g.add(floor);
+  const body=new THREE.CapsuleGeometry(.15,.3,4,10),head=new THREE.SphereGeometry(.14,16,12);
+  for(let i=0;i<38;i++){
+    const p=new THREE.Group(),m=mat('#e9f4f2'),b=new THREE.Mesh(body,m),h=new THREE.Mesh(head,mat(['#f0c8a0','#c68e66','#8d5a3c','#e8b48c'][i%4]));
+    b.position.y=.3;h.position.y=.72;p.add(b,h);
+    const c=i%8,r=Math.floor(i/8);p.userData={mixed:V((c-3.5)*.72,0,(r-2)*.72),split:V((i%2?1:-1)*(1.3+(Math.floor(i/2)%4)*.62),0,(Math.floor(i/8)-2)*.66),body:m,a:i%2===0};
+    p.position.copy(p.userData.mixed);g.add(p);people.push(p);
+  }
+  for(let i=0;i<4;i++){
+    const m=mat('#ffffff'),s=new THREE.Mesh(new THREE.BoxGeometry(1.25,.22,.9),m);s.position.set((i-1.5)*1.5,.12,2.9);s.userData.week=i;g.add(s);weeks.push(s);
+  }
+}
+function setSplit(v){split=v;people.forEach(p=>p.userData.body.color.set(v?(p.userData.a?'#e8825f':'#2a9d8f'):'#e9f4f2'));}
+/* ---- vessels: two repaired arteries ---- */
+let stitchSets=[],stitchN=0;
+function buildVessels(){
+  const g=groups.vessel=new THREE.Group();scene.add(g);
+  [[-1,'#e8825f'],[1,'#2a9d8f']].forEach(([side,col],k)=>{
+    const v=new THREE.Group();v.position.y=side*-1.1;g.add(v);
+    [-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.6,40,1,true),mat('#d9736a',{side:THREE.DoubleSide}));t.rotation.z=Math.PI/2;t.position.x=s*1.34;v.add(t);});
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(6,.1,1.9),mat(col));pad.position.y=-.72;v.add(pad);
+    const list=[];
+    for(let i=0;i<10;i++){
+      const uneven=k===0,a=i/10*Math.PI*2+(uneven?Math.sin(i*7.3)*.34:0);
+      const s=new THREE.Mesh(new THREE.TorusGeometry(.14,.03,8,20,Math.PI*1.25),mat('#14242a'));
+      const pivot=new THREE.Group();pivot.rotation.x=a;s.position.y=.55;s.rotation.y=uneven?Math.sin(i*4.1)*.75:0;
+      s.position.x=uneven?Math.sin(i*2.7)*.13:0;s.rotation.z=-.4;pivot.add(s);pivot.visible=false;v.add(pivot);list.push(pivot);
+    }
+    stitchSets.push(list);
+  });
+}
+function showStitches(n){stitchN=n;stitchSets.forEach(l=>l.forEach((s,i)=>s.visible=i<n));}
+/* ---- brain ---- */
+let cortexMats=[],partMeshes={},net,pulses=[],netLinks=[],strength=0,replay=false,netOn=false;
+function ridge(v,f){const n=Math.sin(v.x*f+Math.sin(v.y*f*.8)*1.7)+Math.sin(v.y*f*1.1+Math.sin(v.z*f*.7)*1.9)+Math.sin(v.z*f*.9+Math.sin(v.x*f)*1.6);return Math.abs(Math.sin(n*1.7));}
+function buildBrain(){
+  const g=groups.brain=new THREE.Group();scene.add(g);
+  const reg=(k,m)=>{m.userData.part=k;g.add(m);pickables.push(m);(partMeshes[k]=partMeshes[k]||[]).push(m);return m;};
+  [-1,1].forEach(side=>{
+    const geo=new THREE.SphereGeometry(1,150,110),pos=geo.attributes.position,col=[],v=new THREE.Vector3();
+    const base=new THREE.Color(PARTS.neocortex.color),mc=new THREE.Color(PARTS.motor.color),dark=new THREE.Color('#9c5f62');
+    for(let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i);const r=ridge(v.clone().add(V(side*2,0,0)),4.3),k=.93+.09*Math.pow(r,.5);
+      let x=v.x*1.05*k,y=v.y*1.55*k,z=v.z*2.35*k;
+      if(x*side<-.02)x=-side*.02+(x+side*.02)*.12;
+      if(y<-.55)y=-.55+(y+.55)*.45;
+      x+=side*.06;pos.setXYZ(i,x,y,z);
+      const isM=z>.05&&z<.55&&y>.35;
+      const c=(isM?mc:base).clone().lerp(dark,Math.max(0,.55-r)*.8);col.push(c.r,c.g,c.b);
+    }
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+    const m=mat('#ffffff',{vertexColors:true,transparent:true});cortexMats.push(m);
+    const mesh=reg('neocortex',new THREE.Mesh(geo,m));mesh.position.y=.35;mesh.userData.cortex=true;mesh.renderOrder=3;
+    /* hippocampus */
+    const hc=new THREE.CatmullRomCurve3([V(side*.62,-.42,.7),V(side*.82,-.5,.2),V(side*.78,-.34,-.35),V(side*.52,-.02,-.72),V(side*.3,.22,-.7)]);
+    reg('hippocampus',new THREE.Mesh(new THREE.TubeGeometry(hc,48,.15,14),mat(PARTS.hippocampus.color)));
+    [0,1].forEach(t=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.15+(t?0:.05),16,12),mat(PARTS.hippocampus.color));s.position.copy(hc.getPoint(t));reg('hippocampus',s);});
+    /* basal ganglia */
+    const put=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),mat(PARTS.basal.color));put.scale.set(.6,.85,1.3);put.position.set(side*.55,.12,.45);reg('basal',put);
+    const cc=new THREE.CatmullRomCurve3([V(side*.32,.2,1.15),V(side*.3,.68,.75),V(side*.3,.8,.05),V(side*.36,.62,-.55)]);
+    reg('basal',new THREE.Mesh(new THREE.TubeGeometry(cc,32,.1,12),mat(PARTS.basal.color)));
+  });
+  const cg=new THREE.SphereGeometry(1,90,120),p=cg.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.04*Math.abs(Math.sin(v.y*24+v.x*v.x*3));p.setXYZ(i,v.x*1.32*k,v.y*.62*k,v.z*.82*k);}
+  cg.computeVertexNormals();
+  const cb=reg('cerebellum',new THREE.Mesh(cg,mat(PARTS.cerebellum.color)));cb.position.set(0,-.95,-1.55);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.3,.19,1.6,24),mat('#c9ab93'));stem.position.set(0,-1.25,-.55);stem.rotation.x=.3;g.add(stem);
+  /* memory network */
+  net=new THREE.Group();g.add(net);
+  const starts=V(1.0,-.4,.2);
+  [V(1.12,1.0,1.35),V(1.16,1.45,-.1),V(1.12,.95,-1.45),V(1.2,.2,1.55),V(1.18,.35,-1.0)].forEach((end,i)=>{
+    const mid=starts.clone().lerp(end,.5);mid.x+=.5;
+    const curve=new THREE.QuadraticBezierCurve3(starts,mid,end);
+    const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,40,.02,8),mat('#ffd15c',{emissive:'#8a5a00',transparent:true,depthTest:false}));tube.renderOrder=6;
+    const node=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),mat('#ffd15c',{emissive:'#b37a00',depthTest:false}));node.position.copy(end);node.renderOrder=7;
+    const pulse=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),mat('#ffffff',{emissive:'#ffffff',depthTest:false}));pulse.renderOrder=8;
+    net.add(tube,node,pulse);netLinks.push({curve,tube,node,r:.02});pulses.push({mesh:pulse,curve,off:i/5});
+  });
+  net.visible=false;
+}
+function setStrength(s){
+  strength=s;netLinks.forEach(l=>{const r=.012+.05*s;if(Math.abs(r-l.r)<.001)return;l.r=r;l.tube.geometry.dispose();l.tube.geometry=new THREE.TubeGeometry(l.curve,40,r,8);l.tube.material.opacity=.45+.55*s;});
+}
+function setSlice(v){
+  S3.slice=v;$('slice').value=v;const o=1-.9*(v/100);
+  cortexMats.forEach(m=>{m.opacity=o;m.depthWrite=o>.9;});
+}
+const VIEWS={lab:{yaw:0,pitch:.62,dist:15,target:[0,0,.5]},vessel:{yaw:0,pitch:.18,dist:11.5,target:[0,0,0]},brain:{yaw:1.32,pitch:.12,dist:11.5,target:[0,-.1,-.1]}};
+function setView(name){
+  S3.view=name;const v=VIEWS[name];S3.goal={yaw:v.yaw,pitch:v.pitch,dist:v.dist,target:v.target.slice()};S3.zoom=1;
+  if(!S3.ok)return;Object.entries(groups).forEach(([k,g])=>g.visible=k===name);
+  $('sliceBox').hidden=name!=='brain';
+}
+function tagSpecs(){
+  const out=[];
+  if(S3.view==='lab'){
+    if(split){out.push([V(-2.3,1.3,-.6),'Group A · one day'],[V(2.3,1.3,-.6),'Group B · weekly']);}
+    else out.push([V(0,1.5,-1),'38 junior surgical residents']);
+    weeks.forEach((w,i)=>out.push([w.position.clone().add(V(0,.3,.3)),'Week '+(i+1),picked.has(i)]));
+  }else if(S3.view==='vessel'){
+    out.push([V(-2,2,0),'Group A · one day'],[V(-2,-.2,0),'Group B · weekly']);
+  }else{
+    const at={neocortex:V(1.1,1.35,1.3),motor:V(.7,1.93,.28),hippocampus:V(.85,-.5,.25),basal:V(.6,.45,.6),cerebellum:V(1.0,-1.25,-1.7)};
+    Object.entries(at).forEach(([k,p])=>{
+      const inner=k==='hippocampus'||k==='basal';
+      if(S3.hideNames||inner&&S3.slice<50)return;
+      if(($('gl').clientWidth>=520&&S3.labels)||S3.sel===k||S3.hi.includes(k))out.push([p,PARTS[k].name,S3.sel===k||S3.hi.includes(k)]);
+    });
+  }
+  return out;
+}
+function placeTags(){
+  const box=$('gl').getBoundingClientRect(),specs=S3.labels||S3.hi.length?tagSpecs():[],wrap=$('tags'),done=[];
+  while(tagList.length<specs.length){const e=document.createElement('span');e.className='tag';wrap.appendChild(e);tagList.push(e);}
+  tagList.forEach((e,i)=>{
+    const s=specs[i];if(!s){e.hidden=true;return;}
+    const p=s[0].clone().project(cam);e.hidden=p.z>1;e.textContent=s[1];e.classList.toggle('sel',!!s[2]);
+    const w=e.offsetWidth,h=e.offsetHeight;let x=Math.max(4,Math.min(box.width-w-4,(p.x+1)/2*box.width-w/2)),y=(1-p.y)/2*box.height-h/2;
+    for(let n=0;n<6;n++){const hit=done.find(b=>x<b.x+b.w+2&&x+w+2>b.x&&y<b.y+b.h+2&&y+h+2>b.y);if(!hit)break;y=hit.y+hit.h+3;}
+    done.push({x,y,w,h});e.style.transform=`translate(${x}px,${y}px)`;
+  });
+}
+function resize(){
+  if(!S3.ok)return;const r=$('gl').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
+}
+let last=0;
+function frame(ms){
+  requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;S3.clock+=dt;const t=S3.clock;
+  const k=reduced?1:1-Math.exp(-5*dt);
+  if(S3.goal){const g=S3.goal;S3.yaw+=(g.yaw-S3.yaw)*k;S3.pitch+=(g.pitch-S3.pitch)*k;S3.dist+=(g.dist-S3.dist)*k;S3.target=S3.target.map((v,i)=>v+(g.target[i]-v)*k);if(Math.abs(g.yaw-S3.yaw)<.003&&Math.abs(g.dist-S3.dist)<.01&&Math.abs(g.pitch-S3.pitch)<.003)S3.goal=null;}
+  const asp=cam.aspect,fit=asp<1.25?1.25/asp:1,d=S3.dist*fit*S3.zoom,T=V(...S3.target);
+  cam.position.set(T.x+d*Math.sin(S3.yaw)*Math.cos(S3.pitch),T.y+d*Math.sin(S3.pitch),T.z+d*Math.cos(S3.yaw)*Math.cos(S3.pitch));cam.lookAt(T);cam.updateMatrixWorld();
+  people.forEach((p,i)=>{p.position.lerp(split?p.userData.split:p.userData.mixed,k*.6);p.position.y=reduced?0:Math.max(0,Math.sin(t*2+i))*.035;});
+  weeks.forEach((w,i)=>{const on=picked.has(i);w.material.color.set(on?'#2a9d8f':'#ffffff');w.position.y+=((on?.36:.12)-w.position.y)*k;});
+  groups.vessel.children.forEach(v=>v.rotation.x=reduced?0:Math.sin(t*.5)*.35);
+  Object.entries(partMeshes).forEach(([key,list])=>{const lit=S3.sel===key||S3.hi.includes(key);list.forEach(m=>{if(!m.userData.cortex)m.material.emissive.set(lit?'#ffffff':'#000000'),m.material.emissiveIntensity=lit?.18+.14*Math.sin(t*5):0;});});
+  const mL=S3.sel==='motor'||S3.hi.includes('motor'),cL=S3.sel==='neocortex'||S3.hi.includes('neocortex');
+  cortexMats.forEach(m=>{m.emissive.set(cL?'#e8776a':mL?'#2b5fb8':'#000000');m.emissiveIntensity=cL||mL?.14+.1*Math.sin(t*5):0;});
+  net.visible=netOn;
+  pulses.forEach(p=>{const u=reduced?.6:(t*(replay?.75:.25)+p.off)%1;p.mesh.position.copy(p.curve.getPoint(u));});
+  netLinks.forEach(l=>l.node.scale.setScalar(.8+strength*.7+(replay?Math.sin(t*7)*.15:0)));
+  R.render(scene,cam);placeTags();
+}
+function pickAt(e){
+  const r=$('gl').getBoundingClientRect(),ray=new THREE.Raycaster();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);
+  if(S3.view==='lab'){const h=ray.intersectObjects(weeks)[0];return h?{week:h.object.userData.week}:null;}
+  if(S3.view!=='brain')return null;
+  const hits=ray.intersectObjects(pickables);if(!hits.length)return null;
+  let h=hits[0];if(S3.slice>=40){const inner=hits.find(x=>!x.object.userData.cortex);if(inner)h=inner;}
+  if(h.object.userData.cortex){const p=h.point;return{part:p.z>.02&&p.z<.6&&p.y>.75?'motor':'neocortex'};}
+  return{part:h.object.userData.part};
+}
+function bindCanvas(){
+  const c=$('gl');let down=null;const pts=new Map();let pinch=0;
+  c.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);down={x:e.clientX,y:e.clientY,far:pts.size>1};c.setPointerCapture(e.pointerId);});
+  c.addEventListener('pointermove',e=>{
+    const prev=pts.get(e.pointerId);
+    if(!prev){c.classList.toggle('over',!!(S3.onPick&&pickAt(e)));return;}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)S3.zoom=Math.max(.6,Math.min(1.7,S3.zoom*pinch/d));pinch=d;return;}
+    if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)down.far=true;
+    if(down?.far){S3.goal=null;S3.yaw-=(e.clientX-prev[0])*.007;S3.pitch=Math.max(-.6,Math.min(1.2,S3.pitch+(e.clientY-prev[1])*.006));}
+  });
+  const up=e=>{if(!pts.delete(e.pointerId))return;pinch=0;if(e.type==='pointerup'&&down&&!down.far&&S3.onPick){const h=pickAt(e);if(h)S3.onPick(h);}if(!pts.size)down=null;};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
 
-      function unwrapProxyResponse(json) {
-        return (json && json.mode === 'sheet' && json.data) ? json.data : json;
-      }
+/* ================= lesson ================= */
+const picked=new Set();let guess=null;
+function el(html){const d=document.createElement('div');d.innerHTML=html;$('act').appendChild(d);return d;}
+const CHECK={
+ CP1:{q:'When does the brain transfer much of our new learning from temporary storage into long-term neocortex memory?',o:['A. Only while highlighting a textbook','B. Between study sessions, especially during rest and sleep','C. Exclusively during the first five minutes of class','D. Only when studying for eight hours nonstop']},
+ CP2:{q:'Why can rereading and highlighting mislead students before a test?',o:['A. They erase neurons in the hippocampus','B. Seeing answers right on the page creates a false feeling of competence without testing recall','C. They prevent students from reading key definitions','D. They take longer than spacing study across four weeks']},
+ CP3:{q:'What single change made one group of surgical trainees outperform the other a month later?',o:['A. Studying twice as many total hours','B. Watching videos without touching surgical tools','C. Spreading the same training time over four weeks instead of cramming it into one day','D. Memorizing only one topic for an entire month']},
+ CP4:{q:'Why does getting better sometimes mean failing first? How does missing a self-quiz question strengthen long-term learning?',o:['A. Mistakes prove a topic isn\'t worth storing in the neocortex','B. Struggling to recall activates related knowledge networks, helping the brain integrate the right answer more deeply when revealed','C. Wrong answers let you return to passive rereading right away','D. Failing works only if you cram everything the night before an exam']}
+};
+/* answers and explanations follow the Checkpoints tab of MINDSHELF-MASTER_SHEET */
+const KEY={
+ CP1:['B','Between study sessions, especially during rest and sleep, the brain moves temporary hippocampus-linked networks into long-term storage in the neocortex.'],
+ CP2:['B','When the answers are right in front of you, they feel familiar. That feels like mastery, but you never had to recall them.'],
+ CP3:['C','The training time was the same. Spreading it over four weeks gave the brain time between sessions, including sleep, which may help lock in the skill.'],
+ CP4:['B','Struggling to recall activates related knowledge, so the brain connects the correct answer more deeply when you see it.']
+};
+function compact(on){$('app').classList.toggle('compact',on);}
+function checkpoint(id,done){
+  compact(true);
+  const c=CHECK[id],[key,why]=KEY[id],right='ABCD'.indexOf(key);
+  const box=el(`<h3>Checkpoint</h3><p><b>${c.q}</b></p><div class="opts">${c.o.map(o=>`<button class="opt">${o}</button>`).join('')}</div><p class="fb" role="status"></p><button class="btn main">Check answer</button>`);
+  box.className='cpbox';
+  const opts=[...box.querySelectorAll('.opt')],fb=box.querySelector('.fb'),go=box.querySelector('.btn');let sel=null,wrong=0;
+  const finish=()=>{opts.forEach((o,i)=>{o.disabled=true;o.classList.remove('sel');o.classList.toggle('ok',i===right);if(i===right)o.textContent='✓ '+c.o[i];});go.hidden=true;fb.className='fb good';fb.textContent=`Correct answer: ${key}. ${why}`;done();fb.scrollIntoView({block:'nearest'});};
+  if(passed.has(id)){finish();return box;}
+  go.disabled=true;
+  opts.forEach((o,i)=>o.onclick=()=>{sfx.tap();sel=i;opts.forEach(x=>x.classList.toggle('sel',x===o));go.disabled=false;});
+  go.onclick=()=>{
+    /* keep the learner's record in the app; the lesson does not wait for it */
+    if(!PREVIEW&&SIGNED)validate(id,'ABCD'[sel]).catch(e=>console.warn('Checkpoint not saved:',e.message));
+    if(sel===right){sfx.good();passed.add(id);cache();finish();return;}
+    sfx.bad();wrong++;opts[sel].classList.remove('sel');opts[sel].classList.add('no');opts[sel].disabled=true;go.disabled=true;fb.className='fb bad';
+    if(wrong<2)fb.textContent='Not quite. Think again and try another.';
+    else{opts[right].classList.add('ok');fb.textContent=`The correct answer is ${key}, outlined in green. Tap it, then check.`;}
+    fb.scrollIntoView({block:'nearest'});
+  };
+  return box;
+}
 
-      function applyRemoteExperience(data) {
-        if (!data || typeof data !== 'object') return;
-        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
-        (data.sceneProgress || []).forEach(r => {
-          if (String(r.Status || r.status || '').toLowerCase() === 'completed') {
-            state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, ''));
-          }
-        });
-        (data.checkpointProgress || []).forEach(r => {
-          const passedVal = r.Passed ?? r.passed;
-          if (passedVal === true || String(passedVal).toUpperCase() === 'Y') {
-            state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, ''));
-          }
-        });
-        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') {
-          state.showVietnamese = data.learnerPreferences.showVietnamese;
-        }
-        saveSessionCache();
-        syncViButtonUI();
-        renderDrawerConcepts();
-        renderTimeline();
-        updateProgress();
-        updateNavButtons();
-      }
+const SCENES=['The research group','One month later','Inside the brain','Making it last'];
+/* each step: s=scene, t=title, cap/vi, view, run(done) ; req = must be completed before Next */
+const STEPS=[
+{s:0,t:'A question about practice',view:'lab',
+ cap:'In 2006, a research group asked a simple question. If two {trainees|trainee} practise for the same time, does the schedule still matter?',
+ vi:'Năm 2006, một nhóm nghiên cứu đặt câu hỏi: nếu hai người học luyện tập cùng số giờ, lịch luyện tập có còn quan trọng không?',
+ run(){
+  const info={'The researchers':'Carol-Anne Moulton and colleagues. Their report appeared in Annals of Surgery in 2006.','The learners':'38 junior surgical residents, doctors early in their training.','The skill':'Joining two very small blood vessels, so they had to stitch an artery-like tube without leaks.'};
+  const b=el(`<h3>Meet the study</h3><div class="chips">${Object.keys(info).map(k=>`<button class="chip">${k}</button>`).join('')}</div><div class="card" hidden></div>`);
+  b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sfx.pop();b.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));const d=b.querySelector('.card');d.hidden=false;d.textContent=info[c.textContent];});
+ }},
+{s:0,t:'Two groups',view:'lab',req:true,
+ cap:'The {residents|resident} were placed into two groups at random. Every one of them would learn to {stitch} a tiny {artery}.',
+ vi:'Các bác sĩ nội trú được chia ngẫu nhiên thành hai nhóm. Tất cả đều học khâu một động mạch rất nhỏ.',
+ run(done){
+  const b=el('<button class="btn main">Split the group</button><p class="note">Random groups make it fair: the main difference between them is the schedule.</p>');
+  const btn=b.querySelector('button'),go=()=>{setSplit(true);btn.disabled=true;done();};
+  if(split)go();btn.onclick=()=>{sfx.pop();go();};
+ }},
+{s:0,t:'Plan the second group',view:'lab',req:true,
+ cap:'Group A had four lessons, all on one day. Group B had the same four lessons, one each week. Build Group B\'s month.',
+ vi:'Nhóm A học bốn buổi trong cùng một ngày. Nhóm B học bốn buổi đó, mỗi tuần một buổi. Hãy xếp lịch cho nhóm B.',
+ hint:'Tap the four week blocks',
+ run(done){
+  setSplit(true);
+  const b=el(`<div class="card"><b>Group A</b><div class="chips"><span class="chip sel">Day 1 · all 4 lessons</span></div></div><div class="card"><b>Group B</b><div class="chips">${[0,1,2,3].map(i=>`<button class="chip" data-i="${i}">Week ${i+1}</button>`).join('')}</div><p class="fb" role="status"></p></div>`);
+  const chips=[...b.querySelectorAll('button')],paint=()=>{chips.forEach(c=>{const on=picked.has(+c.dataset.i);c.classList.toggle('sel',on);c.textContent=`Week ${+c.dataset.i+1}${on?' · 1 lesson':''}`;});const f=b.querySelector('.fb');if(picked.size===4){f.className='fb good';f.textContent='Same number of lessons, spread over four weeks.';done();}else f.textContent=`${picked.size} of 4 lessons placed`;};
+  const add=i=>{if(!picked.has(i)){picked.add(i);sfx.pop();paint();}};
+  chips.forEach(c=>c.onclick=()=>add(+c.dataset.i));S3.onPick=h=>{if(h.week!==undefined)add(h.week);};paint();
+ }},
+{s:0,t:'Make your prediction',view:'lab',req:true,
+ cap:'Both groups practised for the same total time. A month later, who will perform better?',
+ vi:'Hai nhóm luyện tập tổng thời gian bằng nhau. Một tháng sau, nhóm nào sẽ làm tốt hơn?',
+ run(done){
+  setSplit(true);
+  const o=['Group A: everything in one day, while it is fresh','Group B: one lesson a week','No difference: the hours are the same'];
+  const b=el(`<div class="opts">${o.map(x=>`<button class="opt">${x}</button>`).join('')}</div><p class="note">This is a guess, so it is not scored.</p>`);
+  const bs=[...b.querySelectorAll('.opt')];
+  bs.forEach((x,i)=>{x.classList.toggle('sel',guess===i);x.onclick=()=>{guess=i;sfx.tap();bs.forEach(y=>y.classList.toggle('sel',y===x));done();};});
+  if(guess!==null)done();
+ }},
+{s:1,t:'The test',view:'vessel',req:true,
+ cap:'One month after training, the residents showed their skill again, including on a life-like model they had not practised on.',
+ vi:'Một tháng sau khi học, các bác sĩ thể hiện lại kỹ năng, kể cả trên một mô hình giống thật mà họ chưa từng luyện.',
+ run(done){
+  showStitches(0);
+  const b=el('<button class="btn main">Run the test</button><div class="res"></div>'),btn=b.querySelector('button');
+  btn.onclick=()=>{
+    btn.disabled=true;let n=0;const t=setInterval(()=>{showStitches(++n);sfx.tap();if(n>=10){clearInterval(t);
+      const r=guess===null?'':guess===1?'Your prediction was right. ':'A surprise? Many learners would guess differently. ';
+      b.querySelector('.res').innerHTML=`<div class="card"><b>Group B did better.</b><p>${r}The weekly group remembered the skill better and used it better on the new model.</p><p class="note">The stitches in the picture are an illustration, not real results from the study.</p></div>`;sfx.good();done();}},reduced?20:170);
+    cleanup=()=>clearInterval(t);
+  };
+ }},
+{s:1,t:'Same hours, different result',view:'vessel',req:true,cp:true,
+ cap:'The winners did not work longer. They simply did not {cram}. The gaps also gave their brains time, including sleep, which may help {lock in} a skill.',
+ vi:'Nhóm thắng không học lâu hơn, họ chỉ không học dồn. Khoảng nghỉ còn cho não thời gian, gồm cả giấc ngủ, điều có thể giúp khắc sâu kỹ năng.',
+ run(done){showStitches(10);checkpoint('CP3',done);el('<p class="note">The study compared schedules. It did not measure sleep, so sleep is a likely explanation from other memory research.</p>');}},
+{s:2,t:'Five places to know',view:'brain',req:true,
+ cap:'To see why time helps, look inside. Explore the {neocortex}, the {hippocampus}, the {motor cortex}, the {basal ganglia} and the {cerebellum}.',
+ vi:'Để hiểu vì sao thời gian giúp ích, hãy nhìn vào bên trong não: vỏ não mới, hồi hải mã, vỏ não vận động, hạch nền và tiểu não.',
+ hint:'Drag to turn the brain. Tap a part.',
+ run(done){
+  const b=el(`<div class="chips keep">${Object.entries(PARTS).map(([k,p])=>`<button class="chip" data-k="${k}"><span class="dot" style="--c:${p.color}"></span>${p.name}</button>`).join('')}</div><div class="card" role="status">Pick a part to begin.</div>`);
+  const seen=new Set(),card=b.querySelector('.card');
+  const open=k=>{const p=PARTS[k];if(!p)return;sfx.pop();compact(true);S3.sel=k;if(k==='hippocampus'||k==='basal')setSlice(85);else if(k!=='cerebellum')setSlice(0);seen.add(k);
+    card.innerHTML=`<b>${p.name}</b><p>${p.info}</p>${showVi?`<p class="note" lang="vi">${p.vi}</p>`:''}<p class="note">${seen.size} of 5 explored</p>`;
+    b.querySelector(`[data-k="${k}"]`).classList.add('ok');if(seen.size===5)done();};
+  b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>open(c.dataset.k));S3.onPick=h=>open(h.part);
+ }},
+{s:2,t:'Facts and skills travel differently',view:'brain',req:true,
+ cap:'Knowing the word "artery" and knowing how to sew one are different memories. Sort each example.',
+ vi:'Biết từ "artery" và biết cách khâu động mạch là hai loại trí nhớ khác nhau. Hãy phân loại từng ví dụ.',
+ run(done){
+  setSlice(85);
+  const items=[['The meaning of the word "artery"',0],['Tying a knot with surgical thread',1],['What you learned in class yesterday',0],['Riding a bicycle',1]];
+  const b=el('<div class="card"></div><p class="fb" role="status"></p>'),card=b.querySelector('.card'),fb=b.querySelector('.fb');let i=0;
+  const route=[['hippocampus','neocortex'],['motor','basal','cerebellum']];
+  const show=()=>{
+    card.innerHTML=`<p class="note">${i+1} of ${items.length}</p><b>${items[i][0]}</b><div class="opts two"><button class="opt">Fact or event</button><button class="opt">Skill</button></div>`;
+    card.querySelectorAll('.opt').forEach((o,k)=>o.onclick=()=>{
+      if(k!==items[i][1]){sfx.bad();o.classList.add('no');fb.className='fb bad';fb.textContent=k?'Can you put it into words? Then try again.':'Is it something your body does? Try again.';return;}
+      sfx.good();S3.hi=route[k];setSlice(k?70:85);fb.className='fb good';
+      fb.textContent=k?'Skill: motor cortex, basal ganglia and cerebellum work together.':'Fact or event: the hippocampus first, then the neocortex over time.';
+      if(++i<items.length)show();else{card.innerHTML='<b>Two main routes</b><p>Facts and events lean on the hippocampus and neocortex. Skills lean on the motor cortex, basal ganglia and cerebellum. Real tasks, like surgery, use both.</p>';done();}
+    });
+  };show();
+ }},
+{s:3,t:'1. A new memory is fragile',view:'brain',req:true,
+ cap:'New facts first fire {temporary} {neuron} networks linked through the {hippocampus}. At this stage they are easy to lose.',
+ vi:'Kiến thức mới trước hết kích hoạt các mạng nơ-ron tạm thời liên kết qua hồi hải mã. Lúc này rất dễ quên.',
+ run(done){
+  setSlice(80);S3.hi=['hippocampus'];
+  const b=el('<button class="btn main">Learn a new word: “artery”</button><p class="fb" role="status"></p>');
+  const go=()=>{netOn=true;setStrength(.1);b.querySelector('.fb').textContent='Thin yellow links appear: a new, weak pathway.';done();};
+  b.querySelector('button').onclick=e=>{sfx.pop();e.target.disabled=true;go();};
+ }},
+{s:3,t:'2. Rest and sleep',view:'brain',req:true,cp:true,
+ cap:'Memories then {gradually} move into long-term {storage} in the {neocortex}, especially between study sessions and during sleep. This is called {consolidation}.',
+ vi:'Sau đó ký ức dần chuyển vào kho lưu trữ dài hạn ở vỏ não mới, nhất là giữa các buổi học và khi ngủ. Đó là quá trình củng cố.',
+ run(done){
+  setSlice(80);netOn=true;setStrength(.1);S3.hi=['hippocampus'];
+  const b=el('<div class="chips"><button class="chip sel">☀ Study</button><button class="chip">☾ Sleep</button></div><p class="fb" role="status">Switch to sleep and watch the signals.</p>'),[d,n]=b.querySelectorAll('button');
+  const q=document.createElement('div');$('act').appendChild(q);let asked=false;
+  const set=night=>{replay=night;$('stage').classList.toggle('night',night);d.classList.toggle('sel',!night);n.classList.toggle('sel',night);S3.hi=night?['hippocampus','neocortex']:['hippocampus'];
+    if(night){sfx.night();setStrength(.55);b.querySelector('.fb').textContent='The brain replays the day. Links to the neocortex grow stronger.';
+      if(!asked){asked=true;q.appendChild(checkpoint('CP1',done));}}};
+  d.onclick=()=>set(false);n.onclick=()=>set(true);
+ }},
+{s:3,t:'3. Recall it, don\'t just reread it',view:'brain',req:true,cp:true,
+ cap:'Rereading feels easy, so it can give a false sense of {mastery}. {Active retrieval} is harder, and that effort strengthens the {pathway}.',
+ vi:'Đọc lại thì dễ nên dễ tạo cảm giác đã thành thạo. Tự nhớ lại khó hơn, và chính nỗ lực đó làm đường dẫn truyền mạnh lên.',
+ run(done){
+  setSlice(70);netOn=true;setStrength(.4);
+  const b=el('<div class="chips"><button class="chip">Reread the page</button><button class="chip">Quiz yourself</button></div><div class="card" hidden><p>Feels like I know it</p><div class="meter"><i></i></div><p>Can recall it later</p><div class="meter"><i></i></div></div><p class="note">Bars are an illustration, not measured data.</p>');
+  const tried=new Set(),q=document.createElement('div');$('act').appendChild(q);
+  b.querySelectorAll('button').forEach((c,k)=>c.onclick=()=>{
+    sfx.pop();b.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===c));b.querySelector('.card').hidden=false;
+    const [f,r]=b.querySelectorAll('.meter i');f.style.width=k?'55%':'90%';r.style.width=k?'82%':'35%';setStrength(k?.85:.4);tried.add(k);
+    if(tried.size===2&&!q.childElementCount){b.querySelector('.card').hidden=true;b.querySelector('.note').hidden=true;
+      q.appendChild(checkpoint('CP2',()=>{const n=document.createElement('button');n.className='btn';n.textContent='One more question ▸';n.onclick=()=>{q.innerHTML='';b.querySelector('.chips').hidden=true;q.appendChild(checkpoint('CP4',done));};q.appendChild(n);}));}
+  });
+ }},
+{s:3,t:'4. Mix and space your practice',view:'brain',req:true,
+ cap:'Two more habits help. {Interleaving} mixes kinds of problems, and {spaced practice} spreads reviews over days.',
+ vi:'Thêm hai thói quen hữu ích: học xen kẽ (trộn các dạng bài) và luyện tập giãn cách (chia việc ôn ra nhiều ngày).',
+ run(done){
+  setSlice(70);netOn=true;setStrength(.6);
+  const C={A:'#f29bb4',B:'#7fd3c3',C:'#f4c96b'},tiles=s=>[...s].map(c=>`<span class="tile" style="background:${C[c]}">${c}</span>`).join('');
+  const b=el(`<div class="tiles">${tiles('AAABBBCCC')}</div><button class="btn">Mix the deck</button><h3>Choose 3 review days</h3><div class="days">${Array.from({length:14},(_,i)=>`<button aria-pressed="false">${i+1}</button>`).join('')}</div><svg class="curve" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Illustration of memory over two weeks"><path fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><p class="fb" role="status">Pick days that are spread apart.</p>`);
+  let mixed=false,spread=false;const sel=new Set(),check=()=>{if(mixed&&spread)done();};
+  b.querySelector('.btn').onclick=e=>{sfx.pop();compact(true);mixed=true;b.querySelector('.tiles').innerHTML=tiles('ABCABCABC');e.target.disabled=true;check();};
+  const draw=()=>{let m=1,rate=.42,d='M0 8';for(let x=1;x<=14;x++){m*=1-rate;if(sel.has(x)){const gain=m<.75;d+=` L${x*300/14} ${80-m*72}`;m=1;rate*=gain?.55:.9;}d+=` L${x*300/14} ${80-m*72}`;}b.querySelector('path').setAttribute('d',d);};
+  b.querySelectorAll('.days button').forEach((c,i)=>c.onclick=()=>{
+    const day=i+1;sfx.tap();if(sel.has(day))sel.delete(day);else if(sel.size<3)sel.add(day);
+    c.classList.toggle('sel',sel.has(day));c.setAttribute('aria-pressed',sel.has(day));draw();
+    const a=[...sel].sort((x,y)=>x-y),fb=b.querySelector('.fb');spread=a.length===3&&a[1]-a[0]>=2&&a[2]-a[1]>=2;
+    fb.className='fb'+(a.length===3?(spread?' good':' bad'):'');
+    fb.textContent=a.length<3?`${a.length} of 3 days chosen`:spread?'Well spaced. You get a chance to forget a little, then rebuild.':'Too close together. That is still cramming.';
+    if(spread)setStrength(1);check();
+  });draw();
+ }}
+];
 
-      const ServerValidator = {
-        loadProgress() {
-          if (hydrateFromSessionCache()) {
-            syncViButtonUI();
-            renderDrawerConcepts();
-            renderTimeline();
-            updateProgress();
-            updateNavButtons();
-          }
-          (async () => {
-            try {
-              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
-              const getRes = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
-              const getInner = unwrapProxyResponse(await getRes.json());
-              if (getRes.ok && getInner && getInner.success !== false && getInner.data) {
-                applyRemoteExperience(getInner.data);
-                return;
-              }
-            } catch {}
-            try {
-              const bodyPayload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
-              const postRes = await fetch(API_ENDPOINT, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
-                body: JSON.stringify({ action: 'getPassageExperience', ...bodyPayload, payload: bodyPayload })
-              });
-              const postInner = unwrapProxyResponse(await postRes.json());
-              if (postRes.ok && postInner && postInner.success !== false && postInner.data) applyRemoteExperience(postInner.data);
-            } catch (err) { console.warn('Background progress sync skipped:', err.message); }
-          })();
-        },
-        saveScene(shortSceneId) {
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${shortSceneId}`, status: 'completed' };
-          return fetch(API_ENDPOINT, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-            body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload })
-          });
-        },
-        async validate(shortCheckpointId, submittedAnswer) {
-          const answer = Array.isArray(submittedAnswer) ? submittedAnswer.join(' | ') : String(submittedAnswer);
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${shortCheckpointId}`, answer };
-          const res = await fetch(API_ENDPOINT, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
-            body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload })
-          });
-          const inner = unwrapProxyResponse(await res.json());
-          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Checkpoint validation request failed.');
-          return inner.data;
-        },
-        completePassage() {
-          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
-          return fetch(API_ENDPOINT, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
-            body: JSON.stringify({ action: 'progress', ...payload, payload })
-          });
-        }
-      };
+/* ---------- review ---------- */
+const FIND=['hippocampus','neocortex','cerebellum','basal','motor'];
+const GAPS=[
+ ['New facts are first linked through the ___.','hippocampus',['hippocampus','cerebellum','artery']],
+ ['Much long-term knowledge is stored in the ___.','neocortex',['neocortex','brainstem','stitch']],
+ ['Memory becomes stable during ___.','consolidation',['consolidation','highlighting','cramming']],
+ ['The ___ helps correct timing while you practise a movement.','cerebellum',['cerebellum','hippocampus','trainee']],
+ ['Recalling an answer without looking is active ___.','retrieval',['retrieval','rereading','storage']],
+ ['Mixing different kinds of problems is called ___.','interleaving',['interleaving','cramming','consolidation']],
+ ['Spreading practice over days is ___ practice.','spaced',['spaced','massed','temporary']],
+ ['The weekly group did not study longer. They changed the ___.','schedule',['schedule','hours','teacher']]
+];
+let rev=null;
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function startReview(){
+  clearStep();step=STEPS.length;rev={find:shuffle(FIND.slice()),i:0,r1:0,r2:0,tries:0};
+  paintDots();$('title').textContent='Review time';$('count').textContent='20 points · stamp at 14';
+  $('nav').hidden=true;setView('brain');S3.labels=false;S3.hideNames=true;setSlice(70);$('names').setAttribute('aria-pressed','false');
+  say('Show what you know. First, find five parts of the brain. Then fill eight gaps.','Hãy kiểm tra lại: tìm năm phần của não, sau đó điền tám chỗ trống.');
+  findQ();
+}
+function findQ(){
+  $('act').innerHTML='';rev.tries=0;const k=rev.find[rev.i];
+  if(!S3.ok){rev.i=5;rev.r1=5;gapQ(0);return;}
+  const g=GL[PARTS[k].name.toLowerCase()];
+  const b=el(`<h3>Round 1 · ${rev.i+1} of 5</h3><div class="card"><p>Tap this part in the 3D brain:</p><b>${PARTS[k].name}</b><p class="note">${g[1]} · ${g[2]}</p></div><div class="chips">${['1','2','3','4','5'].map(n=>`<button class="chip">Highlight ${n}</button>`).join('')}</div><p class="note">The numbered buttons are a keyboard way to choose: highlight a part, then confirm.</p><button class="btn" hidden>This is it</button><p class="fb" role="status"></p>`);
+  speak(PARTS[k].name,.85);
+  const fb=b.querySelector('.fb'),ok=b.querySelector('button.btn');let kb=null;
+  const answer=p=>{
+    if(!rev||fb.dataset.done)return;
+    if(p===k){fb.dataset.done=1;if(!rev.tries)rev.r1++;sfx.good();S3.hi=[k];fb.className='fb good';fb.textContent='Found it.';
+      timer=setTimeout(()=>{S3.hi=[];if(++rev.i<5)findQ();else gapQ(0);},900);}
+    else{rev.tries++;sfx.bad();fb.className='fb bad';fb.textContent=`That is the ${PARTS[p].name.toLowerCase()}. Try again.`;}
+  };
+  S3.onPick=h=>h.part&&answer(h.part);
+  const order=shuffle(FIND.slice());
+  b.querySelectorAll('.chip').forEach((c,i)=>c.onclick=()=>{kb=order[i];S3.hi=[kb];S3.hideNames=true;ok.hidden=false;});
+  ok.onclick=()=>kb&&answer(kb);
+}
+function gapQ(i){
+  S3.onPick=null;S3.hi=[];$('act').innerHTML='';
+  if(i>=GAPS.length)return finishReview();
+  const [s,a,o]=GAPS[i],b=el(`<h3>Round 2 · ${i+1} of ${GAPS.length}</h3><div class="card"><p>${s.replace('___','<span class="gap">&nbsp;</span>')}</p></div><div class="chips">${shuffle(o.slice()).map(x=>`<button class="chip">${x}</button>`).join('')}</div><p class="fb" role="status"></p>`);
+  let tries=0;
+  b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    if(c.textContent===a){const g=b.querySelector('.gap');g.textContent=a;g.classList.add('ok');sfx.good();if(!tries)rev.r2++;b.querySelectorAll('.chip').forEach(x=>x.disabled=true);timer=setTimeout(()=>gapQ(i+1),900);}
+    else{tries++;c.classList.add('no');c.disabled=true;sfx.bad();b.querySelector('.fb').className='fb bad';b.querySelector('.fb').textContent='Not that one. Read the sentence again.';}
+  });
+}
+function finishReview(){
+  const tenths=rev.r1*8+rev.r2*20,score=tenths/10,stamp=tenths>=140,stars=score>=17?3:score>=12?2:1;
+  sfx.star();complete(score,stamp);S3.hideNames=false;S3.labels=true;$('names').setAttribute('aria-pressed','true');
+  $('title').textContent=stamp?'Stamp earned!':'Nearly there';$('count').textContent='';
+  say(stamp?'You can explain why spreading practice out helps memories last.':'Look at the four scenes again, then retry the review for your stamp.',stamp?'Bạn đã giải thích được vì sao giãn cách giúp nhớ lâu.':'Xem lại bốn cảnh rồi làm lại phần ôn tập để nhận dấu.');
+  $('act').innerHTML='';
+  const b=el(`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3-stars)}</span></div><p style="text-align:center"><b>Review score: ${score} / 20</b><br>${stamp?'🏅 Stamp earned':'You need 14 points for a stamp.'}</p><div class="chips" style="justify-content:center"><button class="btn main" data-a="rev">Try the review again</button><button class="btn" data-a="all">Start the lesson again</button>${PREVIEW?'':'<a class="btn" href="/" target="_top">Back to library</a>'}</div>`);
+  b.querySelector('[data-a=rev]').onclick=startReview;
+  b.querySelector('[data-a=all]').onclick=()=>{picked.clear();guess=null;setSplit(false);go(0);};
+}
 
-      /* 3. EDU01 CONCEPTS & CHECKPOINTS (ZERO ANSWER KEYS) */
-      const CONCEPTS = {
-        hippocampus: {
-          id: 'EDU01-1', word: 'Hippocampus', pos: 'n.',
-          en: 'A brain structure important for forming and organizing new memories.',
-          vi: 'Hồi hải mã, cấu trúc não quan trọng trong việc hình thành và tổ chức ký ức mới.',
-          ex: '"New facts first fire temporary neuron networks in the hippocampus."'
-        },
-        neocortex: {
-          id: 'EDU01-2', word: 'Neocortex', pos: 'n.',
-          en: 'The outer part of the brain involved in higher-level functions, including memory and thinking.',
-          vi: 'Vỏ não mới, vùng não tham gia vào các chức năng nhận thức cấp cao, bao gồm trí nhớ và tư duy.',
-          ex: '"Gradually move into long-term storage in the neocortex."'
-        },
-        'active retrieval': {
-          id: 'EDU01-3', word: 'Active retrieval', pos: 'n.',
-          en: 'The process of deliberately recalling information from memory without immediately looking at the answer.',
-          vi: 'Chủ động truy xuất thông tin, quá trình tự nhớ lại kiến thức mà không nhìn ngay vào đáp án.',
-          ex: '"Quizzing yourself forces active retrieval."'
-        },
-        'false sense of mastery': {
-          id: 'EDU01-4', word: 'False sense of mastery', pos: 'n.',
-          en: 'The mistaken belief that one understands or remembers something well because it looks familiar.',
-          vi: 'Cảm giác hiểu biết hoặc thành thạo giả tạo do nội dung trở nên quen thuộc khi đọc lại.',
-          ex: '"Which creates a false sense of mastery because the answers sit right in front of them."'
-        },
-        interleaving: {
-          id: 'EDU01-5', word: 'Interleaving', pos: 'n.',
-          en: 'A learning strategy that mixes different topics or types of problems during practice.',
-          vi: 'Học xen kẽ, chiến lược kết hợp nhiều chủ đề hoặc dạng bài trong cùng quá trình luyện tập.',
-          ex: '"Mix multiple topics together instead of drilling just one."'
-        },
-        'spaced practice': {
-          id: 'EDU01-6', word: 'Spaced practice', pos: 'n.',
-          en: 'A learning strategy that distributes practice over time instead of concentrating it in one session.',
-          vi: 'Luyện tập giãn cách, chiến lược phân bổ thời gian ôn tập thành nhiều buổi thay vì học dồn.',
-          ex: '"Spread their practice across four weeks instead of one single day."'
-        }
-      };
+/* ---------- navigation ---------- */
+let step=0,cleanup=null,timer=0,reached=0,stepDone=false;
+function clearStep(){
+  compact(false);
+  clearTimeout(timer);if(cleanup)cleanup();cleanup=null;$('act').innerHTML='';$('mid').scrollTop=0;hideTip();
+  S3.onPick=null;S3.sel=null;S3.hi=[];S3.hideNames=false;replay=false;netOn=false;rev=null;$('stage').classList.remove('night');$('nav').hidden=false;
+}
+function ready(){stepDone=true;$('next').disabled=false;$('skip').hidden=true;}
+function go(i){
+  clearStep();step=i;reached=Math.max(reached,i);const s=STEPS[i];stepDone=!s.req;
+  S3.labels=$('names').getAttribute('aria-pressed')==='true';
+  setView(s.view);if(S3.ok&&s.view==='brain')setSlice(0);
+  $('crumb').textContent=`EDU01 · Scene ${s.s+1} of 4 · ${SCENES[s.s]}`;$('count').textContent=`${i+1}/${STEPS.length}`;
+  $('title').textContent=s.t;$('hint').textContent=S3.ok?(s.hint||''):'';
+  say(s.cap,s.vi);
+  $('back').disabled=i===0;$('next').disabled=!stepDone;$('skip').hidden=stepDone||!!s.cp;
+  $('next').textContent=i===STEPS.length-1?'Start the review':'Next';
+  if(s.run)s.run(ready);
+  paintDots();
+}
+function paintDots(){
+  const cur=step>=STEPS.length?4:STEPS[step].s;
+  [...$('dots').children].forEach((d,k)=>{const first=k<4?STEPS.findIndex(s=>s.s===k):STEPS.length;d.className=k===cur?'cur':(first<=reached&&k<cur||k<4&&doneScenes.has('S'+(k+1)))?'done':'';d.disabled=!(first<=reached||k<4&&doneScenes.has('S'+(k+1)));});
+}
+function advance(){
+  sfx.tap();
+  if(step===STEPS.length-1){saveScene('S4');reached=STEPS.length;startReview();return;}
+  if(STEPS[step+1].s!==STEPS[step].s)saveScene('S'+(STEPS[step].s+1));
+  go(step+1);
+}
+$('next').onclick=advance;
+$('skip').onclick=advance;
+$('back').onclick=()=>{sfx.tap();if(step>0)go(step-1);};
 
-      const SLIDES = [
-        { id: 'S1', order: 1, title: 'Two Groups of Surgeons, One Brain Secret' },
-        { id: 'S2', order: 2, title: 'Why Failing a Quiz Beats Rereading' },
-        { id: 'S3', order: 3, title: 'Mix Up Your Practice' },
-        { id: 'S4', order: 4, title: "Space It Out, Don't Cram" }
-      ];
+/* ---------- controls ---------- */
+const toggle=(id,fn)=>$(id).onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on);};
+toggle('bVi',on=>{showVi=on;$('capVi').hidden=!on||!$('capVi').textContent;});
+toggle('bSay',on=>{readAloud=on;if(on)speak($('capEn').textContent);else try{speechSynthesis.cancel();}catch(e){}});
+toggle('bSnd',on=>{soundOn=on;});
+toggle('bWords',on=>{$('words').hidden=!on;});
+toggle('names',on=>{S3.labels=on;});
+$('words').innerHTML=Object.entries(GL).map(([k,g])=>`<div><button data-w="${k}" aria-label="Say ${g[0]}">🔊 ${g[0]}</button> <i>${g[1]}</i><br>${g[3]}<br><span lang="vi">${g[2]}</span></div>`).join('');
+$('words').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)speak(GL[b.dataset.w][0],.8);});
+$('slice').oninput=e=>setSlice(+e.target.value);
+$('zin').onclick=()=>S3.zoom=Math.max(.6,S3.zoom*.87);
+$('zout').onclick=()=>S3.zoom=Math.min(1.7,S3.zoom*1.15);
+$('reset').onclick=()=>setView(S3.view);
 
-      const CHECKPOINTS = [
-        {
-          id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ',
-          question: 'When does the brain transfer much of our new learning from temporary storage into long-term neocortex memory?',
-          options: [
-            { key: 'A', label: 'A. Only while highlighting a textbook' },
-            { key: 'B', label: 'B. Between study sessions, especially during rest and sleep' },
-            { key: 'C', label: 'C. Exclusively during the first five minutes of class' },
-            { key: 'D', label: 'D. Only when studying for eight hours nonstop' }
-          ]
-        },
-        {
-          id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ',
-          question: 'Why can rereading and highlighting mislead students before a test?',
-          options: [
-            { key: 'A', label: 'A. They erase neurons in the hippocampus' },
-            { key: 'B', label: 'B. Seeing answers right on the page creates a false feeling of competence without testing recall' },
-            { key: 'C', label: 'C. They prevent students from reading key definitions' },
-            { key: 'D', label: 'D. They take longer than spacing study across four weeks' }
-          ]
-        },
-        {
-          id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ',
-          question: 'What single change made one group of surgical trainees outperform the other a month later?',
-          options: [
-            { key: 'A', label: 'A. Studying twice as many total hours' },
-            { key: 'B', label: 'B. Watching videos without touching surgical tools' },
-            { key: 'C', label: 'C. Spreading the same training time over four weeks instead of cramming it into one day' },
-            { key: 'D', label: 'D. Memorizing only one topic for an entire month' }
-          ]
-        },
-        {
-          id: 'CP4', afterSceneId: 'S4', order: 4, type: 'MCQ',
-          question: 'Why does getting better sometimes mean failing first?—how does missing a self-quiz question strengthen long-term learning?',
-          options: [
-            { key: 'A', label: "A. Mistakes prove a topic isn't worth storing in the neocortex" },
-            { key: 'B', label: 'B. Struggling to recall activates related knowledge networks, helping the brain integrate the right answer more deeply when revealed' },
-            { key: 'C', label: 'C. Wrong answers let you return to passive rereading right away' },
-            { key: 'D', label: 'D. Failing works only if you cram everything the night before an exam' }
-          ]
-        }
-      ];
-
-      /* 4. APPLICATION STATE */
-      const state = {
-        currentIndex: 0,
-        completedScenes: new Set(),
-        passedCheckpoints: new Set(),
-        showVietnamese: false,
-        drawerOpen: false,
-        activePopoverKey: null,
-
-        s1Phase: 'sleep',      // 'study' | 'sleep'
-        s2Mode: 'quiz',        // 'reread' | 'quiz'
-        s3Mode: 'interleaved', // 'blocked' | 'interleaved'
-        s4Mode: 'spaced',      // 'cram' | 'spaced'
-
-        activeCheckpoint: null,
-        selectedAnswer: null,
-        reorderList: []
-      };
-
-      const dom = {
-        overallProgressFill: document.getElementById('overallProgressFill'),
-        overallProgressText: document.getElementById('overallProgressText'),
-        toggleSoundBtn: document.getElementById('toggleSoundBtn'),
-        toggleViBtn: document.getElementById('toggleViBtn'),
-        toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
-        presentationStage: document.getElementById('presentationStage'),
-        drawerBackdrop: document.getElementById('drawerBackdrop'),
-        explorationDrawer: document.getElementById('explorationDrawer'),
-        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
-        drawerConceptList: document.getElementById('drawerConceptList'),
-        conceptPopover: document.getElementById('conceptPopover'),
-        popoverId: document.getElementById('popoverId'),
-        popoverWord: document.getElementById('popoverWord'),
-        popoverPos: document.getElementById('popoverPos'),
-        popoverEn: document.getElementById('popoverEn'),
-        popoverVi: document.getElementById('popoverVi'),
-        popoverEx: document.getElementById('popoverEx'),
-        closePopoverBtn: document.getElementById('closePopoverBtn'),
-        slideTimeline: document.getElementById('slideTimeline'),
-        prevSlideBtn: document.getElementById('prevSlideBtn'),
-        nextSlideBtn: document.getElementById('nextSlideBtn'),
-        checkpointBackdrop: document.getElementById('checkpointBackdrop'),
-        checkpointBadge: document.getElementById('checkpointBadge'),
-        checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
-        checkpointQuestion: document.getElementById('checkpointQuestion'),
-        checkpointInputArea: document.getElementById('checkpointInputArea'),
-        checkpointFeedback: document.getElementById('checkpointFeedback'),
-        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'),
-        submitCheckpointBtn: document.getElementById('submitCheckpointBtn'),
-        continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
-      };
-
-      /* 5. INLINE CONCEPTS & POPOVER */
-      function term(key, label) {
-        return `<button type="button" class="concept-term" data-concept="${key.replace(/"/g, '&quot;')}">${label || key}</button>`;
-      }
-      function syncViButtonUI() {
-        dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese));
-        dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off';
-        dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese);
-        dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese);
-      }
-      function openConceptPopover(key, anchorEl) {
-        const data = CONCEPTS[key];
-        if (!data) return;
-        state.activePopoverKey = key;
-        SoundEngine.playClick(620);
-        dom.popoverId.textContent = data.id;
-        dom.popoverWord.textContent = data.word;
-        dom.popoverPos.textContent = data.pos;
-        dom.popoverEn.textContent = data.en;
-        dom.popoverEx.textContent = data.ex;
-        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); }
-        else { dom.popoverVi.classList.add('hidden'); }
-        dom.conceptPopover.classList.remove('hidden');
-        const rect = anchorEl.getBoundingClientRect();
-        const popW = dom.conceptPopover.offsetWidth || 300;
-        const popH = dom.conceptPopover.offsetHeight || 160;
-        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
-        let top = rect.bottom + 8;
-        if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
-        dom.conceptPopover.style.left = `${left}px`;
-        dom.conceptPopover.style.top = `${top}px`;
-      }
-      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
-      function renderDrawerConcepts() {
-        dom.drawerConceptList.innerHTML = '';
-        Object.values(CONCEPTS).forEach(c => {
-          const li = document.createElement('li');
-          li.className = 'py-3 first:pt-0 last:pb-0';
-          li.innerHTML = `
-            <div class="flex flex-wrap items-baseline gap-2 mb-1">
-              <span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span>
-              <span class="font-bold text-amber-300 text-sm">${c.word}</span>
-              <span class="text-xs text-sky-300">${c.pos}</span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>
-            ${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}
-            <p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>
-          `;
-          dom.drawerConceptList.appendChild(li);
-        });
-      }
-
-      /* 6. PROGRESSION HELPERS */
-      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
-      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
-      function canNavigateTo(targetIdx) {
-        if (targetIdx <= state.currentIndex) return true;
-        for (let i = 0; i < targetIdx; i++) {
-          const sc = SLIDES[i];
-          if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false;
-        }
-        return true;
-      }
-      function updateProgress() {
-        const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100));
-        dom.overallProgressFill.style.width = `${pct}%`;
-        dom.overallProgressText.textContent = `${pct}%`;
-      }
-      function notifyLessonCompleted() {
-        ServerValidator.completePassage().catch(err => console.warn('Background completion sync failed:', err));
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin);
-        }
-      }
-
-      /* 7. FOUR BESPOKE LEARNING-SCIENCE SCENES */
-      function renderSlide(animate = true) {
-        closeConceptPopover();
-        const slide = SLIDES[state.currentIndex];
-        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
-        if (slide.id === 'S1') renderScene1();
-        else if (slide.id === 'S2') renderScene2();
-        else if (slide.id === 'S3') renderScene3();
-        else if (slide.id === 'S4') renderScene4();
-
-        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => {
-          btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); });
-        });
-        renderTimeline();
-        updateProgress();
-        updateNavButtons();
-      }
-
-      /* SCENE 1: HIPPOCAMPUS -> NEOCORTEX CONSOLIDATION */
-      function renderScene1() {
-        const isSleep = state.s1Phase === 'sleep';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-sky-400 mb-0.5">Scene 1 of 4 · 2006 Surgical Trainee Study</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Two Groups of Surgeons, One Brain Secret</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                In a 2006 study, two groups of trainee surgeons spent the exact same total hours learning to stitch arteries—yet a month later, one group performed far better. New facts first fire temporary neuron networks in the ${term('hippocampus')}, then gradually move into long-term storage in the ${term('neocortex')}, especially between study sessions and during sleep.
-              </p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-sky-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Inspect Brain Memory Transfer</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s1StudyBtn" type="button"
-                  class="${!isSleep ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  1 · During Study
-                </button>
-                <button id="s1SleepBtn" type="button"
-                  class="${isSleep ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  2 · Rest &amp; Sleep
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 236" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Brain diagram showing temporary memory in the hippocampus transferring to long-term storage in the neocortex">
-              <rect x="20" y="10" width="800" height="216" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-
-              <!-- Stylized Brain Silhouette (Left) -->
-              <g transform="translate(80, 24)">
-                <path d="M 85 150 C 40 150, 20 115, 25 80 C 30 38, 72 14, 130 14 C 195 14, 242 46, 245 92 C 248 134, 210 156, 165 152 L 155 178 L 125 178 L 122 152 Z"
-                  fill="rgba(56,189,248,0.08)" stroke="${isSleep ? '#38bdf8' : '#64748b'}" stroke-width="2.5" />
-                <!-- Outer Neocortex Ribbon -->
-                <path d="M 48 82 C 52 46, 86 28, 132 28 C 182 28, 220 52, 224 90"
-                  fill="none" stroke="${isSleep ? '#34d399' : '#475569'}" stroke-width="8" stroke-linecap="round" opacity="0.8" />
-                <!-- Inner Hippocampus -->
-                <ellipse cx="132" cy="108" rx="34" ry="18" fill="${!isSleep ? 'rgba(245,185,66,0.35)' : 'rgba(245,185,66,0.15)'}" stroke="#f5b942" stroke-width="2" class="${!isSleep ? 'anim-neuron' : ''}" />
-                <text x="132" y="112" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">HIPPOCAMPUS</text>
-                <text x="132" y="47" text-anchor="middle" fill="${isSleep ? '#6ee7b7' : '#94a3b8'}" font-size="10.5" font-weight="800">NEOCORTEX</text>
-
-                <!-- Transfer Pathways -->
-                ${isSleep ? `
-                  <path d="M 112 92 Q 86 68 78 52" fill="none" stroke="#34d399" stroke-width="2.5" class="anim-synapse" />
-                  <path d="M 132 90 L 132 54" fill="none" stroke="#34d399" stroke-width="2.5" class="anim-synapse" />
-                  <path d="M 152 92 Q 182 68 192 54" fill="none" stroke="#34d399" stroke-width="2.5" class="anim-synapse" />
-                ` : ''}
-              </g>
-
-              <!-- Right Info Panel -->
-              <rect x="390" y="34" width="398" height="168" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isSleep ? '#34d399' : '#f5b942'}" stroke-width="1.4" />
-              <text x="414" y="62" fill="${isSleep ? '#6ee7b7' : '#fde68a'}" font-size="12" font-weight="800">
-                ${isSleep ? 'OFFLINE CONSOLIDATION (REST & SLEEP)' : 'TEMPORARY ENCODING (DURING STUDY)'}
-              </text>
-              <text x="414" y="88" fill="#e2e8f0" font-size="11">
-                ${isSleep ? '• Hippocampus replays new artery-stitching patterns overnight.' : '• New surgical steps fire temporary networks in the hippocampus.'}
-              </text>
-              <text x="414" y="110" fill="#e2e8f0" font-size="11">
-                ${isSleep ? '• Connections migrate into durable neocortex storage.' : '• Temporary storage has limited space and fades quickly without rest.'}
-              </text>
-              <rect x="414" y="132" width="350" height="48" rx="10" fill="rgba(255,255,255,0.05)" />
-              <text x="430" y="152" fill="#7dd3fc" font-size="10.5" font-weight="800">2006 SURGICAL STUDY RESULT (1 MONTH LATER)</text>
-              <text x="430" y="170" fill="#cbd5e1" font-size="10.5">Same total hours → Spaced + Rested group performed FAR better.</text>
-            </svg>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400">
-              <div class="text-[10px] font-bold uppercase text-amber-300">Temporary Hub</div>
-              <p class="text-xs text-slate-300">The ${term('hippocampus')} captures fragile, temporary networks while you practice.</p>
-            </div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
-              <div class="text-[10px] font-bold uppercase text-emerald-300">Long-Term Vault</div>
-              <p class="text-xs text-slate-300">During rest and sleep, memories consolidate into the ${term('neocortex')} for lasting mastery.</p>
-            </div>
-          </div>
-        `;
-        document.getElementById('s1StudyBtn').addEventListener('click', () => { state.s1Phase = 'study'; SoundEngine.playClick(460); renderSlide(false); });
-        document.getElementById('s1SleepBtn').addEventListener('click', () => { state.s1Phase = 'sleep'; SoundEngine.playClick(620); renderSlide(false); });
-      }
-
-      /* SCENE 2: WHY FAILING A QUIZ BEATS REREADING */
-      function renderScene2() {
-        const isQuiz = state.s2Mode === 'quiz';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 2 of 4 · Retrieval Practice</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Why Failing a Quiz Beats Rereading</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                Many students reread textbooks or highlight notes, which creates a ${term('false sense of mastery')} because the answers sit right in front of them. Quizzing yourself forces ${term('active retrieval')}, updating and strengthening memory pathways—even guessing wrong activates related knowledge so the right answer wires in deeply.
-              </p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compare Study Habits</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s2RereadBtn" type="button"
-                  class="${!isQuiz ? 'px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Passive Rereading
-                </button>
-                <button id="s2QuizBtn" type="button"
-                  class="${isQuiz ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Self-Quiz (Retrieval)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 232" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Comparison between passive rereading and active retrieval self-quizzing">
-              <rect x="20" y="10" width="800" height="212" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-
-              ${!isQuiz ? `
-                <!-- Passive Rereading View -->
-                <rect x="52" y="34" width="330" height="164" rx="12" fill="rgba(251,113,133,0.08)" stroke="#fb7185" stroke-width="1.4" />
-                <text x="72" y="60" fill="#fda4af" font-size="11.5" font-weight="800">OPEN TEXTBOOK (ANSWERS VISIBLE)</text>
-                <rect x="72" y="76" width="290" height="18" rx="4" fill="rgba(250,204,21,0.28)" />
-                <text x="80" y="89" fill="#fef08a" font-size="10.5">Highlighted line: "Looks familiar! I know this."</text>
-                <rect x="72" y="104" width="290" height="18" rx="4" fill="rgba(250,204,21,0.22)" />
-                <text x="80" y="117" fill="#cbd5e1" font-size="10.5">Brain effort: MINIMAL (no recall required)</text>
-                <text x="72" y="162" fill="#fda4af" font-size="11" font-weight="700">Result: False sense of mastery → blanks on exam!</text>
-
-                <rect x="420" y="34" width="368" height="164" rx="12" fill="rgba(8,12,24,0.88)" stroke="rgba(148,163,184,0.25)" />
-                <text x="444" y="62" fill="#94a3b8" font-size="11" font-weight="800">NEURAL PATHWAY STRENGTH</text>
-                <line x1="444" y1="115" x2="760" y2="115" stroke="#475569" stroke-width="2" stroke-dasharray="6 6" />
-                <text x="602" y="146" text-anchor="middle" fill="#94a3b8" font-size="10.5">Weak, untested connection</text>
-              ` : `
-                <!-- Active Retrieval & Productive Struggle View -->
-                <rect x="52" y="34" width="330" height="164" rx="12" fill="rgba(52,211,153,0.09)" stroke="#34d399" stroke-width="1.4" />
-                <text x="72" y="60" fill="#6ee7b7" font-size="11.5" font-weight="800">SELF-QUIZ (BOOK CLOSED)</text>
-                <text x="72" y="86" fill="#f8fafc" font-size="10.5" font-weight="600">Step 1: Try to recall without peeking.</text>
-                <text x="72" y="110" fill="#fde68a" font-size="10.5">Step 2: Guess wrong? Related clues light up!</text>
-                <text x="72" y="134" fill="#7dd3fc" font-size="10.5">Step 3: Check answer → wires in deeply.</text>
-                <text x="72" y="168" fill="#6ee7b7" font-size="11" font-weight="800">Result: Strong, durable exam recall!</text>
-
-                <rect x="420" y="34" width="368" height="164" rx="12" fill="rgba(8,12,24,0.88)" stroke="#34d399" stroke-width="1.4" />
-                <text x="444" y="62" fill="#6ee7b7" font-size="11" font-weight="800">ACTIVATED KNOWLEDGE NETWORK</text>
-                <circle cx="485" cy="122" r="14" fill="rgba(245,185,66,0.25)" stroke="#f5b942" stroke-width="2" class="anim-neuron" />
-                <circle cx="604" cy="96" r="14" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2" class="anim-neuron" />
-                <circle cx="604" cy="150" r="14" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2" class="anim-neuron" />
-                <circle cx="725" cy="122" r="16" fill="rgba(52,211,153,0.3)" stroke="#34d399" stroke-width="2.5" class="anim-neuron" />
-                <line x1="499" y1="117" x2="590" y2="98" stroke="#34d399" stroke-width="3" class="anim-synapse" />
-                <line x1="499" y1="127" x2="590" y2="148" stroke="#34d399" stroke-width="3" class="anim-synapse" />
-                <line x1="618" y1="98" x2="709" y2="117" stroke="#34d399" stroke-width="3" class="anim-synapse" />
-                <line x1="618" y1="148" x2="709" y2="127" stroke="#34d399" stroke-width="3" class="anim-synapse" />
-                <text x="485" y="152" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="700">TRY</text>
-                <text x="725" y="154" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">LOCKED IN</text>
-              `}
-            </svg>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400">
-              <div class="text-[10px] font-bold uppercase text-rose-300">The Illusion</div>
-              <p class="text-xs text-slate-300">Rereading creates a ${term('false sense of mastery')} because recognizing text feels like knowing it.</p>
-            </div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
-              <div class="text-[10px] font-bold uppercase text-emerald-300">Why Struggle Works</div>
-              <p class="text-xs text-slate-300">${term('active retrieval', 'Active retrieval')}—even when you guess wrong first—primes the brain to wire in the right answer.</p>
-            </div>
-          </div>
-        `;
-        document.getElementById('s2RereadBtn').addEventListener('click', () => { state.s2Mode = 'reread'; SoundEngine.playClick(400); renderSlide(false); });
-        document.getElementById('s2QuizBtn').addEventListener('click', () => { state.s2Mode = 'quiz'; SoundEngine.playClick(640); renderSlide(false); });
-      }
-
-      /* SCENE 3: MIX UP YOUR PRACTICE (INTERLEAVING) */
-      function renderScene3() {
-        const isInterleaved = state.s3Mode === 'interleaved';
-        const sequence = isInterleaved
-          ? ['A', 'B', 'C', 'B', 'A', 'C', 'C', 'A', 'B']
-          : ['A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C'];
-        const colors = {
-          A: { bg: 'rgba(56,189,248,0.2)', border: '#38bdf8', text: '#bae6fd' },
-          B: { bg: 'rgba(245,185,66,0.2)', border: '#f5b942', text: '#fde68a' },
-          C: { bg: 'rgba(52,211,153,0.2)', border: '#34d399', text: '#a7f3d0' }
-        };
-
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 3 of 4 · Smart Practice Order</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Mix Up Your Practice</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                When reviewing flashcards or problem sets, mix multiple topics together instead of drilling just one—a habit called ${term('interleaving')}. Switching topics makes you briefly forget and retrieve each idea again while sharpening your eye for how similar concepts differ.
-              </p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Compare Practice Sequence</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s3BlockedBtn" type="button"
-                  class="${!isInterleaved ? 'px-3 py-2 rounded-xl bg-slate-200 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Blocked (AAA·BBB·CCC)
-                </button>
-                <button id="s3InterBtn" type="button"
-                  class="${isInterleaved ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Interleaved (A·B·C·B…)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Comparison of blocked drilling versus interleaved practice across topics A, B, and C">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <text x="52" y="42" fill="${isInterleaved ? '#6ee7b7' : '#cbd5e1'}" font-size="11.5" font-weight="800">
-                ${isInterleaved ? 'INTERLEAVING: MIXED TOPICS FORCE FRESH RETRIEVAL & COMPARISON' : 'BLOCKED PRACTICE: AUTOPILOT REPETITION ON ONE TOPIC AT A TIME'}
-              </text>
-
-              ${sequence.map((item, idx) => {
-                const bx = 54 + idx * 82;
-                const c = colors[item];
-                return `
-                  <rect x="${bx}" y="66" width="68" height="62" rx="12" fill="${c.bg}" stroke="${c.border}" stroke-width="2" />
-                  <text x="${bx + 34}" y="103" text-anchor="middle" fill="${c.text}" font-size="20" font-weight="800">${item}</text>
-                `;
-              }).join('')}
-
-              <rect x="54" y="148" width="726" height="48" rx="12" fill="rgba(8,12,24,0.9)" stroke="${isInterleaved ? '#34d399' : '#64748b'}" stroke-width="1.2" />
-              <text x="74" y="169" fill="${isInterleaved ? '#6ee7b7' : '#cbd5e1'}" font-size="11" font-weight="800">
-                ${isInterleaved ? 'Why it feels harder—and works better:' : 'Why it feels easy—and fades faster:'}
-              </text>
-              <text x="74" y="185" fill="#e2e8f0" font-size="10.5">
-                ${isInterleaved
-                  ? 'Every switch forces your brain to choose the right strategy and notice subtle differences between A, B, and C.'
-                  : 'By card 2 and 3, you repeat the same rule on autopilot without practicing how to tell topics apart.'}
-              </text>
-            </svg>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400">
-              <div class="text-[10px] font-bold uppercase text-sky-300">Brief Forgetting Helps</div>
-              <p class="text-xs text-slate-300">Switching topics lets you briefly forget and re-retrieve each idea, strengthening memory.</p>
-            </div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
-              <div class="text-[10px] font-bold uppercase text-emerald-300">Sharper Discrimination</div>
-              <p class="text-xs text-slate-300">${term('interleaving', 'Interleaving')} trains you to spot how similar concepts differ on real tests.</p>
-            </div>
-          </div>
-        `;
-        document.getElementById('s3BlockedBtn').addEventListener('click', () => { state.s3Mode = 'blocked'; SoundEngine.playClick(420); renderSlide(false); });
-        document.getElementById('s3InterBtn').addEventListener('click', () => { state.s3Mode = 'interleaved'; SoundEngine.playClick(620); renderSlide(false); });
-      }
-
-      /* SCENE 4: SPACE IT OUT, DON'T CRAM */
-      function renderScene4() {
-        const isSpaced = state.s4Mode === 'spaced';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 4 of 4 · The 4-Week Advantage</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Space It Out, Don't Cram</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">
-                Cramming the night before an exam keeps facts fresh only briefly. Using ${term('spaced practice')}, the winning surgical trainees simply spread their practice across four weeks instead of one single day, giving their sleeping brains offline time to lock the skill in.
-              </p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Compare Schedules (Same Total Hours)</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s4CramBtn" type="button"
-                  class="${!isSpaced ? 'px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Cram (1 Single Day)
-                </button>
-                <button id="s4SpacedBtn" type="button"
-                  class="${isSpaced ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">
-                  Spaced (4 Weeks)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 232" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Retention chart comparing 1-day cramming versus 4-week spaced practice">
-              <rect x="20" y="10" width="800" height="212" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-
-              <!-- Axes -->
-              <line x1="80" y1="176" x2="770" y2="176" stroke="rgba(148,163,184,0.4)" stroke-width="2" />
-              <line x1="80" y1="38" x2="80" y2="176" stroke="rgba(148,163,184,0.4)" stroke-width="2" />
-              <text x="68" y="48" text-anchor="end" fill="#94a3b8" font-size="10">100%</text>
-              <text x="68" y="176" text-anchor="end" fill="#94a3b8" font-size="10">0%</text>
-              <text x="115" y="196" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Week 1</text>
-              <text x="295" y="196" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Week 2</text>
-              <text x="475" y="196" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Week 3</text>
-              <text x="655" y="196" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">Week 4</text>
-              <text x="760" y="196" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">1 Month Test</text>
-
-              <!-- Ghost Cramming Curve -->
-              <path d="M 90 170 L 120 48 Q 210 148 755 164" fill="none" stroke="${!isSpaced ? '#fb7185' : 'rgba(251,113,133,0.28)'}" stroke-width="${!isSpaced ? 4.5 : 2}" stroke-dasharray="${!isSpaced ? '' : '6 6'}" />
-
-              <!-- Spaced Practice Curve (4 boosts + sleep consolidation) -->
-              <path d="M 90 170 L 120 56 Q 190 94 295 52 Q 375 74 475 48 Q 555 62 655 46 L 755 56"
-                fill="none" stroke="${isSpaced ? '#34d399' : 'rgba(52,211,153,0.28)'}" stroke-width="${isSpaced ? 4.5 : 2}" stroke-dasharray="${isSpaced ? '' : '6 6'}" />
-
-              <!-- End Score Badge -->
-              <rect x="520" y="102" width="256" height="44" rx="12" fill="rgba(8,12,24,0.92)" stroke="${isSpaced ? '#34d399' : '#fb7185'}" stroke-width="1.4" />
-              <text x="648" y="121" text-anchor="middle" fill="${isSpaced ? '#6ee7b7' : '#fda4af'}" font-size="11" font-weight="800">
-                ${isSpaced ? '4-WEEK SPACED: HIGH RETENTION ✓' : '1-DAY CRAM: STEEP FORGETTING ✕'}
-              </text>
-              <text x="648" y="137" text-anchor="middle" fill="#cbd5e1" font-size="10">
-                ${isSpaced ? 'Sleep between sessions locks skills into neocortex.' : 'No sleep cycles between practice = rapid decay.'}
-              </text>
-            </svg>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400">
-              <div class="text-[10px] font-bold uppercase text-sky-300">Sleep Locks It In</div>
-              <p class="text-xs text-slate-300">${term('spaced practice', 'Spaced practice')} gives sleeping brains offline time between sessions to consolidate skills.</p>
-            </div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400">
-              <div class="text-[10px] font-bold uppercase text-emerald-300">Ready for the Practice Test</div>
-              <p class="text-xs text-slate-300">Click <strong>Finish &amp; Start Practice Test →</strong> below to test your recall!</p>
-            </div>
-          </div>
-        `;
-        document.getElementById('s4CramBtn').addEventListener('click', () => { state.s4Mode = 'cram'; SoundEngine.playClick(400); renderSlide(false); });
-        document.getElementById('s4SpacedBtn').addEventListener('click', () => { state.s4Mode = 'spaced'; SoundEngine.playClick(640); renderSlide(false); });
-      }
-
-      /* 8. TIMELINE & NAVIGATION */
-      function renderTimeline() {
-        dom.slideTimeline.innerHTML = '';
-        SLIDES.forEach((slide, idx) => {
-          const pill = document.createElement('button');
-          pill.type = 'button';
-          pill.title = `Scene ${slide.order}: ${slide.title}`;
-          pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`);
-          pill.disabled = !canNavigateTo(idx);
-          const active = idx === state.currentIndex;
-          const done = state.completedScenes.has(slide.id);
-          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
-            active ? 'bg-sky-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'
-          }`;
-          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
-          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
-          dom.slideTimeline.appendChild(pill);
-          getCheckpointsAfter(slide.id).forEach(cp => {
-            const passed = state.passedCheckpoints.has(cp.id);
-            const d = document.createElement('span');
-            d.title = passed ? `Checkpoint ${cp.order} passed` : `Checkpoint ${cp.order} after Scene ${slide.order}`;
-            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
-            dom.slideTimeline.appendChild(d);
-          });
-        });
-      }
-
-      function updateNavButtons() {
-        const isLast = state.currentIndex === SLIDES.length - 1;
-        dom.prevSlideBtn.disabled = state.currentIndex === 0;
-        dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →';
-        dom.nextSlideBtn.disabled = false;
-        dom.nextSlideBtn.className = isLast
-          ? 'px-4 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg transition'
-          : 'px-4 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-xs sm:text-sm font-bold text-slate-950 shadow-lg transition';
-      }
-
-      /* 9. SERVER-VALIDATED CHECKPOINT MODAL */
-      function openCheckpointModal(cp) {
-        state.activeCheckpoint = cp;
-        state.selectedAnswer = null;
-        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
-        dom.checkpointAttemptMeta.textContent = 'Server-validated';
-        dom.checkpointQuestion.textContent = cp.question;
-        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed';
-        dom.checkpointFeedback.textContent = '';
-        dom.submitCheckpointBtn.classList.remove('hidden');
-        dom.continueCheckpointBtn.classList.add('hidden');
-        dom.submitCheckpointBtn.disabled = true;
-
-        dom.checkpointInputArea.innerHTML = '';
-        const group = document.createElement('div');
-        group.className = 'flex flex-col gap-2';
-        group.setAttribute('role', 'radiogroup');
-        cp.options.forEach(opt => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
-          btn.textContent = opt.label;
-          btn.addEventListener('click', () => {
-            SoundEngine.playClick(560);
-            group.querySelectorAll('button').forEach(b => {
-              b.classList.remove('border-amber-400', 'bg-amber-400/15');
-              b.classList.add('border-white/10', 'bg-hall-elevated');
-            });
-            btn.classList.remove('border-white/10', 'bg-hall-elevated');
-            btn.classList.add('border-amber-400', 'bg-amber-400/15');
-            state.selectedAnswer = opt.key;
-            dom.submitCheckpointBtn.disabled = false;
-          });
-          group.appendChild(btn);
-        });
-        dom.checkpointInputArea.appendChild(group);
-        dom.checkpointBackdrop.classList.remove('hidden');
-        dom.checkpointBackdrop.classList.add('flex');
-      }
-
-      function closeCheckpointModal() {
-        dom.checkpointBackdrop.classList.add('hidden');
-        dom.checkpointBackdrop.classList.remove('flex');
-        state.activeCheckpoint = null;
-        renderTimeline();
-        updateProgress();
-        updateNavButtons();
-      }
-
-      async function handleSubmitCheckpoint() {
-        const cp = state.activeCheckpoint;
-        if (!cp || !state.selectedAnswer) return;
-        dom.submitCheckpointBtn.disabled = true;
-        dom.submitCheckpointBtn.textContent = 'Checking…';
-        try {
-          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
-          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
-          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
-          dom.checkpointFeedback.classList.remove('hidden');
-          if (res.passed && res.canAdvance) {
-            SoundEngine.playChime(true);
-            state.passedCheckpoints.add(cp.id);
-            saveSessionCache();
-            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
-            dom.submitCheckpointBtn.classList.add('hidden');
-            dom.continueCheckpointBtn.classList.remove('hidden');
-            updateProgress();
-            renderTimeline();
-          } else {
-            SoundEngine.playChime(false);
-            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
-            dom.submitCheckpointBtn.disabled = false;
-          }
-        } catch (err) {
-          SoundEngine.playChime(false);
-          dom.checkpointFeedback.textContent = err.message || 'Server validation failed. Please try again.';
-          dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
-          dom.checkpointFeedback.classList.remove('hidden');
-          dom.submitCheckpointBtn.disabled = false;
-        } finally {
-          dom.submitCheckpointBtn.textContent = 'Check Answer';
-        }
-      }
-
-      function handleContinueCheckpoint() {
-        SoundEngine.playClick(600);
-        const slide = SLIDES[state.currentIndex];
-        const nextPending = getNextPendingCheckpoint(slide.id);
-        if (nextPending) { openCheckpointModal(nextPending); return; }
-        closeCheckpointModal();
-        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
-        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
-      }
-
-      /* 10. AUTH GATE, OPTIMISTIC NAVIGATION & LISTENERS */
-      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
-
-      function renderAuthGate() {
-        dom.prevSlideBtn.disabled = true;
-        dom.nextSlideBtn.disabled = true;
-        dom.toggleConceptsBtn.disabled = true;
-        dom.presentationStage.innerHTML = `
-          <div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl">
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span>
-            <h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2>
-            <p class="mt-2 text-sm text-slate-300 leading-relaxed">
-              Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.
-            </p>
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a>
-              <a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a>
-            </div>
-          </div>
-        `;
-      }
-
-      function handleNext() {
-        if (!HAS_ACCOUNT) return;
-        SoundEngine.playClick(540);
-        const slide = SLIDES[state.currentIndex];
-        state.completedScenes.add(slide.id);
-        saveSessionCache();
-        ServerValidator.saveScene(slide.id).catch(err => console.warn('Background scene sync failed:', err));
-        const pendingCp = getNextPendingCheckpoint(slide.id);
-        if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; }
-        if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); }
-        else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); }
-      }
-
-      function handlePrev() {
-        if (!HAS_ACCOUNT) return;
-        if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); }
-      }
-
-      function setDrawer(open) {
-        state.drawerOpen = open;
-        dom.explorationDrawer.classList.toggle('translate-x-full', !open);
-        dom.drawerBackdrop.classList.toggle('hidden', !open);
-        dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open));
-      }
-
-      dom.nextSlideBtn.addEventListener('click', handleNext);
-      dom.prevSlideBtn.addEventListener('click', handlePrev);
-      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
-      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false));
-      dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
-      dom.toggleViBtn.addEventListener('click', () => {
-        state.showVietnamese = !state.showVietnamese;
-        SoundEngine.playClick(560);
-        syncViButtonUI(); saveSessionCache(); renderDrawerConcepts();
-        if (state.activePopoverKey) {
-          dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi;
-          dom.popoverVi.classList.toggle('hidden', !state.showVietnamese);
-        }
-      });
-      dom.toggleSoundBtn.addEventListener('click', () => {
-        const next = !SoundEngine.isEnabled();
-        SoundEngine.setEnabled(next);
-        dom.toggleSoundBtn.setAttribute('aria-pressed', String(next));
-        dom.toggleSoundBtn.textContent = next ? 'Sound: On' : 'Sound: Off';
-        dom.toggleSoundBtn.classList.toggle('border-sky-400/60', next);
-        dom.toggleSoundBtn.classList.toggle('text-sky-200', next);
-        if (next) SoundEngine.playChime(true);
-      });
-      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
-      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
-      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal);
-      dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint);
-      dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-          if (state.activeCheckpoint) closeCheckpointModal();
-          else if (state.drawerOpen) setDrawer(false);
-          else if (state.activePopoverKey) closeConceptPopover();
-          return;
-        }
-        if (!state.activeCheckpoint && !state.drawerOpen) {
-          if (e.key === 'ArrowRight') handleNext();
-          else if (e.key === 'ArrowLeft') handlePrev();
-        }
-      });
-
-      if (!HAS_ACCOUNT) { renderAuthGate(); }
-      else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
-    })();
-  </script>
+/* ---------- start ---------- */
+for(let k=0;k<5;k++){const d=document.createElement('button');d.setAttribute('aria-label',k<4?`Scene ${k+1}: ${SCENES[k]}`:'Review');d.title=k<4?SCENES[k]:'Review';
+  d.onclick=()=>{if(k<4)go(STEPS.findIndex(s=>s.s===k));else startReview();};$('dots').appendChild(d);}
+S3.ok=init3D();
+if(S3.ok){bindCanvas();setView('lab');Object.assign(S3,VIEWS.lab,{goal:null,target:VIEWS.lab.target.slice()});new ResizeObserver(resize).observe($('gl'));resize();requestAnimationFrame(frame);}
+else{$('tools').hidden=true;$('hint').textContent='3D is not available in this browser. The lesson still works.';}
+function intro(){
+  paintDots();[...$('dots').children].forEach(d=>d.disabled=true);
+  $('crumb').textContent='EDU01 · Education';$('count').textContent='About 8 minutes';$('nav').hidden=true;
+  $('title').textContent='Discover the Secrets of Learning';
+  if(!SIGNED){
+    say('Sign in to start this lesson. Only signed-in learners can answer checkpoints and save progress.','Hãy đăng nhập để bắt đầu bài học.');
+    el('<div class="chips"><a class="btn main" href="/login" target="_top">Sign in or create account</a><a class="btn" href="/" target="_top">Back to library</a></div>');return;
+  }
+  say('Two groups of {trainee|trainee} surgeons, the same hours of practice, and very different results. Why?','Hai nhóm bác sĩ tập sự, cùng số giờ luyện tập, kết quả lại rất khác. Vì sao?');
+  const b=el('<div class="card"><b>Part 1</b><p>Follow a research group and predict its result.</p></div><div class="card"><b>Part 2</b><p>Explore the brain and see how long-term memories form.</p></div><button class="btn main" style="width:100%;margin-top:12px">Start the lesson</button>');
+  b.querySelector('button').onclick=()=>{sfx.good();go(0);};
+}
+intro();
+window.__edu={go,startReview,S3,STEPS};
+</script>
 </body>
 </html>
