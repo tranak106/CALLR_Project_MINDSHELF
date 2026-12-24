@@ -94,9 +94,63 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
   .stop p{font-size:13px;line-height:1.38}.col{gap:5px}h2{font-size:22px}.viz{max-height:24vh;min-height:56px}.opt{padding:5px 10px;font-size:12.5px}.opts{gap:5px}.chip{min-height:29px}
   body.showvi .stop .viz{max-height:18vh}
 }
-@media (max-height:430px) and (orientation:landscape){
-  .col{display:block;width:100%;columns:2;column-gap:20px}.col>*{break-inside:avoid;margin:0 0 5px!important}
-  .stop p{font-size:12px;line-height:1.32}h2{font-size:19px}h1{font-size:34px}.x{font-size:44px}.viz{max-height:30vh;min-height:40px}.opt{padding:3px 9px;font-size:12px}.opts{gap:4px}.card{font-size:12px}.card b{font-size:16px}
+/* story pages */
+.col.story{width:min(1120px,100%);height:100%;max-height:640px;display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:minmax(0,1fr);gap:26px;align-items:stretch}
+.art,.txt{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}
+.art .viz{flex:1 1 0;min-height:0;max-height:none}
+.say{display:flex;gap:9px;align-items:center}
+.say>svg{flex:0 0 46px;width:46px;height:46px;animation:bob 3s ease-in-out infinite}
+.say>span{background:#eef1f8;color:#10162b;border-radius:14px 14px 14px 3px;padding:6px 12px;font-size:13.5px;font-weight:600;line-height:1.35}
+.run{display:flex;gap:10px;align-items:center}.run .chip{flex:none;min-width:92px}
+.pop{animation:pop .5s;transform-box:fill-box;transform-origin:center}
+.ring{animation:ring .35s ease-in-out 6;transform-box:fill-box;transform-origin:top center}
+@keyframes pop{40%{transform:scale(1.9);fill:#fff}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes ring{25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.month{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:12.5px;cursor:default}
+.month .ic{width:44px;height:44px}
+.month.key{cursor:pointer;border-color:var(--acc);box-shadow:0 0 12px rgba(255,207,90,.35)}
+.month.seen{background:#1d3358;border-color:var(--ok)}
+.count{width:min(1000px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-areas:'head head' 'side board';gap:10px 18px;align-items:center}
+.count .head{grid-area:head;display:flex;flex-direction:column;gap:5px}
+.side{grid-area:side;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.side small{color:var(--dim);font-size:12px}
+.clock{font:400 38px/1 "Instrument Serif",Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.board{grid-area:board;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ev{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:14px;padding:12px;background:var(--card);opacity:.38;transition:opacity .4s,transform .4s}
+.ev.on{opacity:1;border:1px solid var(--acc);transform:scale(1.02)}
+.ev .ic{flex:none}.ev b{display:block;font:400 21px/1.1 "Instrument Serif",Georgia,serif}.ev s{text-decoration:none;color:var(--acc);font-size:12.5px}
+.sum{width:min(1040px,100%);display:flex;flex-direction:column;gap:10px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.trio article{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.trio b{display:block;font:400 22px/1.15 "Instrument Serif",Georgia,serif}.trio s{display:block;text-decoration:none;color:var(--acc);font-size:12.5px}.trio span{display:block;font-size:13px;color:#d3ddf0}
+.chip.pic{display:inline-flex;align-items:center;gap:6px}.card.row{display:flex;align-items:center;gap:8px;padding:3px 10px}
+#gate{position:fixed;inset:0;z-index:30;display:flex;padding:14px;background:rgba(2,6,16,.78);overflow-y:auto}
+#gate>.col{width:min(620px,100%);max-height:none;margin:auto;background:#0d1a36;border:1px solid var(--acc);border-radius:18px;padding:16px;animation:rise .35s}
+#gate h2{font-size:clamp(21px,3.4vw,30px)}
+.later{align-self:center;border:0;background:none;color:var(--dim);font-size:13px;text-decoration:underline}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+@media (max-width:860px) and (orientation:portrait){
+  .col.story{display:flex;flex-direction:column;gap:6px;max-height:100%}
+  .art{flex:1 1 0;min-height:110px;gap:5px}.txt{flex:0 0 auto;gap:5px}
+  .say>svg{flex-basis:34px;width:34px;height:34px}.say>span{font-size:12px;padding:4px 9px}
+  .month{font-size:11px;padding:2px}.month .ic{width:26px;height:26px}.cal{gap:4px}
+  .count{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+  .side{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center}.side .say,.side small{grid-column:1/-1}
+  .clock{font-size:30px}.board{grid-template-columns:1fr;gap:5px}.ev{padding:4px 10px}.ev .ic{width:40px;height:40px}.ev b{font-size:18px}
+  .trio{grid-template-columns:1fr;gap:6px}.trio article{flex-direction:row;text-align:left;padding:7px 10px}.trio .ic{width:48px;height:48px;flex:none}.trio b{font-size:18px}.trio span{font-size:12px}
+}
+@media (max-width:860px) and (orientation:portrait) and (max-height:660px){
+  .story .txt h1{font-size:30px}.story .card{padding:3px 9px;font-size:12px}.story .card b{font-size:16px}
+  body.showvi .story .say,body.showvi .count .say,body.showvi .sum .say{display:none}
+  body.showvi .story .txt p{font-size:11.5px;line-height:1.3}body.showvi .art{min-height:90px}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .col.story{gap:14px}.txt,.art{gap:4px}.say{display:none}.txt p{font-size:11.5px!important;line-height:1.3!important}
+  .month .ic{width:22px;height:22px}.month{font-size:10.5px;padding:1px}.story .card{padding:2px 8px;font-size:11.5px}.story .card b{font-size:14px}.story .chip{min-height:26px}
+  .count{grid-template-columns:170px minmax(0,1fr);gap:4px 12px}.ev{padding:5px 8px}.ev .ic{width:36px;height:36px}.clock{font-size:26px}
+  .trio .ic{width:40px;height:40px}.trio article{padding:6px;gap:3px}.trio span{font-size:11px}.sum .say{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -121,6 +175,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
   </footer>
 </div>
 <div id="pop" role="dialog" aria-label="Word meaning" hidden></div>
+<div id="gate" hidden><div class="col" id="gateBody" role="dialog" aria-modal="true" aria-label="Checkpoint"></div></div>
 <aside id="words" aria-label="Words in this lesson" hidden></aside>
 
 <script>
@@ -208,12 +263,34 @@ $('words').innerHTML=Object.values(WORDS).map(([a,b,c,d])=>`<div><b>${a}</b> <sp
 /* ================= HUD ================= */
 function odo(big,sub){$('odoBig').textContent=big;$('odoSub').textContent=sub||'years ago';}
 
-/* ================= stops ================= */
-const scene=(kick,title,en,vi)=>`<div class="kick">${kick}</div><h2 tabindex="-1">${title}</h2><p>${en}</p><p class="vi" lang="vi">${vi}</p>`;
-const svg=(vb,label,inner)=>`<svg class="viz" viewBox="0 0 ${vb}" role="img" aria-label="${label}">${inner}</svg>`;
-const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" fill="${o.c||'#eef1f8'}" font-size="${o.s||13}" font-weight="${o.w||500}" text-anchor="${o.a||'middle'}">${t}</text>`;
-const dot=(x,y,r,c,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${extra}/>`;
-
+/* ================= art (all drawn here) ================= */
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,R=(x,y,w,h,f,rx=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${e}/>`;
+const L=(c,w=3)=>`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const ICON={
+ volcano:P('M6 56L24 24h16l18 32z','#7a4b5c')+P('M24 24h16l-3 9-5-4-4 7z','#ff8a4c')+C(28,14,5,'#ffb238')+C(38,9,4,'#ff8a4c')+C(45,17,3,'#ffcf5a'),
+ sea:P('M4 30q7-8 14 0t14 0t14 0t14 0v28H4z','#2f6fb0')+P('M4 42q7-8 14 0t14 0t14 0t14 0','none',L('#9fd3ff')),
+ microbe:R(10,20,44,26,'#5fd6a0',13)+C(22,31,4,'#1c6b4a')+C(34,37,3,'#1c6b4a')+C(42,29,5,'#1c6b4a')+P('M54 33q8-2 6 8M10 34q-9 0-6-9','none',L('#5fd6a0')),
+ trilobite:`<ellipse cx="32" cy="34" rx="19" ry="25" fill="#c58b5a"/>`+P('M14 24q18 9 36 0M14 35q18 9 36 0M17 46q15 8 30 0M32 24v34','none',L('#6b4327',2.5))+C(25,17,3,'#2b160b')+C(39,17,3,'#2b160b'),
+ dino:P('M4 52q14 0 20-14q4-12 16-12q4 0 6-3V10q0-6 8-6t8 8q0 5-8 5v12q4 6 2 16l-4 4v11h-6V49H34v11h-6V48q-10 8-24 4z','#7fd66b')+C(54,10,2,'#12300d'),
+ asteroid:P('M30 34L4 4l22 14L18 2l24 26z','#ff8a4c')+P('M26 40l8-14 18 2 8 14-10 16-18-2z','#8d8494')+C(40,38,5,'#655d6d')+C(49,48,3,'#655d6d'),
+ rise:P('M6 22L32 6l26 16z','#ffcf5a')+R(8,23,48,5,'#f4e6c2')+[12,24,36,48].map(x=>R(x,29,6,22,'#f4e6c2',1)).join('')+R(6,52,52,7,'#d9c79a',2)+C(32,17,3,'#c4472f'),
+ fall:R(8,28,7,24,'#b9ad8f',1)+P('M24 52V36l4 4 3-7v19z','#b9ad8f')+P('M38 50l20-8 3 7-20 8z','#a2967a')+C(36,56,3,'#a2967a')+C(52,56,4,'#a2967a')+R(5,52,28,7,'#8f8468',2)+P('M16 24l6-10-8-2 6-9','none',L('#ff8f9c',2.5)),
+ ship:P('M6 42h52l-10 14H18z','#b9773f')+R(31,6,3,36,'#e8d3b0')+P('M28 10q-20 12-2 28h2z','#eef1f8')+P('M37 12q20 12 2 26h-2z','#eef1f8')+P('M34 6h12l-6 4 6 4H34z','#ff8f9c')+P('M2 60q6-6 12 0t12 0t12 0t12 0t12 0','none',L('#6fb6ff')),
+ today:R(8,26,13,32,'#6fb6ff',2)+R(25,14,14,44,'#9fd3ff',2)+R(43,32,13,26,'#6fb6ff',2)+[0,1,2].map(i=>R(29,20+i*10,6,5,'#ffcf5a')+R(11,32+i*8,6,4,'#ffcf5a')).join('')+C(52,11,7,'#ffcf5a'),
+ earth:C(32,32,24,'#3f86d6')+P('M16 22q10-12 22-6l-4 10-10 2-2 8-8-4zM36 36l14-4-2 14-10 8z','#63c174'),
+ calendar:R(8,12,48,46,'#eef1f8',6)+R(8,12,48,13,'#ff6f61',6)+[0,1,2].map(r=>[0,1,2,3].map(c=>R(14+c*10,31+r*8,6,5,r===2&&c===3?'#ffcf5a':'#8fa3c4',1)).join('')).join(''),
+ book:P('M8 12q12-6 24 2q12-8 24-2v40q-12-6-24 2q-12-8-24-2z','#eef1f8')+P('M32 14v40','none',L('#8fa3c4',2))+P('M13 21h13M13 29h13M13 37h13M38 21h13M38 29h13M38 37h13','none',L('#8fa3c4',2)),
+ school:P('M4 30L32 10l28 20z','#c4472f')+R(9,30,46,28,'#f2c58a')+R(27,42,10,16,'#6b4327')+R(14,36,8,8,'#9fd3ff')+R(42,36,8,8,'#9fd3ff')+C(32,23,5,'#fff')
+};
+const ic=(k,s=34)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+const at=(k,x,y,s)=>`<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/64})">${ICON[k]}</g>`;
+/* Terra, the Earth who tells her own story */
+function terra(mood){
+  const hot=mood==='baby';
+  const mouth=mood==='wow'?C(32,43,5,'#1b1030'):mood==='sad'?P('M24 46q8-7 16 0','none',L('#1b1030')):P('M22 40q10 10 20 0','none',L('#1b1030'));
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${C(32,32,30,hot?'#e8632f':'#3f86d6')}${P(hot?'M10 20l14 4-6 8zM40 8l12 14-13-2zM44 46l12-4-8 13z':'M9 20q10-16 26-14l-4 9-11 2-3 9zM44 44l14-8q-2 14-13 21z',hot?'#ffcf5a':'#63c174')}${C(23,29,4.5,'#1b1030')}${C(41,29,4.5,'#1b1030')}${C(24.5,27.5,1.5,'#fff')}${C(42.5,27.5,1.5,'#fff')}${C(15,39,3.5,'#ff9ec4','opacity=".7"')}${C(49,39,3.5,'#ff9ec4','opacity=".7"')}${mouth}</svg>`;
+}
+const say=(mood,t)=>`<div class="say">${terra(mood)}<span>${t}</span></div>`;
 /* tap-to-discover: a row of chips; done when every one has been opened */
 function discover(root,items,done,onPick){
   const chips=root.querySelector('[data-chips]'),card=root.querySelector('[data-card]'),seen=new Set();
@@ -225,147 +302,194 @@ function discover(root,items,done,onPick){
   });
 }
 
-function checkpoint(id,n,question,options,key,why){
-  return {cp:id,scene:n,odo:['Checkpoint',`${id.slice(2)} of 4`],done:()=>passed.has(id),
-    html:`<div class="kick">Checkpoint ${id.slice(2)} of 4</div><h2 tabindex="-1">${question}</h2><div class="opts" role="group" aria-label="Answers"></div><button type="button" class="go" data-check disabled>Check answer</button><p class="fb" role="status"></p>`,
+/* ================= stops ================= */
+const viz=(vb,label,inner,attr='')=>`<svg class="viz" viewBox="0 0 ${vb}" role="img" aria-label="${label}" ${attr}>${inner}</svg>`;
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" fill="${o.c||'#eef1f8'}" font-size="${o.s||13}" font-weight="${o.w||600}" text-anchor="${o.a||'middle'}">${t}</text>`;
+/* a story page: drawing on one side, words on the other */
+const page=(art,kick,title,mood,line,en,vi,extra='')=>`<div class="art">${art}</div><div class="txt"><div class="kick">${kick}</div><h2 tabindex="-1">${title}</h2>${say(mood,line)}<p>${en}</p><p class="vi" lang="vi">${vi}</p>${extra}</div>`;
+
+function checkpoint(id,question,options,key,why){
+  return {id,question,options,key,why,
     mount(root,done){
+      root.innerHTML=`<div class="kick">Checkpoint ${id.slice(2)} of 4</div><h2 tabindex="-1">${question}</h2><div class="opts" role="group" aria-label="Answers"></div><button type="button" class="go" data-check disabled>Check answer</button><p class="fb" role="status"></p>`;
       const box=root.querySelector('.opts'),btn=root.querySelector('[data-check]'),fb=root.querySelector('.fb');let sel=null,tries=0;
-      const solved=()=>{box.querySelectorAll('.opt').forEach(o=>{o.disabled=true;o.classList.remove('on','no');if(o.dataset.k===key){o.classList.add('ok');o.textContent='✓ '+o.textContent.replace('✓ ','');}});
-        btn.hidden=true;fb.className='fb ok';fb.textContent=`Correct answer: ${key}. ${why}`;};
       options.forEach((o,i)=>{const k='ABCD'[i],b=el(`<button type="button" class="opt" data-k="${k}">${k}. ${o}</button>`);
         b.onclick=()=>{sel=k;box.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');btn.disabled=false;sfx.tap();};box.appendChild(b);});
       btn.onclick=()=>{
         sendCheckpoint(id,sel);
-        if(sel===key){passed.add(id);cache();solved();sfx.good();done();return;}
-        tries++;sfx.bad();btn.disabled=true;const b=box.querySelector(`[data-k=${sel}]`);b.classList.remove('on');b.classList.add('no');b.disabled=true;
-        fb.className='fb bad';
+        if(sel===key){passed.add(id);cache();sfx.good();
+          box.querySelectorAll('.opt').forEach(o=>{o.disabled=true;o.classList.remove('on','no');if(o.dataset.k===key){o.classList.add('ok');o.textContent='✓ '+o.textContent;}});
+          btn.hidden=true;fb.className='fb ok';fb.textContent=`Correct! ${why}`;done();return;}
+        tries++;sfx.bad();btn.disabled=true;const b=box.querySelector(`[data-k=${sel}]`);b.classList.remove('on');b.classList.add('no');b.disabled=true;fb.className='fb bad';
         if(tries>=2){box.querySelector(`[data-k=${key}]`).classList.add('ok');fb.textContent='The correct answer is outlined in green. Tap it, then check.';}
-        else fb.textContent='Not quite. Swipe back to look at the scene, then try again.';
+        else fb.textContent='Not quite. You can look back at the scene, then try again.';
       };
-      root.refresh=()=>{if(passed.has(id))solved();};root.refresh();
     }};
 }
+const CPS={
+ CP1:checkpoint('CP1','On the single-year Earth calendar, what kind of life dominates from March until early November?',
+  ['Dinosaurs and early reptiles','Single-celled organisms only','Forests and flowering plants','Early human ancestors'],'B',
+  'Single-celled bacteria appear by March 3 and remain the only life through spring, summer and autumn until November 11.'),
+ CP2:checkpoint('CP2','In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?',
+  ['Six months, from June to December','About two weeks in mid-December','Four seconds on New Year’s Eve','From March 3 until November 16'],'B',
+  'Dinosaurs arrive on December 10 and are wiped out by an asteroid about two weeks later.'),
+ CP3:checkpoint('CP3','In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?',
+  ['Halfway through the timeline','Right after multicellular life begins','Only in the tiniest fraction at the very end','Spread evenly across the last quarter'],'C',
+  'Modern history fills less than the final half-inch of the book, and you are born just 1.3 seconds before the bell.'),
+ CP4:checkpoint('CP4','What if Earth is 4.5 billion years old? What big idea do these analogies reveal?',
+  ['Human civilization has existed for nearly a third of Earth’s history','Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life','Dinosaurs lived alongside early humans just before the last ice age','Rock isotopes can only measure the past few thousand years'],'B',
+  'All three analogies show a story dominated by single-celled life, with recorded history in the final split second.')
+};
 
+const STARS=Array.from({length:18},(_,i)=>C((i*97+31)%400,(i*53+17)%250,i%3?1.2:2,'#dbe6ff','class="twinkle" opacity=".7"')).join('');
 const STOPS=[
 /* ---- Scene 1 ---- */
 {scene:1,odo:['4.5 billion','years ago'],
- html:`<div class="kick">SCI03 · Science</div><h1 tabindex="-1">How old is <em>old</em>?</h1>
- ${svg('600 150','The young Earth at the left end of a long timeline',`<line x1="80" y1="75" x2="590" y2="75" stroke="rgba(190,210,255,.3)"/>${dot(80,75,58,'url(#g0)')}<defs><radialGradient id="g0" cx=".35" cy=".35"><stop offset="0" stop-color="#ffd58a"/><stop offset=".55" stop-color="#d4562a"/><stop offset="1" stop-color="#3a1020"/></radialGradient></defs>${dot(590,75,3,'#ffcf5a','class="twinkle"')}${txt(590,62,'you',{a:'end',c:'#ffcf5a'})}`)}
+ html:`<div class="art">${viz('400 260','A baby Earth, glowing hot, with rocks falling around it and the Sun nearby',STARS+C(352,44,30,'#ffcf5a')+C(352,44,44,'none','stroke="#ffcf5a" stroke-width="2" opacity=".35"')+at('asteroid',62,60,70)+at('asteroid',325,200,48)+`<svg x="110" y="45" width="180" height="180">${terra('baby')}</svg>`+R(182,22,36,8,'#ff9ec4',3)+R(197,30,6,18,'#eef1f8')+P('M200 4q8 10 0 17q-8-7 0-17z','#ffcf5a','class="twinkle"')+txt(200,250,'Terra, day one',{c:'#ffcf5a'}))}</div>
+ <div class="txt"><div class="kick">SCI03 · Science</div><h1 tabindex="-1">How old is <em>old</em>?</h1>${say('baby','Hi, I’m Terra. I was born as a ball of fire. Can you guess how long ago?')}
  <p>What if Earth is 4.5 billion years old? Travel sideways through three pictures that make that number feel real.</p>
- <p class="vi" lang="vi">Nếu Trái Đất 4,5 tỉ năm tuổi thì sao? Đi ngang qua ba hình ảnh giúp con số ấy dễ hình dung.</p>`},
+ <p class="vi" lang="vi">Nếu Trái Đất 4,5 tỉ năm tuổi thì sao? Đi ngang qua ba hình ảnh giúp con số ấy dễ hình dung.</p></div>`},
+
 {scene:1,odo:['4.5 billion','years ago'],
- html:`${scene('Scene 1 · How do we know?','Rocks keep a clock',
- `By measuring ${w('decay','radioactive decay')} in ancient rock ${w('isotope','isotopes')}, ${w('geologist','geologists')} ${w('estimate')} Earth formed roughly 4.5 to 4.6 billion years ago. Drag the slider to let the atoms decay.`,
- 'Bằng cách đo sự phân rã phóng xạ của các đồng vị trong đá cổ, các nhà địa chất ước tính Trái Đất hình thành khoảng 4,5 đến 4,6 tỉ năm trước.')}
- <svg class="viz" viewBox="0 0 600 130" role="img" aria-label="Parent atoms turning into daughter atoms" data-atoms></svg>
- <input type="range" min="0" max="3" step="1" value="0" aria-label="Number of half-lives passed">
- <div class="card" data-card role="status"></div>`,
+ html:page(`${viz('400 230','A geologist looks through a magnifying glass at a rock full of atoms',
+   P('M14 190L30 70 92 22 214 12 282 52 300 150 262 200 90 212z','#3b3252')+P('M30 70l62 30 122-20 68-28M92 100l-2 112M214 80l48 120','none',L('#544872',2))+'<g data-atoms></g>'+
+   C(356,82,20,'#f2c58a')+P('M334 76q4-30 44 0z','#c99a4a')+C(349,82,2.5,'#1b1030')+P('M340 210l4-84q14-22 30 0l8 84z','#3f8f7a')+P('M346 132l-26 8','none',L('#f2c58a',9))+C(302,132,21,'rgba(159,211,255,.22)','stroke="#eef1f8" stroke-width="5"')+P('M316 147l12 12','none',L('#eef1f8',7)))}
+   <div class="run"><button type="button" class="chip" data-play>❚❚ Pause</button><input type="range" min="0" max="3" step="0.01" value="0" aria-label="Half-lives passed"></div>`,
+  'Scene 1 · How do we know?','Rocks keep a clock','calm','My rocks hide a clock. Watch the yellow atoms change!',
+  `By measuring ${w('decay','radioactive decay')} in ancient rock ${w('isotope','isotopes')}, ${w('geologist','geologists')} ${w('estimate')} Earth formed roughly 4.5 to 4.6 billion years ago.`,
+  'Bằng cách đo sự phân rã phóng xạ của các đồng vị trong đá cổ, các nhà địa chất ước tính Trái Đất hình thành khoảng 4,5 đến 4,6 tỉ năm trước.',
+  '<div class="card" data-card role="status"></div>'),
  mount(root,done){
-  const s=root.querySelector('[data-atoms]'),r=root.querySelector('input'),card=root.querySelector('[data-card]');
-  const order=Array.from({length:64},(_,i)=>(i*37+11)%64);
-  const draw=()=>{const h=+r.value,parents=64>>h;let c='';
-    for(let i=0;i<64;i++){const x=45+(i%16)*34,y=20+Math.floor(i/16)*30;c+=dot(x,y,10,order[i]<parents?'#ffcf5a':'#4a6ea8');}
-    s.innerHTML=c;card.innerHTML=`<b>${h} half-${h===1?'life':'lives'}</b><s>${parents} of 64 parent atoms left (yellow) · ${64-parents} daughter atoms (blue)</s>Every half-life, half of the remaining parent atoms change. The ratio tells how long the clock has run.`;};
-  r.oninput=()=>{draw();sfx.tap();if(+r.value>=2)done();};draw();
+  const g=root.querySelector('[data-atoms]'),r=root.querySelector('input'),play=root.querySelector('[data-play]'),card=root.querySelector('[data-card]'),self=this;
+  const rank=Array.from({length:64},(_,i)=>(i*37+11)%64);
+  g.innerHTML=Array.from({length:64},(_,i)=>C(62+(i%8)*29+(Math.floor(i/8)%2)*7,46+Math.floor(i/8)*21,8,'#ffcf5a')).join('');
+  const atoms=[...g.children];let t=0,timer=null,hold=0,last=64;
+  const draw=()=>{const n=Math.round(64*Math.pow(.5,t));
+    atoms.forEach((a,i)=>{const on=rank[i]<n;a.setAttribute('fill',on?'#ffcf5a':'#5b86d6');a.setAttribute('r',on?8:6.5);if(!on&&rank[i]<last)a.classList.add('pop');if(on)a.classList.remove('pop');});
+    last=n;r.value=t;const h=Math.floor(t+1e-6);
+    card.innerHTML=`<b>${h} half-${h===1?'life':'lives'}</b><s>${n} yellow parent atoms · ${64-n} blue daughter atoms</s>Each half-life, half of the yellow ones change.`;
+    if(t>=2)done();};
+  const stop=()=>{clearInterval(timer);timer=null;play.textContent=t>=3?'↻ Replay':'▶ Run';};
+  const start=()=>{if(timer)return;if(t>=3){t=0;last=64;}play.textContent='❚❚ Pause';hold=8;
+    timer=setInterval(()=>{if(!root.isConnected)return stop();if(hold>0){hold--;return;}
+      const before=Math.floor(t+1e-6);t=Math.min(3,t+.014);
+      if(Math.floor(t+1e-6)>before){t=before+1;hold=22;tone(660,.15);}
+      draw();if(t>=3)stop();},50);};
+  play.onclick=()=>{timer?stop():start();};
+  r.oninput=()=>{stop();t=+r.value;draw();};
+  draw();self.enter=()=>{if(!timer&&t===0)start();};
  }},
-{scene:1,odo:['January 1','4.5 billion years ago'],
- html:`${scene('Scene 1 · Picture 1: one calendar year','Shrinking Billions into One Year',
- `Because billions are hard to picture, imagine Earth’s entire story ${w('squeeze','squeezed')} into one calendar year. Earth forms on January 1. ${w('single','Single-celled')} bacteria appear by March 3—and ${w('remarkably')}, life stays single-celled all spring, summer, and autumn until November 11.`,
- 'Hãy nén toàn bộ lịch sử Trái Đất vào một năm: Trái Đất ra đời ngày 1/1, vi khuẩn đơn bào xuất hiện trước ngày 3/3, và sự sống vẫn chỉ đơn bào suốt cho đến ngày 11/11.')}
- ${svg('600 92','Twelve months, with single-celled life from March to November',['J','F','M','A','M','J','J','A','S','O','N','D'].map((m,i)=>`<rect x="${i*50+2}" y="22" width="46" height="34" rx="6" fill="${i>=2&&i<=10?'rgba(159,211,255,.2)':'rgba(255,255,255,.05)'}" stroke="rgba(190,210,255,.25)"/>${txt(i*50+25,44,m)}`).join('')+`<path d="M108 66 V74 H517 V66" fill="none" stroke="#9fd3ff"/>`+txt(312,89,'only single-celled life',{c:'#9fd3ff'}))}
- <div class="chips" data-chips></div><div class="card" data-card role="status">Tap the three dates.</div>`,
- mount(root,done){discover(root,[
-  {chip:'Jan 1',title:'Earth forms',when:'January 1',text:'Molten rock gathers into a planet.',odo:['January 1','4.5 billion years ago']},
-  {chip:'Mar 3',title:'First bacteria',when:'By March 3',text:'Single-celled life appears in the oceans.',odo:['March 3','about 3.8 billion years ago']},
-  {chip:'Nov 11',title:'Still one cell each',when:'Until November 11',text:'Spring, summer and autumn pass with microbes only.',odo:['November 11','about 600 million years ago']}],done);}},
-checkpoint('CP1',1,'On the single-year Earth calendar, what kind of life dominates from March until early November?',
- ['Dinosaurs and early reptiles','Single-celled organisms only','Forests and flowering plants','Early human ancestors'],'B',
- 'Single-celled bacteria appear by March 3 and remain the only life through spring, summer and autumn until November 11.'),
+
+{scene:1,gate:['CP1'],odo:['January 1','4.5 billion years ago'],
+ html:page('<div class="cal" data-cal></div><div class="card" data-card role="status">Tap the three glowing months.</div>',
+  'Scene 1 · Picture 1: one calendar year','Shrinking Billions into One Year','calm','Squeeze my whole life into one year. Where are you? Keep looking…',
+  `Because billions are hard to picture, imagine Earth’s entire story ${w('squeeze','squeezed')} into one calendar year. Earth forms on January 1. ${w('single','Single-celled')} bacteria appear by March 3—and ${w('remarkably')}, life stays single-celled all spring, summer, and autumn until November 11.`,
+  'Hãy nén toàn bộ lịch sử Trái Đất vào một năm: Trái Đất ra đời ngày 1/1, vi khuẩn đơn bào xuất hiện trước ngày 3/3, và sự sống vẫn chỉ đơn bào suốt cho đến ngày 11/11.'),
+ mount(root,done){
+  const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const art=['volcano','sea','microbe','microbe','microbe','microbe','microbe','microbe','microbe','microbe','trilobite','dino'];
+  const key={0:['Earth forms','January 1','Molten rock gathers into a planet.',['January 1','4.5 billion years ago']],
+    2:['First bacteria','By March 3','Tiny single cells appear in the sea.',['March 3','about 3.8 billion years ago']],
+    10:['Still one cell each','Until November 11','Spring, summer and autumn pass with microbes only.',['November 11','about 600 million years ago']]};
+  const cal=root.querySelector('[data-cal]'),card=root.querySelector('[data-card]'),seen=new Set();
+  M.forEach((m,i)=>{const k=key[i],b=el(`<button type="button" class="month${k?' key':''}" ${k?'':'tabindex="-1" aria-disabled="true"'}>${ic(art[i])}<span>${m}</span></button>`);
+    if(k)b.onclick=()=>{seen.add(i);b.classList.add('seen');card.innerHTML=`<b>${k[0]}</b><s>${k[1]}</s>${k[2]}`;odo(k[3][0],k[3][1]);sfx.tap();if(seen.size===3)done();};
+    cal.appendChild(b);});
+ }},
 /* ---- Scene 2 ---- */
 {scene:2,odo:['November 15','zoom in on the last 46 days'],
- html:`<div class="x">×8</div>${scene('Scene 2 · Zoom in','Late Arrivals on the Calendar',
- `Complex ${w('multi','multicellular life')} finally ${w('burst','bursts forth')} in mid-November during the ${w('cambrian','Cambrian Explosion')}. Dinosaurs do not arrive until December 10, only to be ${w('wipe','wiped out')} by an ${w('asteroid')} two weeks later.`,
- 'Sự sống đa bào phức tạp bùng nổ vào giữa tháng 11 (kỷ Cambri). Khủng long đến ngày 10/12 mới xuất hiện, rồi bị tiểu hành tinh xóa sổ hai tuần sau.')}
- <svg class="viz" viewBox="0 0 600 100" role="img" aria-label="Timeline from mid-November to December 31" data-tl></svg>
- <div class="chips" data-chips></div><div class="card" data-card role="status">Tap the three events.</div>`,
+ html:page(`${viz('400 230','Sea creatures in mid-November, a dinosaur on December 10 and an asteroid on December 24','<g data-tl></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap the three events.</div>`,
+  'Scene 2 · Zoom in ×8','Late Arrivals on the Calendar','wow','Finally, crowds! And a few very big visitors…',
+  `Complex ${w('multi','multicellular life')} finally ${w('burst','bursts forth')} in mid-November during the ${w('cambrian','Cambrian Explosion')}. Dinosaurs do not arrive until December 10, only to be ${w('wipe','wiped out')} by an ${w('asteroid')} two weeks later.`,
+  'Sự sống đa bào phức tạp bùng nổ vào giữa tháng 11 (kỷ Cambri). Khủng long đến ngày 10/12 mới xuất hiện, rồi bị tiểu hành tinh xóa sổ hai tuần sau.'),
  mount(root,done){
-  const s=root.querySelector('[data-tl]'),X=[40,330,492];
-  const draw=i=>{s.innerHTML=`<line x1="20" y1="55" x2="580" y2="55" stroke="rgba(190,210,255,.35)" stroke-width="3"/><rect x="330" y="45" width="162" height="20" rx="10" fill="rgba(110,231,168,.25)"/>`+
-    X.map((x,k)=>dot(x,55,k===i?11:6,['#9fd3ff','#6ee7a8','#ff8f9c'][k])+txt(x,86,['Mid-Nov','Dec 10','Dec 24'][k])).join('')+txt(575,86,'Dec 31',{a:'end',c:'#ffcf5a'})+txt(411,32,'dinosaurs',{c:'#6ee7a8'});};
-  draw(-1);
+  const g=root.querySelector('[data-tl]'),seen=new Set();
+  const draw=()=>{const a=seen.has(0),b=seen.has(1),c=seen.has(2);
+    g.innerHTML=P('M0 150q50-14 100 0t100 0t100 0t100 0v80H0z','#123255')+P('M20 182h360','none',L('rgba(220,232,255,.45)',4))+
+     `<g opacity="${a?1:.25}">${at('trilobite',48,116,66)}${at('microbe',96,146,30)}${at('trilobite',104,96,34)}</g>`+
+     `<g opacity="${b?(c?.3:1):.25}">${at('dino',232,108,100)}</g><g opacity="${c?1:.25}">${at('asteroid',325,c?98:44,74)}</g>`+
+     [[52,'Mid-November','#9fd3ff'],[232,'December 10','#6ee7a8'],[318,'Dec 24','#ff8f9c']].map(([x,t,f])=>C(x,182,8,f)+txt(x,210,t)).join('')+C(384,182,6,'#ffcf5a')+txt(398,210,'Dec 31',{a:'end',c:'#ffcf5a'});};
+  draw();
   discover(root,[
-   {chip:'Cambrian',title:'Cambrian Explosion',when:'Mid-November',text:'Many groups of complex animals appear.',odo:['mid-November','about 540 million years ago']},
+   {chip:'Cambrian',title:'Cambrian Explosion',when:'Mid-November',text:'The sea fills with complex animals.',odo:['mid-November','about 540 million years ago']},
    {chip:'Dinosaurs',title:'Dinosaurs arrive',when:'December 10',text:'Only three weeks of the year are left.',odo:['December 10','the age of dinosaurs']},
-   {chip:'Asteroid',title:'Asteroid impact',when:'About two weeks later',text:'The dinosaurs vanish.',odo:['December 24','about two weeks after Dec 10']}],done,draw);
+   {chip:'Asteroid',title:'Asteroid impact',when:'About two weeks later',text:'Boom. The dinosaurs vanish.',odo:['December 24','about two weeks after Dec 10']}],done,i=>{seen.add(i);draw();if(i===2)tone(90,.5,0,.09);});
  }},
-{scene:2,odo:['23:59:50','December 31'],
- html:`${scene('Scene 2 · New Year’s Eve','The last ten seconds',
- 'On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.',
- 'Ngày 31/12, cả đế chế La Mã hưng thịnh rồi sụp đổ trong chưa đến 4 giây, còn Columbus giương buồm 3 giây trước nửa đêm.')}
- <div class="x" data-clock>23:59:50</div>
- <button type="button" class="go" data-run>Play the last 10 seconds</button>
- <div class="card" data-card role="status">At this scale one second is about 144 years.</div>`,
+{scene:2,gate:['CP2'],odo:['23:59:45','December 31'],
+ html:`<div class="count"><div class="head"><div class="kick">Scene 2 · New Year’s Eve</div><h2 tabindex="-1">The last seconds</h2>
+   <p>On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.</p>
+   <p class="vi" lang="vi">Ngày 31/12, cả đế chế La Mã hưng thịnh rồi sụp đổ trong chưa đến 4 giây, còn Columbus giương buồm 3 giây trước nửa đêm.</p></div>
+  <div class="side">${say('wow','Don’t blink. Here come your people!')}<div class="clock" data-clock>23:59:45</div><button type="button" class="go" data-run>▶ Start the countdown</button><small>Real time. One second ≈ 144 years.</small></div>
+  <div class="board" data-board></div></div>`,
  mount(root,done){
-  const clk=root.querySelector('[data-clock]'),b=root.querySelector('[data-run]'),card=root.querySelector('[data-card]');let t=null;
-  b.onclick=()=>{let s=50;b.disabled=true;clearInterval(t);
-   const step=()=>{clk.textContent=s<60?'23:59:'+s:'00:00:00';odo(clk.textContent,'December 31');
-    if(s===54)card.innerHTML='<b>The Roman Empire</b><s>rises and falls in under four seconds</s>';
-    if(s===57)card.innerHTML='<b>Columbus sets sail</b><s>three seconds before midnight</s>';
-    if(s<60){tone(700,.05);s++;}else{clearInterval(t);sfx.bell();card.innerHTML='<b>Midnight</b><s>today</s>All of that fitted into a few ticks.';b.disabled=false;b.textContent='Play again';done();}};
-   step();t=setInterval(step,reduced?150:600);};
+  const EV=[[46,'rise','The Roman Empire rises','23:59:46','27 BCE'],[49,'fall','The Roman Empire falls','23:59:49','476 CE'],[57,'ship','Columbus sets sail','23:59:57','1492'],[60,'today','Midnight: today','00:00:00','you are here']];
+  const clk=root.querySelector('[data-clock]'),b=root.querySelector('[data-run]'),board=root.querySelector('[data-board]');let timer=null;
+  const reset=()=>{board.innerHTML=EV.map(([,k,t])=>`<div class="ev">${ic(k,56)}<div><b>${t}</b><s>waiting…</s></div></div>`).join('');};reset();
+  b.onclick=()=>{clearInterval(timer);reset();b.disabled=true;const t0=Date.now();let prev=44;
+   const step=()=>{const s=Math.min(60,45+Math.floor((Date.now()-t0)/1000));if(s===prev)return;prev=s;
+    clk.textContent=s<60?'23:59:'+s:'00:00:00';odo(clk.textContent,'December 31');
+    EV.forEach(([when,,,time,year],i)=>{const n=board.children[i];if(s>=when&&!n.classList.contains('on')){n.classList.add('on');n.querySelector('s').textContent=`${time} · ${year}`;tone(880,.18);}});
+    if(s<60)tone(520,.04);else{clearInterval(timer);sfx.bell();b.disabled=false;b.textContent='↻ Play again';done();}};
+   step();timer=setInterval(step,100);};
  }},
-checkpoint('CP2',2,'In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?',
- ['Six months, from June to December','About two weeks in mid-December','Four seconds on New Year’s Eve','From March 3 until November 16'],'B',
- 'Dinosaurs arrive on December 10 and are wiped out by an asteroid about two weeks later.'),
 /* ---- Scene 3 ---- */
 {scene:3,odo:['Mile 0','1 page = 1 year'],
- html:`${scene('Scene 3 · Picture 2: one enormous book','A Book Stretching Toward Space',
- `Try printing Earth’s history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old ${w('hominid')} named Lucy appears near mile 144, while modern history ${w('occupy','occupies')} less than the final half-inch.`,
- 'In lịch sử Trái Đất, mỗi năm một trang: cuốn sách dày 145 dặm, hơn nửa đường tới Trạm Vũ trụ Quốc tế. Hóa thạch Lucy (3,2 triệu năm) nằm gần dặm 144; lịch sử hiện đại chiếm chưa đến nửa inch cuối.')}
- <svg class="viz" viewBox="0 0 600 110" role="img" aria-label="A book lying on its side, growing toward the space station" data-book></svg>
- <input type="range" min="0" max="145" value="0" aria-label="Climb the book, in miles">
- <p class="fb" data-fb role="status">Drag to the top of the book.</p>`,
+ html:page(`${viz('400 300','A stack of pages growing from the ground toward the space station','<g data-book></g>')}<div class="run"><input type="range" min="0" max="145" value="0" aria-label="Climb the book, in miles"></div><p class="fb" data-fb role="status"></p>`,
+  'Scene 3 · Picture 2: one enormous book','A Book Stretching Toward Space','calm','Write one page for each of my birthdays. Now drag the stack up!',
+  `Try printing Earth’s history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old ${w('hominid')} named Lucy appears near mile 144, while modern history ${w('occupy','occupies')} less than the final half-inch.`,
+  'In lịch sử Trái Đất, mỗi năm một trang: cuốn sách dày 145 dặm, hơn nửa đường tới Trạm Vũ trụ Quốc tế. Hóa thạch Lucy (3,2 triệu năm) nằm gần dặm 144; lịch sử hiện đại chiếm chưa đến nửa inch cuối.'),
  mount(root,done){
-  const s=root.querySelector('[data-book]'),r=root.querySelector('input'),fb=root.querySelector('[data-fb]');
-  const X=m=>20+m*(560/250);
+  const g=root.querySelector('[data-book]'),r=root.querySelector('input'),fb=root.querySelector('[data-fb]');
+  const Y=m=>278-m;
   const draw=()=>{const m=+r.value;
-   s.innerHTML=`<line x1="20" y1="70" x2="580" y2="70" stroke="rgba(190,210,255,.3)" stroke-dasharray="4 5"/>`+
-    `<rect x="20" y="48" width="${Math.max(2,m*560/250)}" height="44" rx="3" fill="#ffcf5a"/>`+
-    `<line x1="${X(145)}" y1="34" x2="${X(145)}" y2="98" stroke="#ff8f9c" stroke-dasharray="3 3"/>`+txt(X(145),25,'top of the book: 145',{c:'#ff8f9c'})+
-    `<rect x="${X(250)-9}" y="62" width="18" height="16" rx="3" fill="#9fd3ff"/>`+txt(580,52,'ISS ~250 miles',{a:'end',c:'#9fd3ff'})+txt(20,108,'mile 0',{a:'start',c:'#a3aec6'});
-   fb.textContent=m<145?`Mile ${m} of 145`:'Mile 145: today. Lucy is near mile 144; modern history is thinner than half an inch.';
+   let pages='';for(let k=0;k<m;k+=4)pages+=R(150+(k%12===0?-3:k%8===0?3:0),Y(k+3.2),100,3.2,k%12===0?'#ffcf5a':'#f4ead2',1);
+   g.innerHTML=STARS+R(0,278,400,22,'#1d4a3a')+P('M20 278L52 240l12 12 14-20 36 46z','#5c6f8f')+txt(70,295,'Mount Everest: 5.5 miles',{s:11,c:'#cfe0ff'})+
+    [[70,170],[355,225]].map(([x,y])=>`<g opacity=".5">${C(x,y,14,'#dfe9ff')}${C(x+16,y+4,11,'#dfe9ff')}${C(x-15,y+5,10,'#dfe9ff')}</g>`).join('')+
+    R(286,24,44,8,'#9fd3ff')+R(268,18,14,20,'#6fb6ff')+R(334,18,14,20,'#6fb6ff')+txt(308,54,'ISS ~250 miles',{c:'#9fd3ff'})+pages+
+    P(`M140 ${Y(145)}h120`,'none','stroke="#ff8f9c" stroke-width="2" stroke-dasharray="4 4"')+txt(134,Y(145)+4,'145 miles',{a:'end',c:'#ff8f9c'})+
+    `<g transform="translate(286 ${Y(144)})" opacity="${m>=140?1:.25}">${P('M-24 0H-4','none',L('#ffcf5a',2))}${C(9,-8,7,'#b98a63')}${P('M9 0l-2 14 -6 12M7 14l8 12M8 4l-9 8M9 4l10 7','none',L('#b98a63',4))}${txt(30,4,'Lucy',{a:'start',c:'#ffcf5a'})}${txt(30,18,'mile 144',{a:'start',s:11})}</g>`;
+   fb.textContent=m<145?`Mile ${m} of 145. Drag to the top.`:'Today is the very top. Your history is thinner than half an inch.';
    odo('Mile '+m,'1 page = 1 year');};
   r.oninput=()=>{draw();tone(260+ +r.value*3,.05);if(+r.value>=145)done();};draw();
  }},
 /* ---- Scene 4 ---- */
-{scene:4,odo:['Your birth','Earth forms'],
- html:`${scene('Scene 4 · Picture 3: your own life','Your First Day of High School',
- `Now ${w('scale')} Earth’s age to your own life, from birth until the opening bell on your first day of high school. ${w('multi','Multicellular organisms')} ${w('evolve')} in seventh grade; dinosaurs appear and ${w('vanish')} in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.`,
- 'Co tuổi Trái Đất bằng đời bạn, từ lúc sinh đến tiếng chuông ngày đầu cấp 3: sinh vật đa bào tiến hóa khi bạn học lớp 7; khủng long đến rồi biến mất trong lớp 8; kỷ băng hà cuối kết thúc 16 phút trước giờ học; còn “bạn” ra đời 1,3 giây trước tiếng chuông.')}
- <svg class="viz" viewBox="0 0 600 80" role="img" aria-label="A life line from birth to the school bell" data-life></svg>
- <div class="chips" data-chips></div><div class="card" data-card role="status">Tap every moment on the way to the bell.</div>`,
+{scene:4,gate:['CP3','CP4'],odo:['Your birth','Earth forms'],
+ html:page(`${viz('400 240','A path from a baby to a high school, with a bell about to ring','<g data-life></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap every moment on the way to the bell.</div>`,
+  'Scene 4 · Picture 3: your own life','Your First Day of High School','calm','Now pretend I’m you. My birthday is your birthday.',
+  `Now ${w('scale')} Earth’s age to your own life, from birth until the opening bell on your first day of high school. ${w('multi','Multicellular organisms')} ${w('evolve')} in seventh grade; dinosaurs appear and ${w('vanish')} in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.`,
+  'Co tuổi Trái Đất bằng đời bạn, từ lúc sinh đến tiếng chuông ngày đầu cấp 3: sinh vật đa bào tiến hóa khi bạn học lớp 7; khủng long đến rồi biến mất trong lớp 8; kỷ băng hà cuối kết thúc 16 phút trước giờ học; còn “bạn” ra đời 1,3 giây trước tiếng chuông.'),
  mount(root,done){
-  const s=root.querySelector('[data-life]'),X=[25,330,450,530,575];
-  const draw=i=>{s.innerHTML=`<line x1="25" y1="38" x2="575" y2="38" stroke="rgba(190,210,255,.3)" stroke-width="4"/>`+(i>=0?`<line x1="25" y1="38" x2="${X[i]}" y2="38" stroke="#ffcf5a" stroke-width="4"/>`:'')+X.map((x,k)=>dot(x,38,k===i?11:6,'#ffcf5a')).join('')+txt(25,70,'birth',{a:'start'})+txt(330,70,'grade 7')+txt(450,70,'grade 8')+txt(575,70,'bell',{a:'end'});};
-  draw(-1);
+  const g=root.querySelector('[data-life]'),X=[36,120,200,262,292];let cur=-1;
+  const kid=(x,y,s)=>C(x,y-30*s,9*s,'#f2c58a')+P(`M${x} ${y-20*s}v${14*s}l${-7*s} ${14*s}M${x} ${y-6*s}l${7*s} ${14*s}M${x-10*s} ${y-12*s}l${10*s} ${-6*s}l${10*s} ${6*s}`,'none',L('#9fd3ff',4*s));
+  const draw=()=>{const x=cur<0?36:X[cur];
+    g.innerHTML=P('M0 200h400v40H0z','#2a2140')+at('school',350,150,104)+P('M20 208H388','none','stroke="#eef1f8" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"')+
+     P(`M340 40q0-22 18-22t18 22l8 12h-52z`,'#ffcf5a',cur===4?'class="ring"':'')+C(358,58,6,'#ffcf5a')+
+     at('earth',X[0],60,34)+at('microbe',X[1],60,38)+at('dino',X[2],58,48)+txt(X[0],96,'birth')+txt(X[1],96,'grade 7')+txt(X[2],96,'grade 8')+txt(268,96,'16 min')+at('sea',268,60,34)+
+     kid(x,194,cur<0?.7:.7+cur*.12)+txt(x,228,cur<0?'start':['birth','grade 7','grade 8','−16 minutes','−1.3 seconds'][cur],{c:'#ffcf5a'});};
+  draw();
   discover(root,[
-   {chip:'Birth',title:'Earth forms',when:'your birth',text:'The start of your life-sized timeline.',odo:['Your birth','4.5 billion years ago']},
-   {chip:'Grade 7',title:'Multicellular life',when:'seventh grade',text:'Organisms with many cells evolve.',odo:['Grade 7','about 600 million years ago']},
+   {chip:'Birth',title:'Earth forms',when:'your birth',text:'Your timeline starts here.',odo:['Your birth','4.5 billion years ago']},
+   {chip:'Grade 7',title:'Many-celled life',when:'seventh grade',text:'Organisms with many cells evolve.',odo:['Grade 7','about 600 million years ago']},
    {chip:'Grade 8',title:'Dinosaurs',when:'eighth grade',text:'They appear and vanish.',odo:['Grade 8','230 to 66 million years ago']},
    {chip:'−16 min',title:'Ice age ends',when:'16 minutes before class',text:'The last ice age is over.',odo:['−16 minutes','about 11,700 years ago']},
    {chip:'−1.3 s',title:'You are born',when:'1.3 seconds before the bell',text:'Your whole real life fits here.',odo:['−1.3 seconds','your own birth']}],
-   done,i=>{draw(i);if(i===4)sfx.bell();});
+   done,i=>{cur=i;draw();if(i===4)sfx.bell();});
  }},
-checkpoint('CP3',4,'In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?',
- ['Halfway through the timeline','Right after multicellular life begins','Only in the tiniest fraction at the very end','Spread evenly across the last quarter'],'C',
- 'Modern history fills less than the final half-inch of the book, and you are born just 1.3 seconds before the bell.'),
-checkpoint('CP4',4,'What if Earth is 4.5 billion years old? What big idea do these analogies reveal?',
- ['Human civilization has existed for nearly a third of Earth’s history','Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life','Dinosaurs lived alongside early humans just before the last ice age','Rock isotopes can only measure the past few thousand years'],'B',
- 'All three analogies show a story dominated by single-celled life, with recorded history in the final split second.')
+/* ---- Summary ---- */
+{summary:true,odo:['4.5 billion','three ways to see it'],
+ html:`<div class="sum"><div class="kick">Summary</div><h2 tabindex="-1">Three ways to picture Earth’s age</h2>
+  <div class="trio">
+   <article>${ic('calendar',72)}<div><b>1 · One calendar year</b><s>Time becomes dates</s><span>Jan 1 Earth · Mar 3 bacteria · Dec 10 dinosaurs · last seconds: us</span></div></article>
+   <article>${ic('book',72)}<div><b>2 · One enormous book</b><s>Time becomes height</s><span>145 miles of pages · Lucy at mile 144 · modern history under ½ inch</span></div></article>
+   <article>${ic('school',72)}<div><b>3 · Your first school day</b><s>Time becomes your life</s><span>Many-celled life in grade 7 · you: 1.3 seconds before the bell</span></div></article>
+  </div>
+  ${say('calm','Three pictures, one secret: for most of my life there were only tiny cells. You have only just arrived.')}
+  <p class="vi" lang="vi">Ba hình ảnh, một ý chính: phần lớn lịch sử Trái Đất chỉ có sinh vật đơn bào; con người mới xuất hiện trong khoảnh khắc cuối.</p></div>`}
 ];
 
 /* ================= review: 5 events (0.8 each) + 8 gaps (2 each) = 20, stamp at 14 ================= */
 const ORDER=['Earth forms','Single-celled bacteria appear','The Cambrian Explosion','Dinosaurs arrive','Columbus sets sail'];
+const OIC=['volcano','microbe','trilobite','dino','ship'];
 const GAPS=[
  ['Scientists ___ that Earth is about 4.5 billion years old.','estimate',['estimate','vanish','occupy','squeeze']],
  ['A ___ studies rocks to learn Earth’s history.','geologist',['geologist','asteroid','isotope','fossil']],
@@ -385,8 +509,8 @@ function reviewStops(){
    html:`<div class="kick">Review · Round 1 of 2 · 0.8 point each</div><h2 tabindex="-1">Oldest first</h2><p>Tap the events in order, from the oldest to the newest.</p><p class="vi" lang="vi">Chạm các sự kiện theo thứ tự từ xa xưa nhất đến gần nhất.</p><div class="opts" data-seq></div><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
    mount(root,done){
     const seq=root.querySelector('[data-seq]'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('.fb');let at=0,tries=0;
-    shuffle(ORDER).forEach(t=>{const c=el(`<button type="button" class="chip">${t}</button>`);
-      c.onclick=()=>{if(t===ORDER[at]){if(!tries)rev.r1++;tries=0;at++;seq.appendChild(el(`<div class="card">${at}. ${t}</div>`));c.remove();sfx.good();fb.className='fb ok';fb.textContent='Yes.';
+    shuffle(ORDER).forEach(t=>{const c=el(`<button type="button" class="chip pic">${ic(OIC[ORDER.indexOf(t)],24)}<span>${t}</span></button>`);
+      c.onclick=()=>{if(t===ORDER[at]){if(!tries)rev.r1++;tries=0;at++;seq.appendChild(el(`<div class="card row">${ic(OIC[at-1],26)}<span>${at}. ${t}</span></div>`));c.remove();sfx.good();fb.className='fb ok';fb.textContent='Yes.';
           if(at===ORDER.length){ok1=true;fb.textContent=`Round 1: ${rev.r1*8/10} of 4 points. Swipe on to round 2.`;done();}}
         else{tries++;sfx.bad();c.classList.add('no');setTimeout(()=>c.classList.remove('no'),700);fb.className='fb bad';fb.textContent='Something older comes first.';}};
       chips.appendChild(c);});
@@ -423,11 +547,13 @@ function reviewStops(){
 /* ================= journey engine ================= */
 const track=$('track'),line=$('line'),BG=['#030a18','#0b0a1c','#04121a','#12091a','#05060c'];
 let stops=[],nodes=[],cur=0,limit=0;
-const isDone=i=>{const s=stops[i];return s.finish?true:s.done?s.done():!s.mount||s.read;};
+const activityDone=s=>s.finish?true:s.done?s.done():!s.mount||!!s.read;
+const pending=s=>(s.gate||[]).filter(id=>!passed.has(id));
+const isDone=i=>activityDone(stops[i])&&!pending(stops[i]).length;
 function mountStop(s){
-  const n=el(`<section class="stop" aria-label="Stop"><div class="col">${s.html}</div></section>`);
+  const n=el(`<section class="stop" aria-label="Stop"><div class="col${/class="art"/.test(s.html)?' story':''}">${s.html}</div></section>`);
   nodes.push(n);
-  if(s.mount){const root=n.firstChild;s.root=root;s.mount(root,()=>{s.read=true;unlock();});}
+  if(s.mount){const root=n.firstChild;s.root=root;s.mount(root,()=>{const first=!s.read;s.read=true;unlock();if(first&&pending(s).length)setTimeout(()=>{if(stops[cur]===s)openGate(s);},2200);});}
   return n;
 }
 /* only stops up to the first unfinished activity are on the track, so it cannot be skipped */
@@ -439,26 +565,40 @@ function unlock(){
 }
 function paint(){
   const s=stops[cur];if(!s)return;
-  $('back').disabled=cur===0;$('next').disabled=cur>=limit;$('next').hidden=!!s.finish;
-  const seg=['S1','S2','S3','S4','★'],first=seg.map((_,k)=>stops.findIndex(x=>k<4?x.scene===k+1:x.review));
-  const sec=s.review?4:s.scene-1;
+  const gate=activityDone(s)&&pending(s).length>0;
+  $('back').disabled=cur===0;$('next').disabled=cur>=limit&&!gate;$('next').hidden=!!s.finish;$('next').innerHTML=gate?'Checkpoint &#8594;':'Next &#8594;';
+  const seg=['S1','S2','S3','S4','★'],first=seg.map((_,k)=>stops.findIndex(x=>k<4?x.scene===k+1:x.summary));
+  const sec=s.review||s.summary?4:s.scene-1;
   line.querySelectorAll('button').forEach((b,k)=>{b.disabled=first[k]>limit;b.className=k===sec?'cur':k<sec||(k<4&&savedScenes.has('S'+(k+1)))?'done':'';b.onclick=()=>go(first[k]);});
   line.querySelector('em').style.width=(cur/(stops.length-1)*100)+'%';
-  $('chap').textContent=s.review?'SCI03 · Review':`SCI03 · Scene ${s.scene}/4`;
+  $('chap').textContent=s.summary?'SCI03 · Summary':s.review?'SCI03 · Review':`SCI03 · Scene ${s.scene}/4`;
 }
 function arrive(i){
   if(i===cur&&stops[i].entered)return;
   const prev=stops[cur];cur=i;const s=stops[i];
   /* a scene counts as read once the learner moves past its last stop */
   for(let k=0;k<i;k++){const a=stops[k],b=stops[k+1];if(a.scene&&a.scene!==b.scene)saveScene(a.scene);}
-  s.entered=true;s.visited=true;odo(s.odo[0],s.odo[1]);$('app').style.backgroundColor=BG[s.review?4:s.scene-1];$('pop').hidden=true;
-  if(s.enter)s.enter(s.root);if(s.root&&s.root.refresh)s.root.refresh();
+  s.entered=true;s.visited=true;odo(s.odo[0],s.odo[1]);$('app').style.backgroundColor=BG[s.scene?s.scene-1:4];$('pop').hidden=true;
+  if(s.enter)s.enter(s.root);
   unlock();
 }
 function go(i){
   i=Math.max(0,Math.min(limit,i));
   track.scrollTo({left:i*track.clientWidth,behavior:reduced?'auto':'smooth'});arrive(i);
 }
+/* checkpoints pop up over the scene once it is finished */
+function openGate(s){
+  const id=pending(s)[0];if(!id||!$('gate').hidden)return;
+  $('pop').hidden=true;$('words').hidden=true;$('gate').hidden=false;$('app').inert=true;
+  const body=$('gateBody');CPS[id].mount(body,()=>{
+    const more=pending(s).length>0;
+    const b=el(`<button type="button" class="go" data-go>${more?'Next checkpoint':'Continue the journey'} &#8594;</button>`);
+    b.onclick=()=>{closeGate();if(more)openGate(s);else{unlock();go(cur+1);}};
+    body.appendChild(b);unlock();b.focus();});
+  const later=el('<button type="button" class="later">&#8592; Look at the scene again</button>');later.onclick=closeGate;body.appendChild(later);
+  body.querySelector('h2').focus();sfx.tap();
+}
+function closeGate(){$('gate').hidden=true;$('app').inert=false;paint();}
 function build(list){
   stops=list;nodes=[];track.innerHTML='';limit=0;cur=0;
 }
@@ -473,11 +613,11 @@ function restartReview(){
 /* ================= start ================= */
 function start(){
   build(lesson.concat(reviewStops()));
-  ['1','2','3','4','★'].forEach((t,k)=>{const b=el(`<button type="button" aria-label="${k<4?'Go to scene '+t:'Go to review'}">${t}</button>`);b.style.left=(k*24+2)+'%';line.appendChild(b);});
+  ['1','2','3','4','★'].forEach((t,k)=>{const b=el(`<button type="button" aria-label="${k<4?'Go to scene '+t:'Go to summary and review'}">${t}</button>`);b.style.left=(k*24+2)+'%';line.appendChild(b);});
   unlock();arrive(0);
   let t=0;track.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==cur)arrive(i);},90);drawSky();},{passive:true});
-  $('back').onclick=()=>{sfx.tap();go(cur-1);};$('next').onclick=()=>{sfx.tap();go(cur+1);};
-  addEventListener('keydown',e=>{if(e.target.matches('input'))return;
+  $('back').onclick=()=>{sfx.tap();go(cur-1);};$('next').onclick=()=>{sfx.tap();const s=stops[cur];if(activityDone(s)&&pending(s).length)openGate(s);else go(cur+1);};
+  addEventListener('keydown',e=>{if(!$('gate').hidden){if(e.key==='Escape')closeGate();return;}if(e.target.matches('input'))return;
     if(e.key==='ArrowRight'){e.preventDefault();go(cur+1);}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1);}
     else if(e.key==='Escape'){$('pop').hidden=true;$('words').hidden=true;$('wrd').setAttribute('aria-pressed','false');}});
   track.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<20)return;e.preventDefault();
@@ -486,7 +626,7 @@ function start(){
   if(!PREVIEW)fetch(`${API}?${new URLSearchParams({action:'getPassageExperience',passageCode:PASSAGE,learnerId:LEARNER})}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{
     let d=j&&j.mode==='sheet'&&j.data?j.data:j;d=d&&d.data;if(!d)return;
     (d.checkpointProgress||[]).forEach(r=>{const p=r.Passed??r.passed;if(p===true||String(p).toUpperCase()==='Y')passed.add(String(r.CheckpointID||r.checkpointId||'').replace(PASSAGE+'-',''));});
-    cache();nodes.forEach(n=>n.firstChild.refresh&&n.firstChild.refresh());unlock();
+    cache();unlock();
   }).catch(()=>{});
 }
 $('vib').onclick=()=>{const on=document.body.classList.toggle('showvi');$('vib').setAttribute('aria-pressed',String(on));};
