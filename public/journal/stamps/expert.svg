@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 140 140" role="img" aria-label="Expert stamp">
+<circle cx="70" cy="70" r="60" fill="#f7f1e3"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="70" cy="70" r="62" stroke="#c99a2e" stroke-width="10" stroke-dasharray="1 15"/><circle cx="70" cy="70" r="56" stroke="#b8301a" stroke-width="5"/><circle cx="70" cy="70" r="46" stroke="#b8301a" stroke-width="2.5" stroke-dasharray="2 6"/>
+<g stroke="#b8301a" transform="translate(70 63) scale(.8) translate(-70 -68)"><path stroke-width="4.5" d="M50 62q20-14 40 0v24q-20 22-40 0ZM55 44l6 8l9-12l9 12l6-8l-3 15H58Z"/><circle cx="61" cy="72" r="5" stroke-width="3"/><circle cx="79" cy="72" r="5" stroke-width="3"/><path stroke-width="3" d="M67 82l3 5l3-5"/></g></g>
+<g fill="#b8301a"><path d="M53 93l1.8 3.9l4.3.5l-3.2 2.9l.9 4.2l-3.8-2.1l-3.8 2.1l.9-4.2l-3.2-2.9l4.3-.5Z"/><path d="M70 97l1.8 3.9l4.3.5l-3.2 2.9l.9 4.2l-3.8-2.1l-3.8 2.1l.9-4.2l-3.2-2.9l4.3-.5Z"/><path d="M87 93l1.8 3.9l4.3.5l-3.2 2.9l.9 4.2l-3.8-2.1l-3.8 2.1l.9-4.2l-3.2-2.9l4.3-.5Z"/></g>
+</svg>

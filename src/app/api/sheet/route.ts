@@ -21,6 +21,7 @@ const ALLOWED_POST_ACTIONS = new Set([
   'remove_word',
   'submitPracticeAnswers',
   'submitFeedback',
+  'saveReflection',
   'updateLearnerPreferences',
 ]);
 

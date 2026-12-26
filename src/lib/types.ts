@@ -137,6 +137,8 @@ export interface LessonProgress {
   medal?: MedalTier;
   stamp?: boolean;
   stamp_date?: string;
+  /** When the stamp level last went up. */
+  mastered_at?: string;
   attempts?: number;
   checkpoints_completed?: boolean;
   missed_question_ids?: string[];

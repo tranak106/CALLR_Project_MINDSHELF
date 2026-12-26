@@ -1,0 +1,332 @@
+{
+ "EDU01-1": {
+  "headword": "Hippocampus",
+  "ipa": "/ˌhɪpəˈkæmpəs/",
+  "source": "ai-draft"
+ },
+ "EDU01-2": {
+  "headword": "Neocortex",
+  "ipa": "/ˌniːəʊˈkɔːteks/",
+  "source": "ai-draft"
+ },
+ "EDU01-3": {
+  "headword": "Active retrieval",
+  "ipa": "/ˌæktɪv rɪˈtriːvl/",
+  "source": "ai-draft"
+ },
+ "EDU01-4": {
+  "headword": "False sense of mastery",
+  "ipa": "/ˌfɔːls ˌsens əv ˈmɑːstəri/",
+  "source": "ai-draft"
+ },
+ "EDU01-5": {
+  "headword": "Interleaving",
+  "ipa": "/ˌɪntəˈliːvɪŋ/",
+  "source": "ai-draft"
+ },
+ "EDU01-6": {
+  "headword": "Spaced practice",
+  "ipa": "/ˌspeɪst ˈpræktɪs/",
+  "source": "ai-draft"
+ },
+ "EDU02-1": {
+  "headword": "Universal Grammar",
+  "ipa": "/ˌjuːnɪˌvɜːsl ˈɡræmə/",
+  "source": "ai-draft"
+ },
+ "EDU02-2": {
+  "headword": "Syntax tree",
+  "ipa": "/ˈsɪntæks triː/",
+  "source": "ai-draft"
+ },
+ "EDU02-3": {
+  "headword": "Principles and parameters",
+  "ipa": "/ˌprɪnsəplz ən pəˈræmɪtəz/",
+  "source": "ai-draft"
+ },
+ "EDU02-4": {
+  "headword": "Recursion",
+  "ipa": "/rɪˈkɜːʃn/",
+  "source": "ai-draft"
+ },
+ "EDU02-5": {
+  "headword": "Behaviorism",
+  "ipa": "/bɪˈheɪvjərɪzəm/",
+  "source": "ai-draft"
+ },
+ "EDU02-6": {
+  "headword": "Hardwired",
+  "ipa": "/ˌhɑːdˈwaɪəd/",
+  "source": "ai-draft"
+ },
+ "ENV01-1": {
+  "headword": "Greenhouse gases",
+  "ipa": "/ˈɡriːnhaʊs ˌɡæsɪz/",
+  "source": "ai-draft"
+ },
+ "ENV01-2": {
+  "headword": "Photosynthesis",
+  "ipa": "/ˌfəʊtəʊˈsɪnθəsɪs/",
+  "source": "ai-draft"
+ },
+ "ENV01-3": {
+  "headword": "Carbon footprint",
+  "ipa": "/ˌkɑːbən ˈfʊtprɪnt/",
+  "source": "ai-draft"
+ },
+ "ENV01-4": {
+  "headword": "Carbon dioxide equivalent (CO₂e)",
+  "ipa": "/ˌkɑːbən daɪˈɒksaɪd ɪˌkwɪvələnt/",
+  "source": "ai-draft"
+ },
+ "ENV01-5": {
+  "headword": "Deforestation",
+  "ipa": "/ˌdiːˌfɒrɪˈsteɪʃn/",
+  "source": "ai-draft"
+ },
+ "ENV01-6": {
+  "headword": "Sustainable technology",
+  "ipa": "/səˌsteɪnəbl tekˈnɒlədʒi/",
+  "source": "ai-draft"
+ },
+ "ENV02-1": {
+  "headword": "Freshwater",
+  "ipa": "/ˈfreʃwɔːtə/",
+  "source": "lesson"
+ },
+ "ENV02-2": {
+  "headword": "Ice cap",
+  "ipa": "/ˈaɪs kæp/",
+  "source": "lesson"
+ },
+ "ENV02-3": {
+  "headword": "Groundwater",
+  "ipa": "/ˈɡraʊndwɔːtə/",
+  "source": "lesson"
+ },
+ "ENV02-4": {
+  "headword": "Water stress",
+  "ipa": "/ˈwɔːtə stres/",
+  "source": "lesson"
+ },
+ "ENV02-5": {
+  "headword": "Industrialization",
+  "ipa": "/ɪnˌdʌstriəlaɪˈzeɪʃn/",
+  "source": "lesson"
+ },
+ "ENV02-6": {
+  "headword": "Meat-heavy diet",
+  "ipa": "/miːt ˈhevi ˈdaɪət/",
+  "source": "lesson"
+ },
+ "HIS01-1": {
+  "headword": "Supply network",
+  "ipa": "/səˈplaɪ ˌnetwɜːk/",
+  "source": "ai-draft"
+ },
+ "HIS01-2": {
+  "headword": "Branching web",
+  "ipa": "/ˌbrɑːntʃɪŋ ˈweb/",
+  "source": "ai-draft"
+ },
+ "HIS01-3": {
+  "headword": "Single-file",
+  "ipa": "/ˌsɪŋɡl ˈfaɪl/",
+  "source": "ai-draft"
+ },
+ "HIS01-4": {
+  "headword": "Ration",
+  "ipa": "/ˈræʃn/",
+  "source": "ai-draft"
+ },
+ "HIS01-5": {
+  "headword": "Detour",
+  "ipa": "/ˈdiːtʊə/",
+  "source": "ai-draft"
+ },
+ "HIS01-6": {
+  "headword": "Deception",
+  "ipa": "/dɪˈsepʃn/",
+  "source": "ai-draft"
+ },
+ "MAT01-1": {
+  "headword": "Transistor",
+  "ipa": "/trænˈzɪstə/",
+  "source": "lesson"
+ },
+ "MAT01-2": {
+  "headword": "Binary sequence",
+  "ipa": "/ˈbaɪnəri ˈsiːkwəns/",
+  "source": "lesson"
+ },
+ "MAT01-3": {
+  "headword": "Base-2",
+  "ipa": "/beɪs tuː/",
+  "source": "lesson"
+ },
+ "MAT01-4": {
+  "headword": "UTF-8",
+  "ipa": "/ˌjuː tiː ef ˈeɪt/",
+  "source": "lesson"
+ },
+ "MAT01-5": {
+  "headword": "Pixel",
+  "ipa": "/ˈpɪksl/",
+  "source": "lesson"
+ },
+ "MAT01-6": {
+  "headword": "Compression",
+  "ipa": "/kəmˈpreʃn/",
+  "source": "lesson"
+ },
+ "MAT01-7": {
+  "headword": "Run-length encoding",
+  "ipa": "/rʌn leŋθ ɪnˈkəʊdɪŋ/",
+  "source": "lesson"
+ },
+ "SCI01-1": {
+  "headword": "Mouthpiece",
+  "ipa": "/ˈmaʊθpiːs/",
+  "source": "lesson"
+ },
+ "SCI01-2": {
+  "headword": "Vibrate",
+  "ipa": "/vaɪˈbreɪt/",
+  "source": "lesson"
+ },
+ "SCI01-3": {
+  "headword": "Pitch",
+  "ipa": "/pɪtʃ/",
+  "source": "lesson"
+ },
+ "SCI01-4": {
+  "headword": "Harmonic series",
+  "ipa": "/hɑːˈmɒnɪk ˈsɪəriːz/",
+  "source": "lesson"
+ },
+ "SCI01-5": {
+  "headword": "Valve",
+  "ipa": "/vælv/",
+  "source": "lesson"
+ },
+ "SCI01-6": {
+  "headword": "Airflow",
+  "ipa": "/ˈeəfləʊ/",
+  "source": "lesson"
+ },
+ "SCI02-1": {
+  "headword": "Free kick",
+  "ipa": "/ˌfriː ˈkɪk/",
+  "source": "lesson"
+ },
+ "SCI02-2": {
+  "headword": "Newton's first law",
+  "ipa": "/ˈnjuːtənz fɜːst lɔː/",
+  "source": "lesson"
+ },
+ "SCI02-3": {
+  "headword": "Spin",
+  "ipa": "/spɪn/",
+  "source": "lesson"
+ },
+ "SCI02-4": {
+  "headword": "Magnus effect",
+  "ipa": "/ˈmæɡnəs ɪˌfekt/",
+  "source": "lesson"
+ },
+ "SCI02-5": {
+  "headword": "Air resistance",
+  "ipa": "/eə rɪˈzɪstəns/",
+  "source": "lesson"
+ },
+ "SCI02-6": {
+  "headword": "Trajectory",
+  "ipa": "/trəˈdʒektəri/",
+  "source": "lesson"
+ },
+ "SCI03-1": {
+  "headword": "Radioactive decay",
+  "ipa": "/ˌreɪdiəʊˌæktɪv dɪˈkeɪ/",
+  "source": "ai-draft"
+ },
+ "SCI03-2": {
+  "headword": "Isotope",
+  "ipa": "/ˈaɪsətəʊp/",
+  "source": "ai-draft"
+ },
+ "SCI03-3": {
+  "headword": "Cambrian Explosion",
+  "ipa": "/ˌkæmbriən ɪkˈspləʊʒn/",
+  "source": "ai-draft"
+ },
+ "SCI03-4": {
+  "headword": "Multicellular organism",
+  "ipa": "/ˌmʌltiˌseljələ ˈɔːɡənɪzəm/",
+  "source": "ai-draft"
+ },
+ "SCI03-5": {
+  "headword": "Hominid fossil",
+  "ipa": "/ˈhɒmɪnɪd ˌfɒsl/",
+  "source": "ai-draft"
+ },
+ "SOC01-1": {
+  "headword": "Sodium chloride",
+  "ipa": "/ˌsəʊdiəm ˈklɔːraɪd/",
+  "source": "ai-draft"
+ },
+ "SOC01-2": {
+  "headword": "Evaporate",
+  "ipa": "/ɪˈvæpəreɪt/",
+  "source": "ai-draft"
+ },
+ "SOC01-3": {
+  "headword": "Preserve food",
+  "ipa": "/prɪˌzɜːv ˈfuːd/",
+  "source": "ai-draft"
+ },
+ "SOC01-4": {
+  "headword": "Caravan",
+  "ipa": "/ˈkærəvæn/",
+  "source": "ai-draft"
+ },
+ "SOC01-5": {
+  "headword": "Salary",
+  "ipa": "/ˈsæləri/",
+  "source": "ai-draft"
+ },
+ "SOC01-6": {
+  "headword": "Tax",
+  "ipa": "/tæks/",
+  "source": "ai-draft"
+ },
+ "SCI04-1": {
+  "headword": "Laboratory",
+  "ipa": "/ləˈbɒrətri/",
+  "source": "ai-draft"
+ },
+ "SCI04-2": {
+  "headword": "Pitchblende",
+  "ipa": "/ˈpɪtʃblend/",
+  "source": "ai-draft"
+ },
+ "SCI04-3": {
+  "headword": "Electrometer",
+  "ipa": "/ɪˌlekˈtrɒmɪtə/",
+  "source": "ai-draft"
+ },
+ "SCI04-4": {
+  "headword": "Filter",
+  "ipa": "/ˈfɪltə/",
+  "source": "ai-draft"
+ },
+ "SCI04-5": {
+  "headword": "Radioactive",
+  "ipa": "/ˌreɪdiəʊˈæktɪv/",
+  "source": "ai-draft"
+ },
+ "SCI04-6": {
+  "headword": "Radium",
+  "ipa": "/ˈreɪdiəm/",
+  "source": "ai-draft"
+ }
+}

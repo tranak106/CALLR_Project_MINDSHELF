@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 140 140" role="img" aria-label="Novice stamp">
+<circle cx="70" cy="70" r="60" fill="#f7f1e3"/>
+<g fill="none" stroke="#3f6b4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="70" cy="70" r="60"/><path d="M36 96q18-10 34 0q16-10 34 0M70 96V62M70 72c-2-16-14-22-28-20c2 16 14 22 28 20M70 62c2-14 14-20 26-18c-2 14-14 20-26 18"/></g>
+<path fill="#3f6b4d" d="M70 106l2.1 4.6l5 .6l-3.7 3.4l1 4.9l-4.4-2.5l-4.4 2.5l1-4.9l-3.7-3.4l5-.6Z"/>
+</svg>
