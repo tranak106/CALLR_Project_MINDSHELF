@@ -1,496 +1,555 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CALLR — SOC01: Explore Salt's Surprising Historical Power</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'] }, colors: { hall: { bg: '#080c18', surface: '#0e1526', elevated: '#162038' } } } } };
-  </script>
-  <style>
-    :root { color-scheme: dark; }
-    html, body { height: 100%; margin: 0; background-color: #080c18; color: #f8fafc; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
-    @keyframes slideFadeIn { from { opacity: 0; transform: translateY(6px) scale(0.994); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .slide-enter { animation: slideFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .concept-term { display: inline; color: #f5b942; font-weight: 600; border-bottom: 1.5px dotted rgba(245, 185, 66, 0.78); padding-bottom: 0.5px; cursor: pointer; border-radius: 3px; }
-    .concept-term:hover, .concept-term:focus-visible { color: #fef08a; background-color: rgba(245, 185, 66, 0.16); outline: none; }
-    .callout-glass { background: rgba(14, 21, 38, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); }
-    ::-webkit-scrollbar { width: 5px; height: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>CALLR — SOC01: Salt's surprising historical power</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#22201d;--paper:#f4ecda;--line:#c9d6dc;--red:#b23a30;--blue:#2d5a8c;--gold:#8a5a06;--desk:#3b2b20;
+--hand:"Caveat","Segoe Print",cursive;--serif:"Lora",Georgia,serif;--ui:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;font-family:var(--ui);color:var(--ink);overscroll-behavior:none;background:radial-gradient(ellipse at 40% 25%,#6a4c35,var(--desk) 60%,#1d140e)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+#top{height:56px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;color:var(--paper)}
+#where{font:700 clamp(18px,2.4vw,26px) var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#ctl{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.tb{border:1px solid #f4ecda55;background:#0004;color:var(--paper);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13.5px;text-decoration:none}
+.tb[aria-pressed=false]{opacity:.5}
+#dots{display:flex;gap:5px;margin-right:4px}
+#dots button{width:24px;height:6px;border:0;padding:0;border-radius:3px;background:#f4ecda38}
+#dots button.done{background:#d9a94a99}#dots button.cur{background:#e8b84f}
+#book{position:fixed;left:50%;top:60px;transform:translateX(-50%);width:min(1180px,calc(100vw - 20px));height:calc(100dvh - 72px);display:grid;grid-template-columns:1fr 1fr;background:#14110f;border-radius:16px;padding:9px;box-shadow:0 30px 60px #0009;perspective:2200px}
+.page{position:relative;min-height:0;overflow:auto;padding:22px clamp(14px,2.6vw,34px);background:repeating-linear-gradient(transparent 0 29px,var(--line) 29px 30px),var(--paper)}
+#left{border-radius:9px 0 0 9px;box-shadow:inset -22px 0 26px -18px #0006;display:flex;flex-direction:column}
+#right{border-radius:0 9px 9px 0;box-shadow:inset 22px 0 26px -18px #0006;display:flex;flex-direction:column;gap:10px}
+#ribbon{position:absolute;left:calc(50% + 14px);top:0;width:14px;height:64px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:3;pointer-events:none}
+.kick{font:700 19px var(--hand);color:var(--red)}
+h2{font:700 clamp(24px,3.2vw,38px)/1.05 var(--hand);margin:2px 0 10px}
+#cap{min-height:0;overflow:auto;flex:1}
+#capEn{font:400 clamp(15px,1.55vw,19px)/1.75 var(--serif)}
+#capVi{margin-top:10px;font:500 19px/1.3 var(--hand);color:var(--blue)}
+.w{opacity:.07;transition:opacity .25s}.w.on{opacity:1}
+.g{color:var(--gold);font-weight:600;background:linear-gradient(transparent 60%,#f6d36a88 60%);cursor:help}
+#tip{position:fixed;z-index:40;width:min(290px,86vw);background:#fff3a8;padding:11px 14px;box-shadow:0 12px 30px #0007;transform:rotate(-1deg)}
+#tip b{font:700 26px var(--hand)}#tip i{display:block;font:400 12.5px var(--serif);color:#6a5200;font-style:italic}#tip p{margin:5px 0 0;font-size:13.5px;line-height:1.35}
+.num{font:700 19px var(--hand);color:var(--blue)}
+.say{font-size:14.5px;line-height:1.45;margin:0}
+.ink{border:1.8px solid var(--ink);background:#fffaf0;border-radius:14px 10px 15px 9px;padding:9px 15px;font-weight:600;font-size:14.5px;box-shadow:2px 3px 0 #0003}
+.ink:hover{background:#fdf0c4}.ink:disabled{opacity:.45;cursor:default}
+.ink.main{background:var(--ink);color:var(--paper)}
+.ink.ok{background:#cfe6b4;border-color:#3f7a2e;opacity:1}.ink.no{background:#f3c9bd;border-color:var(--red);text-decoration:line-through}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.skip{margin-top:auto;align-self:flex-end;border:0;background:none;text-decoration:underline;font-size:12.5px;color:#6b6257}
+.scrap{position:relative;background:#fffdf6;box-shadow:0 4px 14px #0003;padding:10px 12px;transform:rotate(-.6deg);text-align:center}
+.scrap::before{content:"";position:absolute;width:74px;height:20px;top:-10px;left:calc(50% - 37px);background:#e7d29baa;transform:rotate(-3deg)}
+svg{display:block;width:100%;height:auto;max-height:34vh;overflow:visible}
+svg text{font-family:var(--serif);fill:var(--ink)}
+.pen{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.draw{stroke-dasharray:600;animation:draw 1.2s ease both}@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.reels div{background:#fffdf6;border:1.8px solid var(--ink);border-radius:8px;padding:12px 4px;text-align:center;font:700 clamp(18px,2vw,23px) var(--hand);min-height:56px}
+.spin{animation:spin .16s linear 5}@keyframes spin{50%{transform:translateY(8px);opacity:.3}}
+.nest{border:2px solid var(--ink);border-radius:12px;padding:9px 12px;font:700 21px var(--hand);background:#fffdf6}
+.nest .nest{margin-top:6px;background:#eaf1f8}.nest .nest .nest{background:#fdf0c4}
+.flip{perspective:900px}.flip>div{position:relative;transform-style:preserve-3d;transition:transform .9s;min-height:190px}
+.flip.on>div{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;display:grid;place-items:center;padding:8px}
+.face svg{height:170px}.face.a{background:#3d4a50;border:10px solid #9a6a3c}.face.b{background:#fffdf6;transform:rotateY(180deg);box-shadow:0 4px 14px #0003}
+.finds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.finds button{padding:6px;background:#fffdf6;border:0;box-shadow:0 4px 12px #0003;transform:rotate(-1.4deg)}
+.finds button:nth-child(even){transform:rotate(1.4deg)}
+.finds button.ok{background:#cfe6b4}.finds svg{max-height:17vh}
+#log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:flex-start}
+#log div{font:700 22px/30px var(--hand);color:var(--blue)}#log div::before{content:"✓ ";color:#3f7a2e}
+.live{margin:auto;width:100%;padding:12px}.live svg{max-height:62vh;overflow:hidden}
+.live *{transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.talk{animation:talk .55s ease-in-out infinite}@keyframes talk{50%{transform:scaleY(.25)}}
+.lean{animation:lean 4s ease-in-out infinite}@keyframes lean{50%{transform:translateX(-12px) rotate(-3deg)}}
+.write{stroke-dasharray:24;animation:write 2.4s linear infinite}@keyframes write{from{stroke-dashoffset:24}60%,to{stroke-dashoffset:0}}
+.bub{animation:bub 4.2s ease-in-out infinite both}@keyframes bub{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.06)}18%,75%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-14px)}}
+.mer{animation:mer 6s linear infinite}@keyframes mer{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(-1)}}
+.drop{animation:drop .9s linear infinite}@keyframes drop{from{transform:translateY(-4px);opacity:1}to{transform:translateY(22px);opacity:0}}
+.zoom{animation:zoom 6s linear infinite}@keyframes zoom{0%{transform:scale(1.04);opacity:0}15%{opacity:1}100%{transform:scale(.06);opacity:.5}}
+.rock{animation:rock 3s ease-in-out infinite}@keyframes rock{0%,100%{transform:translateX(-18px) rotate(-4deg)}50%{transform:translateX(18px) rotate(4deg)}}
+.live .wave{transform-box:view-box;animation:wave 2.4s linear infinite}@keyframes wave{to{transform:translateX(80px)}}
+.live .sway{transform-origin:bottom center;animation:sway 3.4s ease-in-out infinite}@keyframes sway{50%{transform:rotate(5deg)}}
+.slatefade{animation:slatefade 9s ease-in-out infinite both}@keyframes slatefade{0%,32%{opacity:1}42%,92%{opacity:0}100%{opacity:1}}
+.brainfade{animation:brainfade 9s ease-in-out infinite both}@keyframes brainfade{0%,32%{opacity:0;transform:scale(.8)}44%,92%{opacity:1;transform:none}100%{opacity:0}}
+.wipe{animation:wipe 1.5s ease-in-out infinite}@keyframes wipe{50%{transform:translate(115px,18px) rotate(-8deg)}}
+.live .spark{stroke:#e8a21f;stroke-width:5;stroke-dasharray:14 180;animation:spark 1.8s linear infinite}@keyframes spark{from{stroke-dashoffset:194}to{stroke-dashoffset:0}}
+.node{animation:node 1.8s ease-in-out infinite}@keyframes node{50%{transform:scale(1.55)}}
+.rise{opacity:0;animation:rise 4s linear infinite}@keyframes rise{20%,60%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+body.paused .live *{animation-play-state:paused!important}
+#leaf{position:absolute;right:9px;top:9px;bottom:9px;width:calc(50% - 9px);transform-origin:left center;background:var(--paper);border-radius:0 9px 9px 0;box-shadow:0 0 30px #0006;z-index:4;pointer-events:none;visibility:hidden}
+#leaf.turn{visibility:visible;animation:turn .9s ease-in-out both}@keyframes turn{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+#modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:12px;background:#1008;overflow:auto}
+.sheet{width:min(100%,560px);max-height:calc(100dvh - 24px);overflow:auto;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px),#fffdf6;border-top:6px solid var(--red);padding:20px;display:flex;flex-direction:column;gap:11px;box-shadow:0 20px 50px #0008}
+.sheet h3{margin:0;font:600 clamp(16px,2.4vw,19px)/1.45 var(--serif)}.sheet p{margin:0;line-height:1.45}
+.opts{display:grid;gap:8px}.opts .ink{text-align:left}
+.gap{display:inline-block;min-width:110px;border-bottom:2.5px solid var(--red);text-align:center}
+.stamp{align-self:center;width:170px;height:170px;border-radius:50%;border:6px double var(--red);color:var(--red);display:grid;place-content:center;text-align:center;font:700 30px/1 var(--hand);transform:rotate(-13deg);animation:stamp .55s cubic-bezier(.5,0,.8,1) both;mix-blend-mode:multiply}
+@keyframes stamp{from{transform:scale(2.8) rotate(12deg);opacity:0}}
+.stars{font-size:32px;color:#b07d1a;text-align:center;letter-spacing:6px}
+#start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 45% 35%,#6a4c35,var(--desk) 60%,#1d140e);perspective:1800px;transition:opacity .5s .6s}
+#start.open{opacity:0;pointer-events:none}
+#cover{position:relative;width:min(380px,88vw);height:min(540px,82dvh);background:linear-gradient(120deg,#26221f,#100e0d);border-radius:8px 18px 18px 8px;box-shadow:0 30px 60px #000a,inset 14px 0 18px -10px #000;color:var(--paper);padding:30px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;transform-origin:left;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+#start.open #cover{transform:rotateY(-105deg)}
+#cover::before{content:"";position:absolute;right:30px;top:-2px;bottom:-2px;width:16px;background:#3a3430;box-shadow:0 0 6px #0008}
+#cover::after{content:"";position:absolute;left:52px;bottom:-34px;width:15px;height:40px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.label{background:var(--paper);color:var(--ink);padding:14px 16px;border-radius:4px;transform:rotate(-1.5deg);z-index:1}
+.label h1{margin:0;font:700 clamp(20px,3.4vw,27px)/1.15 var(--hand)}
+#cover .tb{z-index:1}#go{background:var(--paper);color:var(--ink);position:relative;z-index:1}
+@media (max-width:760px){
+ #book{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,55%);padding:6px;height:calc(100dvh - 100px);top:92px}
+ #top{height:92px;flex-wrap:wrap;gap:4px}#where{width:100%;font-size:19px}
+ #left{border-radius:9px 9px 0 0;box-shadow:inset 0 -16px 20px -16px #0006;padding:12px 16px}#right{border-radius:0 0 9px 9px;box-shadow:inset 0 16px 20px -16px #0006;padding:16px}
+ #ribbon,#leaf{display:none}h2{font-size:23px}#dots button{width:13px}.tb{padding:6px 10px}
+ svg{max-height:22vh}.live{padding:6px}.live svg{max-height:34vh}.finds svg{max-height:9vh}
+}
+@media (max-width:760px){
+ body.acting #book{grid-template-rows:minmax(0,27%) minmax(0,73%)}body.acting #left h2{display:none}
+ body.rev #book{grid-template-rows:minmax(0,1fr)}body.rev #left{display:none}body.rev #right{border-radius:9px;box-shadow:none}
+ #right{gap:7px;padding:12px 14px}#right h2{font-size:21px;margin:0}.say{font-size:13.5px}.ink{padding:7px 12px;font-size:13.5px}
+ .flip>div{min-height:130px}.face svg{height:110px}.reels div{min-height:46px;padding:7px 3px}.nest{padding:6px 10px;font-size:18px}
+ .stamp{width:120px;height:120px;font-size:22px}.stars{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- salt workshop theme: pale paper, white cards, sea teal ---------- */
+:root{--ink:#1d1d1f;--paper:#fff;--red:#b5532f;--blue:#1d6a70;--gold:#8a5300;--line:#0000;--hand:"Newsreader",Georgia,serif;--serif:"Newsreader",Georgia,serif;--ui:"Inter",system-ui,sans-serif}
+html,body{background:#f2f2f0}
+#top{color:var(--ink)}#where{font-weight:500}
+.tb{border:0;background:#76768020;color:var(--ink)}
+#dots button{width:9px;height:9px;border-radius:50%;background:#1d1d1f2e}#dots button.done{background:#1d6a7088}#dots button.cur{background:var(--blue);box-shadow:0 0 0 3px #1d6a702b}
+#book{background:none;box-shadow:none;padding:0;gap:12px}
+.page,#left,#right{background:#fff;border-radius:22px;box-shadow:0 1px 2px #1d1d1f14,0 16px 36px -22px #14282855}
+#leaf{left:0;right:0;top:0;bottom:0;width:auto;border-radius:22px;background:radial-gradient(#cfdada 1.6px,#0000 2px) 0 0/15px 15px #fff;box-shadow:none}
+#leaf.turn{animation:wash .9s ease both}@keyframes wash{0%{opacity:0;transform:translateY(40px)}45%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-26px)}}
+.kick{font:600 12px var(--ui);letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+h2{font-weight:400;letter-spacing:-.01em;margin-top:6px}
+#capEn{font-size:clamp(17px,1.75vw,22px);line-height:1.65}#capVi{font:400 15px/1.5 var(--ui)}
+.g{color:var(--gold);font-weight:500;background:none;border-bottom:2.5px dotted #c98a2b}
+#tip{background:#fff;border-radius:16px;transform:none}#tip b{font-weight:500}
+.num{font:600 13px var(--ui);color:var(--blue)}
+.ink{border:0;border-radius:999px;background:#7676801f;box-shadow:none;font-weight:500}.ink:hover{background:#76768033}.ink.main{background:var(--blue);color:#fff}
+.ink.ok{background:#d9efd5}.ink.no{background:#f6dcd2}
+.opts .ink{border-radius:14px}
+.scrap{border-radius:18px;background:#f5f5f3;box-shadow:none;transform:none}.scrap::before{display:none}
+.sheet{border-radius:22px;border:0;background:#fff}
+.finds button{border-radius:16px;background:#f5f5f3;box-shadow:none;transform:none!important}.finds button.ok{background:#d9efd5}
+.stamp{mix-blend-mode:normal;color:var(--blue);border:5px dotted var(--blue)}
+#log div{font-size:21px}
+.pen{stroke-width:2.2}
+#start{background:#f2f2f0;perspective:none}
+#cover{background:#fff;color:var(--ink);border-radius:28px;box-shadow:0 30px 60px -30px #14282866;height:auto;min-height:min(440px,82dvh);transition:transform .9s,opacity .9s}
+#start.open #cover{transform:translateY(-30px) scale(.97);opacity:0}
+#cover::before,#cover::after{display:none}
+.label{background:none;transform:none;padding:0}.label h1{font:400 clamp(24px,3.6vw,32px)/1.18 var(--serif)}
+#go{background:var(--blue);color:#fff;font-size:15px;padding:11px 20px}
+.sown{fill:none;stroke:var(--blue);stroke-width:7;stroke-linecap:round;stroke-dasharray:0 15;animation:sow 3s linear infinite}@keyframes sow{to{stroke-dashoffset:-60}}
+#task{display:flex;flex-direction:column;gap:8px}#task svg{max-height:30vh}
+.grow{transition:transform .5s,opacity .5s,height .5s,y .5s;transform-box:fill-box;transform-origin:center}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:8px}.order .ink{border-radius:14px;padding:13px 10px}
+@media (max-width:760px){#book{gap:8px}.page{border-radius:18px}#right{border-radius:18px}#left{border-radius:18px;box-shadow:0 1px 2px #1d1d1f14}#task svg{max-height:20vh}#capEn{font-size:16px}}
+.leg{transform-origin:top center!important;animation:leg 1.2s ease-in-out infinite}@keyframes leg{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+.wag{animation:wag 1.4s ease-in-out infinite;transform-origin:left center!important}@keyframes wag{50%{transform:skewY(8deg)}}
+.chase{animation:chase 3.2s ease-in-out infinite}@keyframes chase{50%{transform:translateX(62px)}}
+.fly{animation:fly 7s ease-in-out infinite}@keyframes fly{0%,100%{transform:translate(20px,14px)}50%{transform:translate(-96px,-6px)}}
+.spin2{animation:spin2 .25s linear infinite}@keyframes spin2{50%{transform:scaleX(.15)}}
+.swing{transform-origin:top center!important;animation:swing 2.6s ease-in-out infinite}@keyframes swing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.drip{animation:drop 1.4s linear infinite}
+.turnsun{animation:turnsun 14s linear infinite;transform-box:view-box!important;transform-origin:0 0!important}@keyframes turnsun{to{transform:rotate(360deg)}}
+.steam{animation:steam 2.8s ease-out infinite}@keyframes steam{0%{opacity:0;transform:translateY(14px)}35%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.crystal{animation:crystal 3.6s ease-in-out infinite}@keyframes crystal{0%,100%{transform:scale(.2);opacity:0}30%,75%{transform:scale(1);opacity:1}}
+.live .march{animation:march 16s linear infinite}@keyframes march{from{transform:translateX(0)}to{transform:translateX(240px)}}
+.tilt{transform-box:view-box!important;transform-origin:0 10px!important;animation:tilt 4s ease-in-out infinite}@keyframes tilt{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-6deg)}}
+.phase{opacity:0;animation:phase 12s linear infinite}@keyframes phase{0%,30%{opacity:1}34%,97%{opacity:0}100%{opacity:1}}
+.cart{animation:cart 4s ease-in-out infinite}@keyframes cart{0%{transform:translateX(-60px)}50%{transform:translateX(40px)}100%{transform:translateX(-60px)}}
+.spark{stroke-dasharray:14 12;animation:sow 1s linear infinite}
+body.paused .live *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.phase:first-of-type{opacity:1}}
+.live [transform]{transform-box:view-box;transform-origin:0 0}
+</style>
 </head>
-<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
-  <div class="h-[100dvh] max-h-[100dvh] flex flex-col bg-hall-bg relative overflow-hidden">
-    <header class="shrink-0 z-30 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 py-2 border-b border-white/10 bg-hall-bg/90 backdrop-blur-md">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="passageBadge" class="shrink-0 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wider uppercase">SOC01 · Society</span>
-        <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">Explore Salt's Surprising Historical Power</h1>
-      </div>
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mr-1" aria-label="Overall progress">
-          <div class="w-20 md:w-24 h-1.5 rounded-full bg-white/10 overflow-hidden"><div id="overallProgressFill" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 via-sky-400 to-emerald-400 transition-all duration-300"></div></div>
-          <span id="overallProgressText" class="font-semibold text-slate-200 tabular-nums">0%</span>
-        </div>
-        <button id="toggleSoundBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-medium text-slate-300 transition">Sound: Off</button>
-        <button id="toggleViBtn" type="button" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg border border-white/10 bg-hall-surface hover:bg-hall-elevated text-xs font-semibold text-slate-200 transition">VI: Off</button>
-        <button id="toggleConceptsBtn" type="button" aria-expanded="false" aria-controls="explorationDrawer" class="px-3 py-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 hover:bg-amber-400/20 text-xs font-semibold text-amber-200 transition">Concepts</button>
-      </div>
-    </header>
-
-    <main class="flex-1 min-h-0 flex flex-col relative overflow-y-auto lg:overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(245,185,66,0.09)_0%,rgba(56,189,248,0.05)_40%,rgba(8,12,24,0)_76%)]"></div>
-      <section id="presentationStage" aria-live="polite" class="relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5"></section>
-    </main>
-
-    <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/55 backdrop-blur-xs"></div>
-    <aside id="explorationDrawer" aria-label="SOC01 Key Concepts" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-hall-surface/98 border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
-      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-b border-white/10">
-        <div><h2 class="text-sm font-bold text-white tracking-wide">Understand · Key Concepts</h2><p class="text-[11px] text-slate-400">Tap any highlighted term in the scene or review below</p></div>
-        <button id="closeDrawerBtn" type="button" aria-label="Close concepts drawer" class="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition">✕</button>
-      </div>
-      <ul id="drawerConceptList" class="flex-1 overflow-y-auto px-5 py-3.5 divide-y divide-white/10"></ul>
-    </aside>
-
-    <div id="conceptPopover" role="dialog" aria-label="Concept definition" class="fixed z-50 hidden w-[90vw] max-w-xs rounded-2xl border border-amber-400/35 bg-hall-surface/98 backdrop-blur-xl p-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-2 mb-1.5">
-        <div class="flex flex-wrap items-baseline gap-1.5"><span id="popoverId" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300"></span><span id="popoverWord" class="text-sm font-bold text-amber-300"></span><span id="popoverPos" class="text-xs text-sky-300"></span></div>
-        <button id="closePopoverBtn" type="button" aria-label="Close popover" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
-      </div>
-      <p id="popoverEn" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-      <p id="popoverVi" class="hidden mt-2 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed"></p>
-      <p id="popoverEx" class="mt-2 text-[11px] text-slate-400 italic"></p>
-    </div>
-
-    <footer class="shrink-0 z-30 flex items-center justify-between gap-3 px-3 sm:px-6 py-2.5 border-t border-white/10 bg-hall-bg/92 backdrop-blur-md">
-      <button id="prevSlideBtn" type="button" class="px-3.5 py-1.5 rounded-xl border border-white/10 bg-hall-surface hover:bg-hall-elevated disabled:opacity-35 disabled:cursor-not-allowed text-xs sm:text-sm font-medium text-slate-200 transition">← Previous</button>
-      <nav id="slideTimeline" aria-label="Scene timeline" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5"></nav>
-      <button id="nextSlideBtn" type="button" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-xs sm:text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition">Next →</button>
-    </footer>
+<body>
+<header id="top">
+  <div id="where">The salt workshop</div>
+  <div id="ctl">
+    <div id="dots"></div>
+    <button class="tb" id="bPause" aria-label="Pause">⏸</button>
+    <button class="tb" id="bVi" aria-pressed="false" aria-label="Vietnamese help">VI</button>
+    <button class="tb" id="bSay" aria-pressed="true" aria-label="Voice-over">🗣</button>
+    <button class="tb" id="bMus" aria-pressed="true" aria-label="Music">♪</button>
+    <a class="tb" href="/" target="_top">← Library</a>
   </div>
+</header>
+<main id="book">
+  <section class="page" id="left">
+    <div class="kick" id="kick"></div><h2 id="title"></h2>
+    <div id="log" hidden></div>
+    <div id="cap" hidden><div id="capEn"></div><div id="capVi" hidden></div></div>
+  </section>
+  <section class="page" id="right" aria-live="polite"></section>
+  <div id="leaf"></div>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<div id="modal" hidden></div>
+<div id="start"><div id="cover">
+  <svg viewBox="0 0 120 120" style="width:96px" aria-hidden="true"><path class="sown" d="M60 12L104 45 87 105H33L16 45Z M16 45h88 M60 12L40 45l20 60 20-60z"/></svg>
+  <div class="label"><div class="kick">SOC01 · Salt workshop</div><h1 id="startH">Fetching the salt…</h1></div>
+  <button class="tb" id="go" disabled>Loading</button>
+  <a class="tb" href="/" target="_top">Back to library</a>
+</div></div>
+<script>
+"use strict";
+const SHEET_ID='1eVBGI3t1gC_7geR-IVIpLgpieZ1lA89dL5bBL6NuRYo';
+const Q=new URLSearchParams(location.search);
+const PASSAGE=(Q.get('passage')||'SOC01').toUpperCase();
+let LEARNER=Q.get('learnerId')||Q.get('userid')||'';
+try{LEARNER=LEARNER||localStorage.getItem('callr_learner_id')||'';}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+let W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
 
-  <div id="checkpointBackdrop" role="dialog" aria-modal="true" aria-labelledby="checkpointQuestion" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface p-5 sm:p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-2 mb-2"><span id="checkpointBadge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Checkpoint</span><span id="checkpointAttemptMeta" class="text-xs text-slate-400">Server-validated</span></div>
-      <h3 id="checkpointQuestion" class="text-base sm:text-lg font-semibold text-white mb-4 leading-snug"></h3>
-      <div id="checkpointInputArea" class="mb-4"></div>
-      <div id="checkpointFeedback" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed"></div>
-      <div class="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
-        <button id="closeCheckpointBtn" type="button" class="px-3.5 py-2 rounded-xl border border-white/10 bg-hall-elevated hover:bg-white/10 text-xs sm:text-sm font-medium text-slate-200 transition">Review Scene</button>
-        <div class="flex items-center gap-2">
-          <button id="submitCheckpointBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold text-slate-950 transition">Check Answer</button>
-          <button id="continueCheckpointBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-xs sm:text-sm font-bold text-slate-950 transition">Continue →</button>
-        </div>
-      </div>
-    </div>
-  </div>
+/* ================= DATA: everything the learner reads comes from MASTER_SHEET ================= */
+let seq=0;
+function readTab(tab,mustHave){
+  return new Promise((res,rej)=>{
+    const fn='__gs'+(seq++),s=document.createElement('script');
+    const done=()=>{clearTimeout(t);delete window[fn];s.remove();};
+    const t=setTimeout(()=>{done();rej(new Error(tab+': timed out'));},15000);
+    window[fn]=r=>{done();
+      if(!r||r.status==='error')return rej(new Error(tab+': the sheet refused the request'));
+      const head=r.table.cols.map(c=>String(c.label||'').trim());
+      if(!head.includes(mustHave))return rej(new Error(tab+': column "'+mustHave+'" not found'));
+      res(r.table.rows.map(row=>Object.fromEntries(head.map((h,i)=>{const c=row.c[i];return[h.split(' (')[0],c&&c.v!=null?String(c.v):''];}))));
+    };
+    s.onerror=()=>{done();rej(new Error(tab+': could not connect'));};
+    s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${fn}&headers=1&sheet=${encodeURIComponent(tab)}`;
+    document.head.appendChild(s);
+  });
+}
+const D={scenes:[],cps:[],words:[],title:''};
+function formOf(word){ // matches the word and its regular endings
+  const w=word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('\\b('+(w.endsWith('e')?w.slice(0,-1)+'(?:e|es|ed|ing)':w.endsWith('y')?w.slice(0,-1)+'(?:y|ies|ied|ying)':w+'(?:s|es|ed|ing)?')+')\\b','i');
+}
+async function loadData(){
+  const [learn,cps,und,voc]=await Promise.all([
+    readTab('Learn','Text (English)'),readTab('Checkpoints','CheckpointID'),
+    readTab('Understand','Concept'),readTab('Vocab','Word')]);
+  const mine=r=>r.PassageCode.trim().toUpperCase()===PASSAGE;
+  const row=learn.find(mine);if(!row)throw new Error('No '+PASSAGE+' row in the Learn tab');
+  D.title=row.Heading;
+  const text=row.Text.replace(/\*/g,''), re=/(?:^|\n)\s*Scene\s+(\d+)\s*:\s*([^\n]*)\n/gi, hits=[...text.matchAll(re)];
+  D.scenes=hits.map((m,i)=>({title:m[2].trim(),text:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length).trim()}));
+  if(D.scenes.length<4)throw new Error('The Learn tab needs four "Scene n: Title" blocks');
+  D.cps=cps.filter(r=>mine(r)&&!/^(n|no|false)$/i.test(r.Active)).sort((a,b)=>a.CheckpointOrder-b.CheckpointOrder).map(r=>({
+    after:Number((r.AfterSceneID.match(/-S(\d+)\s*$/i)||[])[1])||4,
+    q:r.Question,opts:r.Options.split('|').map(o=>o.trim().replace(/^[A-D]\.\s*/,'')),
+    ans:'ABCD'.indexOf(r.AnswerKey.trim().toUpperCase()),why:r.Explanation})).filter(c=>c.ans>=0&&c.q);
+  const W=new Map();
+  voc.filter(mine).forEach(r=>W.set(r.Word.toLowerCase(),{w:r.Word,ipa:r.IPA,pos:r.PartOfSpeech,vi:r['Vietnamese meaning'],ex:r['Example sentence']}));
+  und.filter(mine).forEach(r=>{const w=r.Concept.replace(/\s*\(.*\)\s*$/,''),k=w.toLowerCase();
+    W.set(k,Object.assign({w,pos:(r.Concept.match(/\((.*)\)/)||[])[1]||''},W.get(k),{def:r.Definition,vi:r['Vietnamese explanation'],ex:(W.get(k)||{}).ex||r.Example.replace(/^"|"$/g,'')}));});
+  D.words=[...W.values()];
+}
 
-  <script>
-    (() => {
-      'use strict';
 
-      const SoundEngine = (() => {
-        let ctx = null, enabled = false;
-        function ensureCtx() { if (!ctx) { const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
-        function setEnabled(v) { enabled = Boolean(v); if (enabled) ensureCtx(); }
-        function isEnabled() { return enabled; }
-        function playClick(freq = 540) {
-          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(freq, now);
-          g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.045, now + 0.01); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.085);
-        }
-        function playChime(success = true) {
-          if (!enabled) return; const ac = ensureCtx(); if (!ac) return; const now = ac.currentTime;
-          (success ? [523.25, 659.25, 783.99] : [240, 196]).forEach((f, idx) => {
-            const o = ac.createOscillator(), g = ac.createGain(), t0 = now + idx * 0.075;
-            o.type = success ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t0);
-            g.gain.setValueAtTime(0.001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
-            o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.25);
-          });
-        }
-        return { setEnabled, isEnabled, playClick, playChime };
-      })();
+/* ================= MUSIC + SOUND (synthesised, original study theme in C major) ================= */
+function makeNoise(ac){const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+function makeTheme(ac,out){
+  const BEAT=60/96,BAR=BEAT*4,hz=m=>440*Math.pow(2,(m-72)/12);
+  function note(m,t,dur,g,type,a){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=hz(m);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g,t+(a||.008));v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(out);o.start(t);o.stop(t+dur+.02);}
+  // C Am F G | C Em F G
+  const CH=[[48,60,64,67],[45,60,64,69],[41,60,65,69],[43,59,62,67],[48,60,64,67],[40,59,64,67],[41,60,65,69],[43,59,62,67]],
+    TUNE=[[76,0,79,0],[76,74,72,0],[77,0,81,79],[74,0,0,0],[76,79,84,0],[83,79,76,0],[81,0,77,76],[74,0,71,0]];
+  function bar(i,t){const k=i%8,c=CH[k];
+    note(c[0],t,BAR*.9,.11,'sine',.03);
+    [1,2,3,2,1,2,3,2].forEach((n,j)=>note(c[n],t+j*BEAT/2,BEAT*.8,.05,'triangle'));
+    if(Math.floor(i/8)%2||i%16>3)TUNE[k].forEach((m,j)=>{if(m){note(m,t+j*BEAT,BEAT*1.5,.055,'sine');note(m+12,t+j*BEAT,BEAT*.5,.012,'sine');}});
+  }
+  return{bar,BAR};
+}
+const Snd=(()=>{let ac,master,music,duckG,noise,theme,next=0,n=0,on=true,ducked=false;
+  function start(){
+    if(ac){ac.resume();return;}
+    try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+    master=ac.createGain();master.gain.value=.75;master.connect(ac.destination);
+    music=ac.createGain();music.gain.value=on?1.6:0;duckG=ac.createGain();duckG.gain.value=ducked?.25:1;music.connect(duckG);duckG.connect(master);
+    noise=makeNoise(ac);theme=makeTheme(ac,music);next=ac.currentTime+.1;
+    setInterval(()=>{if(ac.state!=='running')return;if(next<ac.currentTime)next=ac.currentTime+.05;while(next<ac.currentTime+1.2){if(on)theme.bar(n++,next);next+=theme.BAR;}},200);
+  }
+  function tone(f,dur,g,type,at){if(!ac)return;const t=ac.currentTime+(at||0),o=ac.createOscillator(),v=ac.createGain();o.type=type||'triangle';o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(master);o.start(t);o.stop(t+dur+.02);}
+  function hiss(f,dur,g){if(!ac)return;const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b);b.connect(v);v.connect(master);s.start(t);s.stop(t+dur);}
+  return{start,tap:()=>tone(560,.08,.12),good:()=>[523,659,784].forEach((f,i)=>tone(f,.25,.13,'triangle',i*.08)),bad:()=>tone(160,.3,.14,'sawtooth'),
+    page:()=>hiss(2600,.55,.18),thump:()=>{tone(90,.35,.6,'sine');hiss(500,.2,.3);},
+    duck:d=>{if(d===ducked)return;ducked=d;if(duckG)duckG.gain.setTargetAtTime(d?.25:1,ac.currentTime,d?.08:.5);},
+    hold:h=>{if(ac)h?ac.suspend():ac.resume();},
+    set:o=>{on=o;if(music)music.gain.value=on?1.6:0;}};
+})();
+document.body.insertAdjacentHTML('beforeend','<input id="vol" type="hidden" value="1">');
 
-      const URL_PARAMS = new URLSearchParams(window.location.search);
-      const PASSAGE_CODE = (URL_PARAMS.get('passage') || 'SOC01').trim().toUpperCase();
-      const RAW_LEARNER = (URL_PARAMS.get('learnerId') || URL_PARAMS.get('userid') || (typeof localStorage !== 'undefined' ? localStorage.getItem('callr_learner_id') : '') || '').trim();
-      const LEARNER_ID = RAW_LEARNER || 'guest';
-      const API_ENDPOINT = '/api/sheet';
-      const CACHE_KEY = `CALLR_PROGRESS_${PASSAGE_CODE}_${LEARNER_ID || 'guest'}`;
+/* ================= VOICE-OVER (the device's English voice reads the sheet text) ================= */
+const Voice=(()=>{const tts=window.speechSynthesis;let tok=0,busy=false;
+  const pick=()=>{const v=tts.getVoices().filter(x=>/^en[-_]/i.test(x.lang));return v.find(x=>/natural|neural|enhanced|premium/i.test(x.name))||v.find(x=>/google uk english male|daniel|arthur/i.test(x.name))||v.find(x=>/en[-_]GB/i.test(x.lang))||v[0];};
+  if(tts)tts.getVoices(); // ask early: some browsers load the list late
+  function stop(){tok++;busy=false;Snd.duck(false);if(tts){tts.cancel();tts.resume();}}
+  function speak(text,end){
+    stop();if(!tts)return false;
+    const mine=tok,u=new SpeechSynthesisUtterance(text),v=pick();
+    if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-GB';
+    u.rate=.92;u.pitch=.9;u.volume=+$("vol").value;
+    u.onend=u.onerror=()=>{if(mine!==tok)return;busy=false;Snd.duck(false);if(end)end();};
+    busy=true;Snd.duck(true);Voice.u=u; // keep a reference so the end event is not lost
+    tts.speak(u);return true;
+  }
+  return{speak,stop,unlock:()=>{if(tts)tts.speak(new SpeechSynthesisUtterance(''));},
+    hold:h=>{if(tts&&busy)h?tts.pause():tts.resume();},get busy(){return busy;}};
+})();
 
-      const badgeEl = document.getElementById('passageBadge');
-      if (badgeEl) badgeEl.textContent = `${PASSAGE_CODE} · Society`;
 
-      function saveSessionCache() { try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ completedScenes: Array.from(state.completedScenes), passedCheckpoints: Array.from(state.passedCheckpoints), showVietnamese: state.showVietnamese })); } catch {} }
-      function hydrateFromSessionCache() {
-        try {
-          const raw = sessionStorage.getItem(CACHE_KEY); if (!raw) return false; const p = JSON.parse(raw);
-          if (Array.isArray(p.completedScenes)) p.completedScenes.forEach(id => state.completedScenes.add(String(id)));
-          if (Array.isArray(p.passedCheckpoints)) p.passedCheckpoints.forEach(id => state.passedCheckpoints.add(String(id)));
-          if (typeof p.showVietnamese === 'boolean') state.showVietnamese = p.showVietnamese;
-          return true;
-        } catch { return false; }
-      }
-      function unwrapProxyResponse(j) { return (j && j.mode === 'sheet' && j.data) ? j.data : j; }
-      function applyRemoteExperience(data) {
-        if (!data || typeof data !== 'object') return;
-        const prefixRe = new RegExp('^' + PASSAGE_CODE + '-', 'i');
-        (data.sceneProgress || []).forEach(r => { if (String(r.Status || r.status || '').toLowerCase() === 'completed') state.completedScenes.add(String(r.SceneID || r.sceneId || '').replace(prefixRe, '')); });
-        (data.checkpointProgress || []).forEach(r => { const pv = r.Passed ?? r.passed; if (pv === true || String(pv).toUpperCase() === 'Y') state.passedCheckpoints.add(String(r.CheckpointID || r.checkpointId || '').replace(prefixRe, '')); });
-        if (data.learnerPreferences && typeof data.learnerPreferences.showVietnamese === 'boolean') state.showVietnamese = data.learnerPreferences.showVietnamese;
-        saveSessionCache(); syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons();
-      }
+/* ================= CAPTIONS + GOLD WORDS ================= */
+const Cap={spans:[],n:0,clock:0,done:null};
+let paused=false,held=false,aloud=true,showVi=false,run=0;
+const countWords=t=>t.split(/\s+/).filter(Boolean).length;
+function narrate(i){ // read sentence i, then the next one
+  const v=Cap.voice;if(!v)return;
+  if(i>=v.parts.length){Cap.voice=null;Voice.stop();return;}
+  v.i=i;v.time=0;v.limit=v.ends[i];v.max=countWords(v.parts[i])*.8+4;
+  if(!Voice.speak(v.parts[i],()=>narrate(i+1)))Cap.voice=null;
+}
+function startVoice(text){
+  const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);let sum=0;
+  Cap.voice={parts,ends:parts.map(p=>sum+=countWords(p))};narrate(0);
+}
+function say(text){
+  closeTip();
+  const found=D.words.map(w=>({w,m:text.match(formOf(w.w))})).filter(x=>x.m).map(x=>({a:x.m.index,b:x.m.index+x.m[0].length,w:x.w})).sort((p,q)=>p.a-q.a);
+  let at=0,html='';
+  const words=s=>s.split(/(\s+)/).map(t=>t.trim()?`<span class="w">${esc(t)}</span>`:t).join('');
+  found.forEach(f=>{if(f.a<at)return;html+=words(text.slice(at,f.a))+`<span class="w g" tabindex="0" data-k="${D.words.indexOf(f.w)}">${esc(text.slice(f.a,f.b))}</span>`;at=f.b;});
+  $('capEn').innerHTML=html+words(text.slice(at));
+  const vi=found.map(f=>`${f.w.w}: ${f.w.vi}`).join(' · ');
+  $('capVi').textContent=vi;$('capVi').hidden=!showVi;$('cap').hidden=false;$('cap').scrollTop=0;
+  Cap.spans=[...$('capEn').querySelectorAll('.w')];Cap.n=0;Cap.clock=0;Cap.voice=null;Cap.text=text;
+  if(aloud)startVoice(text);
+  return new Promise(r=>Cap.done=r);
+}
+function updateCap(dt){
+  if(Cap.voice){Cap.voice.time+=dt;if(Cap.voice.time>Cap.voice.max)narrate(Cap.voice.i+1);} // safety net if the device never reports the end
+  if(!Cap.done)return;Cap.clock+=dt;
+  const v=Cap.voice,limit=v?v.limit:Cap.spans.length,pace=v?.34:.26;
+  while(Cap.n<Math.min(limit,Cap.spans.length)&&Cap.clock>pace){Cap.clock-=pace;const el=Cap.spans[Cap.n++];el.classList.add('on');const c=$('cap');if(el.offsetTop>c.clientHeight-40)c.scrollTop=el.offsetTop-c.clientHeight+40;}
+  if(Cap.n>=limit)Cap.clock=Math.min(Cap.clock,v?pace:9);
+  if(!v&&Cap.n>=Cap.spans.length&&Cap.clock>1.6){const d=Cap.done;Cap.done=null;d();}
+}
+function openTip(el){
+  const w=D.words[el.dataset.k],t=$('tip');held=true;Voice.hold(true);
+  t.innerHTML=`<b>${esc(w.w)}</b><i>${esc([w.ipa,w.pos].filter(Boolean).join(' · '))}</i><p><strong>${esc(w.vi)}</strong></p>${w.def?`<p>${esc(w.def)}</p>`:''}`;
+  t.hidden=false;const r=el.getBoundingClientRect();
+  t.style.left=Math.max(8,Math.min(W-t.offsetWidth-8,r.left))+'px';t.style.top=Math.max(8,r.top-t.offsetHeight-8)+'px';
+}
+function closeTip(){$('tip').hidden=true;if(held){held=false;if(!paused)Voice.hold(false);}}
+document.addEventListener('pointerover',e=>{const el=e.target.closest('.g');if(el&&el.classList.contains('on'))openTip(el);});
+document.addEventListener('pointerout',e=>{if(e.pointerType!=='touch'&&e.target.closest('.g'))closeTip();});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.g');el?openTip(el):closeTip();});
+document.addEventListener('focusin',e=>{if(e.target.classList.contains('g'))openTip(e.target);});
 
-      const ServerValidator = {
-        loadProgress() {
-          if (hydrateFromSessionCache()) { syncViButtonUI(); renderDrawerConcepts(); renderTimeline(); updateProgress(); updateNavButtons(); }
-          (async () => {
-            try {
-              const qs = new URLSearchParams({ action: 'getPassageExperience', passageCode: PASSAGE_CODE, learnerId: LEARNER_ID });
-              const res = await fetch(`${API_ENDPOINT}?${qs.toString()}`, { method: 'GET', cache: 'no-store' });
-              const inner = unwrapProxyResponse(await res.json());
-              if (res.ok && inner && inner.success !== false && inner.data) { applyRemoteExperience(inner.data); return; }
-            } catch {}
-            try {
-              const bp = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE };
-              const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'getPassageExperience', ...bp, payload: bp }) });
-              const inner = unwrapProxyResponse(await res.json());
-              if (res.ok && inner && inner.success !== false && inner.data) applyRemoteExperience(inner.data);
-            } catch {}
-          })();
-        },
-        saveScene(id) {
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, sceneId: `${PASSAGE_CODE}-${id}`, status: 'completed' };
-          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'saveSceneProgress', ...payload, payload }) });
-        },
-        async validate(id, ans) {
-          const answer = Array.isArray(ans) ? ans.join(' | ') : String(ans);
-          const payload = { learnerId: LEARNER_ID, passageCode: PASSAGE_CODE, checkpointId: `${PASSAGE_CODE}-${id}`, answer };
-          const res = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ action: 'submitCheckpointAnswer', ...payload, payload }) });
-          const inner = unwrapProxyResponse(await res.json());
-          if (!res.ok || inner.success === false) throw new Error((inner.error && inner.error.message) || 'Validation failed.');
-          return inner.data;
-        },
-        completePassage() {
-          const payload = { username: LEARNER_ID, learnerId: LEARNER_ID, passage_code: PASSAGE_CODE, passageCode: PASSAGE_CODE, status: 'done', quiz_score: null };
-          return fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ action: 'progress', ...payload, payload }) });
-        }
-      };
 
-      const CONCEPTS = {
-        'sodium chloride': { id: 'SOC01-1', word: 'Sodium chloride', pos: 'n.', en: 'A chemical compound commonly known as table salt.', vi: 'Natri clorua, hợp chất hóa học thường được gọi là muối ăn.', ex: '"Every animal depends on salt, or sodium chloride."' },
-        evaporate: { id: 'SOC01-2', word: 'Evaporate', pos: 'v.', en: 'To change from a liquid into a gas, often leaving dissolved substances behind.', vi: 'Bay hơi, quá trình chất lỏng chuyển thành khí, có thể để lại các chất hòa tan.', ex: '"Civilizations began evaporating seawater in sunny basins."' },
-        'preserve food': { id: 'SOC01-3', word: 'Preserve food', pos: 'v. phrase', en: 'To prevent food from spoiling so that it can be stored for longer.', vi: 'Bảo quản thực phẩm, ngăn thực phẩm hư hỏng để kéo dài thời gian sử dụng.', ex: '"Salt preserved food by drawing water out of bacteria cells."' },
-        caravan: { id: 'SOC01-4', word: 'Caravan', pos: 'n.', en: 'A group of people or vehicles travelling together, especially across a desert.', vi: 'Đoàn lữ hành, đoàn người hoặc phương tiện di chuyển cùng nhau, đặc biệt qua sa mạc.', ex: '"Camel caravans hauled slabs of Saharan rock salt into West Africa."' },
-        salary: { id: 'SOC01-5', word: 'Salary', pos: 'n.', en: "Regular payment received for work; the passage connects the word's origin to the Latin word sal.", vi: 'Tiền lương; bài đọc liên hệ nguồn gốc từ này với từ Latin sal, nghĩa là muối.', ex: '"Likely inspired our word salary, from sal, Latin for salt."' },
-        tax: { id: 'SOC01-6', word: 'Tax', pos: 'n.', en: 'Money that people or businesses must pay to the government.', vi: 'Thuế, khoản tiền cá nhân hoặc doanh nghiệp phải nộp cho nhà nước.', ex: '"Unfair French salt taxes fueled the French Revolution."' }
-      };
+const svg=(vb,body,label)=>`<svg viewBox="${vb}" role="img" aria-label="${label}">${body}</svg>`;
+/* ================= SKETCHES for the find-it round ================= */
+const camel=(x,y,s,d)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="bob" style="animation-delay:${d}s">
+ ${[[14,0],[26,.5],[58,.25],[70,.75]].map(([lx,l])=>`<path class="pen leg" style="animation-delay:${-l}s" d="M${lx} 40v30"/>`).join('')}
+ <path class="pen" style="fill:#d9ab72" d="M8 44q-6-18 12-22q8-20 24-2q12-16 24 4q10 2 12-8l6-20q2-8 14-5l6 8-12 2-6 30q-4 16-18 16H22q-12 0-14-3z"/>
+ <rect class="pen" style="fill:#fff" x="30" y="14" width="34" height="18" rx="3"/></g></g>`;
+const ART={
+  caravan:camel(14,52,.95,0)+camel(108,66,.8,-.6)+'<path class="pen" d="M10 140q60-16 100 0t80-2"/>',
+  slab:'<path class="pen" style="fill:#fff" d="M35 70l90-22 45 26-88 26zM35 70v40l47 30V100zM82 100v40l88-26V74z"/>',
+  basin:'<path class="pen" style="fill:#cfe6ea" d="M20 60h70v36H20zM110 60h70v36h-70zM20 108h70v36H20zM110 108h70v36h-70z"/><circle class="pen" style="fill:#f3c552" cx="100" cy="28" r="14"/>',
+  banquet:'<path class="pen" style="fill:#c99a62" d="M15 95h170v14H15z"/><path class="pen" d="M32 109v40M168 109v40"/><path class="pen" style="fill:#e9b98c" d="M45 95q0-30 28-30t28 30z"/><path class="pen" d="M118 95l-6-30h24l-6 30M124 65V50M150 95q18-26 30 0"/>',
+  noble:'<path class="pen" style="fill:#f3c552" d="M70 48V20l16 14 14-20 14 20 16-14v28z"/><circle class="pen" cx="100" cy="72" r="24"/><path class="pen" style="fill:#d8c4e8" d="M48 165q4-70 52-70t52 70z"/><circle cx="92" cy="70" r="3"/><circle cx="108" cy="70" r="3"/>'
+};
 
-      const SLIDES = [
-        { id: 'S1', order: 1, title: 'A Craving Built Into Our Cells' },
-        { id: 'S2', order: 2, title: 'Surviving Without Refrigerators' },
-        { id: 'S3', order: 3, title: 'Traded Ounce for Ounce With Gold' },
-        { id: 'S4', order: 4, title: 'Revolutions to Table Shakers' }
-      ];
+/* ================= MOVING SCENES ================= */
+const grains=(x,y,n,spread,cls)=>Array.from({length:n},(_,k)=>`<circle class="${cls}" cx="${x+(k*37)%spread}" cy="${y+(k*11)%9}" r="3.2" fill="#fff" stroke="#8aa" style="animation-delay:${(-k*.23).toFixed(2)}s"/>`).join('');
+const person=(x,y,d,flag)=>`<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${d}s"><circle class="pen" style="fill:#fdf0c4" cx="0" cy="0" r="12"/><path class="pen" d="M0 12v38"/><path class="pen leg" d="M0 50l-10 30"/><path class="pen leg" style="animation-delay:-.6s" d="M0 50l10 30"/><path class="pen" d="M0 22l16 12"/>${flag?'<path class="pen" d="M16 34v-58"/><path class="pen wag" style="fill:#f6dcd2" d="M16-24h34v20H16z"/>':''}</g></g>`;
+const SCENE=[
+ /* a goat chases a hiker while another is flown away */
+ `<path class="pen" style="fill:#e4eadf" d="M-6 292L90 170l50 46 76-96 150 172z"/>
+ <g class="fly"><g transform="translate(150 20)"><path class="pen spin2" d="M-6 6h112"/><path class="pen" style="fill:#cfe6ea" d="M20 22q30-22 58 0q-6 20-34 20t-24-20zM78 26l44-8v-12"/><path class="pen" d="M50 6v8M50 42v40"/><g class="swing"><path class="pen" style="fill:#fff" d="M34 96q-4-18 18-16q22-2 16 16l-6 4v14M40 100v14M34 96l-10-6 8-10 10 6"/></g></g></g>
+ <g class="chase"><g transform="translate(34 212)"><path class="pen" style="fill:#fff" d="M10 40q-6-24 26-22h26l10-22q12-6 20 8l-14 6-6 24q-4 14-20 12H26z"/><path class="pen" d="M72-6q-2-16-14-16M82-4q4-14-6-22"/><path class="pen leg" d="M24 52v24"/><path class="pen leg" style="animation-delay:-.6s" d="M52 52v24"/></g></g>
+ ${person(250,188,-.3)}<rect class="pen" x="226" y="204" width="20" height="32" rx="7" style="fill:#b5532f"/>${grains(236,160,6,34,'drip')}`,
+ /* the sun works the salt pans and fish dry */
+ `<g transform="translate(64 58)"><g class="turnsun">${[0,45,90,135,180,225,270,315].map(a=>`<path class="pen" style="stroke:#c98a2b" transform="rotate(${a})" d="M0 36v16"/>`).join('')}<circle class="pen" style="fill:#f3c552" r="27"/></g></g>
+ <path class="pen" d="M150 40h190M175 40v18M230 40v18M285 40v18"/>${[175,230,285].map((x,k)=>`<g class="swing" style="animation-delay:${-k*.7}s"><path class="pen" style="fill:#cfe6ea" d="M${x} 58q22 26 0 58q-22-32 0-58zM${x} 112l-11 18h22z"/><circle cx="${x}" cy="74" r="2.6"/></g>`).join('')}
+ <path class="pen" style="fill:#cfe6ea" d="M20 210h320l-26 70H46z"/>${[232,256].map((y,k)=>`<path class="pen wave" style="stroke:#1d6a70;animation-delay:${-k}s" d="M-40 ${y}${'q20-9 40 0t40 0'.repeat(6)}"/>`).join('')}
+ ${[70,130,190,250,300].map((x,k)=>`<path class="pen steam" style="stroke:#7ba;animation-delay:${-k*.6}s" d="M${x} 200q-9-12 0-22t0-22"/>`).join('')}
+ ${[80,140,205,270].map((x,k)=>`<path class="pen crystal" style="fill:#fff;animation-delay:${-k*.8}s" d="M${x} 196l12 12-12 8-12-8z"/>`).join('')}`,
+ /* caravans cross the desert; salt and gold hang level */
+ `<circle class="pen" style="fill:#f3c552" cx="310" cy="46" r="24"/>
+ <path class="pen" style="fill:#f4e2bd" d="M-6 232q90-50 180-8t192-6v86H-6z"/>
+ <g class="march">${camel(-110,170,.95,0)}${camel(10,176,.95,-.4)}${camel(130,170,.95,-.8)}${camel(250,176,.95,-1.2)}${camel(-230,176,.95,-1)}</g>
+ <g transform="translate(146 26)"><path class="pen" d="M0 4v92M-30 96h60"/><g class="tilt"><path class="pen" d="M-78 10h156M-78 10l-22 40h44zM78 10l-22 40h44z"/><rect class="pen" style="fill:#fff" x="-94" y="34" width="32" height="16" rx="3"/><path class="pen" style="fill:#f3c552" d="M62 50q16-30 32 0z"/></g></g>`,
+ /* banquet, protest march, mine and shaker take turns */
+ `<g class="phase" style="animation-delay:0s"><g transform="translate(-10 40) scale(1.9)">${ART.banquet}</g><g transform="translate(296 186)"><path class="pen" style="fill:#fff" d="M0 0h28l-4 34h-20zM4 0q10-18 20 0"/></g></g>
+ <g class="phase" style="animation-delay:-8s">${person(70,120,0,true)}${person(150,132,-.4)}${person(220,122,-.8,true)}${person(290,134,-1.2)}<path class="pen" d="M10 218h340"/></g>
+ <g class="phase" style="animation-delay:-4s"><path class="pen" style="fill:#c9c2b8" d="M20 250q10-190 160-200q140 12 160 200z"/><path style="fill:#4a3f37" d="M80 250q0-100 100-100t100 100z"/><path class="pen" d="M20 262h320"/><g class="cart"><path class="pen" style="fill:#c99a62" d="M140 214h80l-12 36h-56z"/><path class="pen" style="fill:#fff" d="M146 214l14-20 16 14 16-22 24 28z"/><circle class="pen" style="fill:#fff" cx="162" cy="256" r="9"/><circle class="pen" style="fill:#fff" cx="198" cy="256" r="9"/></g></g>`
+];
+const SCENE_LABEL=['A mountain goat chasing a hiker while a helicopter lifts another goat','Sun drying salt pans and fish hanging on a line','Camels carrying salt slabs across dunes beside a balance of salt and gold','A banquet, a march and a salt mine taking turns'];
 
-      const CHECKPOINTS = [
-        { id: 'CP1', afterSceneId: 'S1', order: 1, type: 'MCQ', question: 'Why do human and animal bodies biologically require sodium chloride?', options: [{ key: 'A', label: 'A. It replaces water inside muscle cells' }, { key: 'B', label: 'B. Sodium helps nerve cells fire signals and chloride builds stomach acid for digestion' }, { key: 'C', label: 'C. Humans can only absorb energy from salty plants' }, { key: 'D', label: 'D. It keeps body temperature below freezing' }] },
-        { id: 'CP2', afterSceneId: 'S2', order: 2, type: 'MCQ', question: 'How did salt keep meat, fish, and produce safe before refrigeration?', options: [{ key: 'A', label: 'A. It pulled water out of bacterial cells, killing microbes that cause spoilage' }, { key: 'B', label: 'B. It froze food solid inside underground caves' }, { key: 'C', label: 'C. It blocked oxygen from touching dinner plates' }, { key: 'D', label: 'D. It turned bitter flavours into sugar' }] },
-        { id: 'CP3', afterSceneId: 'S4', order: 3, type: 'MCQ', question: 'What caused salt to shift from a luxury and political flashpoint into an inexpensive everyday seasoning?', options: [{ key: 'A', label: 'A. Humans evolved to stop needing sodium' }, { key: 'B', label: 'B. Twentieth-century industrial mining and newly discovered deposits massively boosted global supply' }, { key: 'C', label: 'C. Governments banned camel caravans across Europe' }, { key: 'D', label: 'D. Anti-clumping additives made salt rarer than gold' }] },
-        { id: 'CP4', afterSceneId: 'S4', order: 4, type: 'MCQ', question: 'Returning to our hook—Could salt once have been more valuable than gold?—what made people in places like West Africa trade gold dust for equal weights of salt?', options: [{ key: 'A', label: 'A. Salt sparkled more brightly than gold in royal jewelry' }, { key: 'B', label: 'B. Unlike gold, salt was essential for nerve and digestive survival as well as preserving food in regions where natural salt was scarce' }, { key: 'C', label: 'C. Gold had no value anywhere before the twentieth century' }, { key: 'D', label: 'D. Only Roman soldiers were legally allowed to own salt' }] }
-      ];
+/* ================= HANDS-ON TASKS (right-hand card) ================= */
+const right=()=>$('right');
+function act(n,title,text,body,setup){
+  return new Promise(res=>{
+    const r=right();r.innerHTML=`<div class="num">Your turn ${n} of 4</div><h2>${title}</h2><p class="say">${text}</p><div id="task">${body}</div><button class="skip">Skip this ▸</button>`;
+    document.body.classList.add('acting');const tok=run;let over=false;const done=ms=>{if(over)return;over=true;setTimeout(()=>{if(tok===run)r.querySelector('.skip')?.remove();res();},ms??1500);};
+    r.querySelector('.skip').onclick=()=>done(0);setup(r,done);
+  });
+}
+const btn=(row,label,fn,main)=>{const b=document.createElement('button');b.className='ink'+(main?' main':'');b.textContent=label;b.onclick=()=>fn(b);row.appendChild(b);return b;};
+const actBody=()=>act(1,'Feed the body','Give the body its two parts of salt and watch what each one does.',
+  `<div class="scrap">${svg('0 0 360 220',`<circle class="pen" cx="180" cy="34" r="22"/><path class="pen" d="M128 214V98q0-32 52-32t52 32v116"/>
+   <path class="pen nerve" style="stroke:#c9c9c9;stroke-width:4" d="M180 56v60M180 80l-44 40v54M180 80l44 40v54"/>
+   <path class="pen" style="fill:#fff" d="M168 130q34-10 34 24t-36 32q-22-2-14-18q16 0 14-18z"/><path class="grow acid" style="fill:#9fcf8a;transform:scale(0)" d="M162 166q18-8 34 0q-6 16-28 16q-12-4-6-16z"/>
+   <text x="52" y="92" text-anchor="middle" font-size="17">nerves</text><text x="308" y="164" text-anchor="middle" font-size="17">stomach</text>`,'A body with nerves and a stomach')}</div><div class="row"></div><p class="say fb" role="status"></p>`,(r,done)=>{
+  const row=r.querySelector('.row'),fb=r.querySelector('.fb');let n=0;
+  const next=b=>{b.disabled=true;Snd.good();if(++n===2)done(2400);};
+  btn(row,'Add sodium (Na⁺)',b=>{const p=r.querySelector('.nerve');p.style.stroke='#e8a21f';p.classList.add('spark');fb.textContent='Sodium: the nerve cells fire their messages.';next(b);},true);
+  btn(row,'Add chloride (Cl⁻)',b=>{r.querySelector('.acid').style.transform='scale(1)';fb.textContent='Chloride: the stomach makes acid to digest food.';next(b);},true);
+});
+const actPan=()=>act(2,'Work the salt pan','Let the sun dry the seawater. Then salt the fish and watch the bacteria.',
+  `<div class="scrap">${svg('0 0 360 190',`<g class="pan"><path class="pen" d="M40 40v110h280V40"/><rect class="grow sea" x="42" y="62" width="276" height="86" fill="#9fd0d8"/><g class="salt" style="opacity:0">${grains(70,136,26,220,'')}</g></g>
+   <g class="fish" style="display:none"><path class="pen" style="fill:#cfe6ea" d="M80 95q90-70 180 0q-90 70-180 0zM260 95l48-34v68z"/><circle cx="112" cy="86" r="5"/>${[[140,92],[175,70],[180,116],[215,96],[155,108]].map(([x,y])=>`<g class="grow bug"><ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#8bbf5a" stroke="#3f6a22" stroke-width="2"/><circle cx="${x-4}" cy="${y-2}" r="1.6"/><circle cx="${x+4}" cy="${y-2}" r="1.6"/></g>`).join('')}<g class="salt2" style="opacity:0">${grains(105,56,22,150,'')}</g></g>`,'A salt pan and then a fish with bacteria')}</div><div class="row"></div><p class="say fb" role="status"></p>`,(r,done)=>{
+  const row=r.querySelector('.row'),fb=r.querySelector('.fb'),sea=r.querySelector('.sea');let n=0,m=0;
+  btn(row,'☀ Let the sun shine',b=>{n++;Snd.tap();sea.setAttribute('y',62+n*27);sea.setAttribute('height',86-n*27);r.querySelector('.salt').style.opacity=n/3;fb.textContent=n<3?'The water is leaving as vapour.':'The water has gone. The salt stays.';
+    if(n===3){b.remove();Snd.good();const tok=run;setTimeout(()=>{if(tok!==run||!row.isConnected)return;r.querySelector('.pan').style.display='none';r.querySelector('.fish').style.display='';fb.textContent='A fresh fish. Bacteria are already on it.';
+      btn(row,'Shake salt on it',b2=>{m++;Snd.page();r.querySelector('.salt2').style.opacity=m/3;const bugs=[...r.querySelectorAll('.bug')];bugs.forEach(g=>{g.style.transform=`scale(${Math.max(0,1-m*.34)})`;});fb.textContent=m<3?'Water is drawn out of the bacteria. They shrink.':'No bacteria left. The fish will keep.';if(m===3){b2.disabled=true;Snd.good();done(2200);}},true);},1100);}},true);
+});
+const actScale=()=>act(3,'Balance the scales','A trader holds one pouch of gold dust. Lay salt on the other side until the beam is level.',
+  `<div class="scrap">${svg('0 0 360 210',`<path class="pen" d="M180 40v150M130 190h100"/><g class="grow beam" style="transform-box:view-box;transform-origin:180px 40px;transform:rotate(16deg)"><path class="pen" d="M60 40h240M60 40l-40 90h80zM300 40l-40 90h80z"/><g class="slabs"></g><path class="pen" style="fill:#f3c552" d="M268 130q32-64 64 0z"/><text x="300" y="122" text-anchor="middle" font-size="15">gold</text></g>`,'A balance with gold on one side')}</div><div class="row"></div><p class="say fb" role="status"></p>`,(r,done)=>{
+  let n=0;const fb=r.querySelector('.fb');
+  btn(r.querySelector('.row'),'Lay on a salt slab',b=>{n++;Snd.tap();r.querySelector('.slabs').insertAdjacentHTML('beforeend',`<rect class="pen pop" style="fill:#fff" x="34" y="${130-n*15}" width="52" height="13" rx="3"/>`);r.querySelector('.beam').style.transform=`rotate(${16-n*4}deg)`;fb.textContent=n<4?'The gold side is still heavier.':'Level: equal weights of salt and gold.';if(n===4){b.disabled=true;Snd.good();done(2200);}},true);
+});
+const actTime=()=>act(4,'Put the story in order','Tap the four moments from the earliest to the latest.',
+  `<div class="order"></div><p class="say fb" role="status"></p>`,(r,done)=>{
+  const L=['Nobles sit “above the salt”','Salt taxes help fuel the French Revolution','Gandhi’s Salt March','Mines make salt cheap'];let n=0;const box=r.querySelector('.order'),fb=r.querySelector('.fb');
+  shuffle([0,1,2,3]).forEach(i=>btn(box,L[i],b=>{if(i===n){n++;b.textContent=n+'. '+L[i];b.classList.add('ok');b.disabled=true;Snd.good();fb.textContent=n<4?'Yes. What came next?':'Medieval banquets, 1789, 1930, then the mines.';if(n===4)done(2600);}else{Snd.bad();fb.textContent='Something else came before that.';}}));
+});
 
-      const state = {
-        currentIndex: 0, completedScenes: new Set(), passedCheckpoints: new Set(), showVietnamese: false, drawerOpen: false, activePopoverKey: null,
-        s1Ion: 'na', s2Method: 'preserve', s3Trade: 'westafrica', s4Era: 'modern',
-        activeCheckpoint: null, selectedAnswer: null
-      };
+/* ================= CHECKPOINTS + SCENES ================= */
+function modal(html){const m=$('modal');m.innerHTML=`<div class="sheet">${html}</div>`;m.hidden=false;return m.firstChild;}
+function closeModal(){$('modal').hidden=true;$('modal').innerHTML='';}
+function checkpoint(cp,i){
+  return new Promise(res=>{
+    const b=modal(`<div class="kick">Checkpoint ${i+1} of ${D.cps.length}</div><h3>${esc(cp.q)}</h3><div class="opts"></div><p class="fb" role="status"></p><button class="ink main" hidden>Turn the page</button>`);
+    const opts=b.querySelector('.opts'),next=b.querySelector('.ink.main');
+    shuffle(cp.opts.map((o,k)=>({o,k}))).forEach(({o,k})=>{const x=document.createElement('button');x.className='ink';x.textContent=o;x.onclick=()=>{
+      if(k===cp.ans){x.classList.add('ok');Snd.good();[...opts.children].forEach(y=>y.disabled=true);b.querySelector('.fb').textContent=cp.why||'Correct.';next.hidden=false;next.focus();}
+      else{x.classList.add('no');x.disabled=true;Snd.bad();b.querySelector('.fb').textContent='Not quite. Try another answer.';}
+    };opts.appendChild(x);});
+    next.onclick=()=>{Voice.stop();closeModal();res();};
+    if(aloud)Voice.speak(cp.q);
+  });
+}
+const SC=[{when:'2018 · in our cells',act:actBody},{when:'11,000 years ago',act:actPan},{when:'Caravans and Rome',act:actScale},{when:'Tables, taxes, mines',act:actTime}];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let reached=0;
+function dots(i){const d=$('dots');d.innerHTML='';for(let k=0;k<5;k++){const b=document.createElement('button');b.setAttribute('aria-label',k<4?'Scene '+(k+1):'Review');b.className=k===i?'cur':k<=reached?'done':'';b.disabled=k>reached;b.onclick=()=>play(k);d.appendChild(b);}}
+function reset(){document.body.classList.remove('acting','rev','paused');$('log').hidden=true;closeModal();closeTip();Cap.done=null;$('cap').hidden=true;Voice.stop();Cap.voice=null;Snd.hold(false);paused=false;$('bPause').textContent='⏸';}
+function turnPage(){const l=$('leaf');l.classList.remove('turn');void l.offsetWidth;l.classList.add('turn');l.onanimationend=()=>l.classList.remove('turn');Snd.page();}
+async function play(i){
+  const tok=++run,alive=()=>tok===run;
+  reset();reached=Math.max(reached,i);dots(i);
+  turnPage();await wait(450);if(!alive())return;
+  if(i>=4)return review();
+  const sc=SC[i],data=D.scenes[i];
+  $('kick').textContent=`Scene ${i+1} of 4 · ${sc.when}`;$('title').textContent=data.title;$('where').textContent=data.title;
+  right().innerHTML=`<div class="scrap live">${svg('0 0 360 300',SCENE[i],SCENE_LABEL[i])}</div>`;
+  await wait(500);if(!alive())return;
+  await say(data.text);if(!alive())return;
+  await sc.act();if(!alive())return;
+  for(const cp of D.cps.filter(c=>Math.min(c.after,4)===i+1)){await checkpoint(cp,D.cps.indexOf(cp));if(!alive())return;}
+  play(i+1);
+}
 
-      const dom = {
-        overallProgressFill: document.getElementById('overallProgressFill'), overallProgressText: document.getElementById('overallProgressText'),
-        toggleSoundBtn: document.getElementById('toggleSoundBtn'), toggleViBtn: document.getElementById('toggleViBtn'), toggleConceptsBtn: document.getElementById('toggleConceptsBtn'),
-        presentationStage: document.getElementById('presentationStage'), drawerBackdrop: document.getElementById('drawerBackdrop'),
-        explorationDrawer: document.getElementById('explorationDrawer'), closeDrawerBtn: document.getElementById('closeDrawerBtn'), drawerConceptList: document.getElementById('drawerConceptList'),
-        conceptPopover: document.getElementById('conceptPopover'), popoverId: document.getElementById('popoverId'), popoverWord: document.getElementById('popoverWord'),
-        popoverPos: document.getElementById('popoverPos'), popoverEn: document.getElementById('popoverEn'), popoverVi: document.getElementById('popoverVi'), popoverEx: document.getElementById('popoverEx'),
-        closePopoverBtn: document.getElementById('closePopoverBtn'), slideTimeline: document.getElementById('slideTimeline'), prevSlideBtn: document.getElementById('prevSlideBtn'), nextSlideBtn: document.getElementById('nextSlideBtn'),
-        checkpointBackdrop: document.getElementById('checkpointBackdrop'), checkpointBadge: document.getElementById('checkpointBadge'), checkpointAttemptMeta: document.getElementById('checkpointAttemptMeta'),
-        checkpointQuestion: document.getElementById('checkpointQuestion'), checkpointInputArea: document.getElementById('checkpointInputArea'), checkpointFeedback: document.getElementById('checkpointFeedback'),
-        closeCheckpointBtn: document.getElementById('closeCheckpointBtn'), submitCheckpointBtn: document.getElementById('submitCheckpointBtn'), continueCheckpointBtn: document.getElementById('continueCheckpointBtn')
-      };
+/* ================= REVIEW: find it (5 × 0.8) + fill the gap (8 × 2) = 20; 14 earns the stamp ================= */
+const FIND={caravan:['caravan','Sketch of camels in a line'],slab:['slab','Sketch of a thick white block'],basin:['basin','Sketch of shallow pools'],banquet:['banquet','Sketch of a long table of food'],noble:['noble','Sketch of a person with a crown']};
+const MAX=20,PASS=14;
+const wordBy=k=>D.words.find(w=>w.w.toLowerCase()===k);
+function review(){
+  $('kick').textContent='Review';$('title').textContent='Earn your stamp';$('where').textContent='Review';$('cap').hidden=true;document.body.classList.remove('acting');document.body.classList.add('rev');$('log').hidden=false;$('log').innerHTML='';
+  const rev={r1:0,r2:0},targets=shuffle(Object.keys(FIND).filter(wordBy)),order=shuffle(Object.keys(FIND));
+  const gaps=shuffle(D.words.map(w=>({w,m:(w.ex||'').match(formOf(w.w))})).filter(x=>x.m)).slice(0,8);
+  findQ(rev,targets,order,0,()=>gapQ(rev,gaps,0));
+}
+function collect(w){if([...$('log').children].some(x=>x.textContent===w.w.toLowerCase()))return;const d=document.createElement('div');d.className='pop';d.textContent=w.w.toLowerCase();$('log').appendChild(d);$('log').scrollTop=1e6;}
+function findQ(rev,targets,order,i,then){
+  if(i>=targets.length)return then();
+  const w=wordBy(targets[i]),tok=run;let tries=0,done=false;
+  const r=right();r.innerHTML=`<div class="num">Round 1 · Find it · ${i+1} of ${targets.length}</div><h2>Find: ${esc(w.w.toLowerCase())}</h2><div class="finds"></div><p class="say fb" role="status">${showVi?esc(w.vi):'Tap the sketch that shows it.'}</p>`;
+  if(aloud)Voice.speak('Find: '+w.w);
+  order.forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=svg('0 0 200 170',ART[FIND[k][0]],FIND[k][1]);b.onclick=()=>{
+    if(done)return;
+    if(k===targets[i]){done=true;Snd.good();if(!tries)rev.r1++;collect(w);b.className='ok';r.querySelector('.fb').textContent=`Yes. ${w.w}: ${w.vi}`;setTimeout(()=>tok===run&&findQ(rev,targets,order,i+1,then),1100);}
+    else{tries++;Snd.bad();r.querySelector('.fb').textContent='That is something else. Look again.';}
+  };r.querySelector('.finds').appendChild(b);});
+}
+function gapQ(rev,gaps,i){
+  if(i>=gaps.length)return finish(rev);
+  const{w,m}=gaps[i],tok=run;let tries=0;
+  const others=shuffle(D.words.filter(x=>x!==w&&x.ex!==w.ex)).slice(0,3),ex=w.ex;
+  right().innerHTML='<div class="scrap" style="margin:auto;font:700 26px var(--hand)">Round 2 is on the card.</div>';
+  const b=modal(`<div class="kick">Round 2 · Fill the gap · ${i+1} of ${gaps.length}</div><h3>${esc(ex.slice(0,m.index))}<span class="gap">&nbsp;</span>${esc(ex.slice(m.index+m[0].length))}</h3>${showVi?`<p>${esc(w.vi)}</p>`:''}<div class="row chips"></div><p class="fb" role="status"></p>`);
+  shuffle([w,...others]).forEach(o=>{const x=document.createElement('button');x.className='ink';x.textContent=o.w.toLowerCase();x.onclick=()=>{
+    if(o===w){Snd.good();if(!tries)rev.r2++;collect(o);b.querySelector('.gap').textContent=m[0];b.querySelectorAll('button').forEach(y=>y.disabled=true);x.classList.add('ok');setTimeout(()=>tok===run&&gapQ(rev,gaps,i+1),1100);}
+    else{tries++;x.classList.add('no');x.disabled=true;Snd.bad();b.querySelector('.fb').textContent='Not that one. Read the sentence again.';}
+  };b.querySelector('.chips').appendChild(x);});
+}
+function report(score,stamp){
+  if(LEARNER&&LEARNER.toLowerCase()!=='guest'&&window.parent===window) // inside the app, the lesson player saves the result
+    fetch('/api/sheet',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({action:'saveProgress',learnerId:LEARNER,username:LEARNER,themeCode:'SOC',passageCode:PASSAGE,passage_code:PASSAGE,section:'Review',status:stamp?'done':'reading',completed:stamp,score:score*5,quiz_score:score*5,reviewScore:score,stamp:stamp?'Y':'N'})}).catch(()=>{});
+  if(window.parent!==window)window.parent.postMessage({type:'CALLR_LESSON_COMPLETED',passageCode:PASSAGE,score,maxScore:MAX,stamp},location.origin);
+}
+function finish(rev){
+  closeModal();
+  const score=(rev.r1*8+rev.r2*20)/10,stamp=score>=PASS,stars=score>=17?3:score>=12?2:1,tok=run;
+  report(score,stamp);
+  right().innerHTML=`<h2>${stamp?'Entry complete':'Nearly there'}</h2>${stamp?`<div class="stamp">${esc(PASSAGE)}<br>✓ STAMPED</div>`:''}<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3-stars)}</span></div><p class="say" style="text-align:center"><b>Review score: ${score} / ${MAX}</b><br>${stamp?'One stamp for your journal.':'You need '+PASS+' points for a stamp. Read the pages again, then retry.'}</p><div class="row" style="justify-content:center"><button class="ink main" data-a="rev">Retry review</button><button class="ink" data-a="all">Read again</button><a class="ink" style="text-decoration:none;color:inherit" href="/" target="_top">Back to library</a></div>`;
+  if(stamp)setTimeout(()=>{if(tok===run){Snd.thump();setTimeout(Snd.good,250);}},450);
+  right().querySelector('[data-a=rev]').onclick=()=>play(4);
+  right().querySelector('[data-a=all]').onclick=()=>play(0);
+}
 
-      function term(key, label) { return `<button type="button" class="concept-term" data-concept="${key}">${label || key}</button>`; }
-      function syncViButtonUI() { dom.toggleViBtn.setAttribute('aria-pressed', String(state.showVietnamese)); dom.toggleViBtn.textContent = state.showVietnamese ? 'VI: On' : 'VI: Off'; dom.toggleViBtn.classList.toggle('border-sky-400/60', state.showVietnamese); dom.toggleViBtn.classList.toggle('text-sky-200', state.showVietnamese); }
-      function openConceptPopover(key, anchorEl) {
-        const data = CONCEPTS[key]; if (!data) return; state.activePopoverKey = key; SoundEngine.playClick(620);
-        dom.popoverId.textContent = data.id; dom.popoverWord.textContent = data.word; dom.popoverPos.textContent = data.pos; dom.popoverEn.textContent = data.en; dom.popoverEx.textContent = data.ex;
-        if (state.showVietnamese) { dom.popoverVi.textContent = data.vi; dom.popoverVi.classList.remove('hidden'); } else dom.popoverVi.classList.add('hidden');
-        dom.conceptPopover.classList.remove('hidden');
-        const rect = anchorEl.getBoundingClientRect(); const popW = dom.conceptPopover.offsetWidth || 300; const popH = dom.conceptPopover.offsetHeight || 160;
-        let left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
-        let top = rect.bottom + 8; if (top + popH > window.innerHeight - 14) top = Math.max(12, rect.top - popH - 8);
-        dom.conceptPopover.style.left = `${left}px`; dom.conceptPopover.style.top = `${top}px`;
-      }
-      function closeConceptPopover() { state.activePopoverKey = null; dom.conceptPopover.classList.add('hidden'); }
-      function renderDrawerConcepts() {
-        dom.drawerConceptList.innerHTML = '';
-        Object.values(CONCEPTS).forEach(c => {
-          const li = document.createElement('li'); li.className = 'py-3 first:pt-0 last:pb-0';
-          li.innerHTML = `<div class="flex flex-wrap items-baseline gap-2 mb-1"><span class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px] text-slate-300">${c.id}</span><span class="font-bold text-amber-300 text-sm">${c.word}</span><span class="text-xs text-sky-300">${c.pos}</span></div><p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${c.en}</p>${state.showVietnamese ? `<p class="mt-1.5 px-2.5 py-1.5 rounded-r-lg border-l-2 border-sky-400 bg-sky-400/10 text-xs text-sky-100 leading-relaxed">${c.vi}</p>` : ''}<p class="mt-1.5 text-[11px] text-slate-400 italic">${c.ex}</p>`;
-          dom.drawerConceptList.appendChild(li);
-        });
-      }
-      function getCheckpointsAfter(sceneId) { return CHECKPOINTS.filter(cp => cp.afterSceneId === sceneId); }
-      function getNextPendingCheckpoint(sceneId) { return getCheckpointsAfter(sceneId).find(cp => !state.passedCheckpoints.has(cp.id)) || null; }
-      function canNavigateTo(targetIdx) { if (targetIdx <= state.currentIndex) return true; for (let i = 0; i < targetIdx; i++) { const sc = SLIDES[i]; if (!state.completedScenes.has(sc.id) || getNextPendingCheckpoint(sc.id)) return false; } return true; }
-      function updateProgress() { const pct = Math.min(100, Math.round(((state.completedScenes.size + state.passedCheckpoints.size) / (SLIDES.length + CHECKPOINTS.length)) * 100)); dom.overallProgressFill.style.width = `${pct}%`; dom.overallProgressText.textContent = `${pct}%`; }
-      function notifyLessonCompleted() { ServerValidator.completePassage().catch(() => {}); if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE_CODE }, window.location.origin); }
-
-      function renderSlide(animate = true) {
-        closeConceptPopover(); const slide = SLIDES[state.currentIndex];
-        dom.presentationStage.className = `relative z-10 flex-1 min-h-0 w-full max-w-[1380px] mx-auto px-3 sm:px-7 py-2.5 sm:py-3.5 flex flex-col justify-between gap-2.5 ${animate ? 'slide-enter' : ''}`;
-        if (slide.id === 'S1') renderScene1(); else if (slide.id === 'S2') renderScene2(); else if (slide.id === 'S3') renderScene3(); else if (slide.id === 'S4') renderScene4();
-        dom.presentationStage.querySelectorAll('.concept-term').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openConceptPopover(btn.dataset.concept, btn); }));
-        renderTimeline(); updateProgress(); updateNavButtons();
-      }
-
-      function renderScene1() {
-        const isNa = state.s1Ion === 'na';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 1 of 4 · Biological Necessity</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">A Craving Built Into Our Cells</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">In 2018, rangers airlifted mountain goats chasing hikers for salty sweat! Every animal depends on ${term('sodium chloride')}: <span class="text-sky-300 font-semibold">Sodium (Na⁺)</span> triggers nerve signals, while <span class="text-emerald-300 font-semibold">Chloride (Cl⁻)</span> forms stomach acid to digest food.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Inspect NaCl Roles in the Body</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s1NaBtn" type="button" class="${isNa ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Sodium (Na⁺) → Nerves</button>
-                <button id="s1ClBtn" type="button" class="${!isNa ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Chloride (Cl⁻) → Stomach</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Sodium and chloride biological functions in nerve signaling and stomach digestion">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <rect x="65" y="42" width="335" height="142" rx="14" fill="${isNa ? 'rgba(56,189,248,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${isNa ? '#38bdf8' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
-              <text x="232" y="84" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="800">Na⁺ (SODIUM)</text>
-              <text x="232" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Triggers nerve cells to fire electrical signals</text>
-              <text x="232" y="142" text-anchor="middle" fill="#94a3b8" font-size="10.5">Vital for brain, heart, and muscle movement!</text>
-
-              <rect x="440" y="42" width="335" height="142" rx="14" fill="${!isNa ? 'rgba(52,211,153,0.16)' : 'rgba(255,255,255,0.04)'}" stroke="${!isNa ? '#34d399' : 'rgba(255,255,255,0.14)'}" stroke-width="2" />
-              <text x="607" y="84" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="800">Cl⁻ (CHLORIDE)</text>
-              <text x="607" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Forms hydrochloric acid (HCl) in the stomach</text>
-              <text x="607" y="142" text-anchor="middle" fill="#94a3b8" font-size="10.5">Breaks down food and kills harmful microbes!</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Built-In Craving</div><p class="text-xs text-slate-300">${term('sodium chloride', 'Sodium chloride')} powers nerve impulses and stomach acid.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Survival Essential</div><p class="text-xs text-slate-300">Humans and wildlife alike must replenish salt regularly to stay alive.</p></div>
-          </div>`;
-        document.getElementById('s1NaBtn').addEventListener('click', () => { state.s1Ion = 'na'; SoundEngine.playClick(560); renderSlide(false); });
-        document.getElementById('s1ClBtn').addEventListener('click', () => { state.s1Ion = 'cl'; SoundEngine.playClick(620); renderSlide(false); });
-      }
-
-      function renderScene2() {
-        const isPres = state.s2Method === 'preserve';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 2 of 4 · Harvest &amp; Preservation</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Surviving Without Refrigerators</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">When farming spread ~11,000 years ago, plant diets lacked salt. Civilizations began to ${term('evaporate')} seawater, boil brine, and mine rock salt—and used salt to ${term('preserve food')} by drawing water out of bacteria cells.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Explore Ancient Salt Tech</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s2HarvBtn" type="button" class="${!isPres ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">3 Ways to Harvest</button>
-                <button id="s2PresBtn" type="button" class="${isPres ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">How Salt Kills Bacteria</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Salt harvesting methods and bacterial dehydration for food preservation">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              ${isPres ? `
-                <rect x="75" y="46" width="690" height="134" rx="14" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.8" />
-                <text x="420" y="80" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="800">OSMOSIS: SALT DRAWS WATER OUT OF BACTERIAL CELLS</text>
-                <text x="420" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">Bacteria lose water → microbes die → meat &amp; fish stay safe for months without fridges!</text>
-                <text x="420" y="144" text-anchor="middle" fill="#94a3b8" font-size="11">Enabled long sea voyages, winter survival, and growing cities.</text>
-              ` : `
-                <rect x="55" y="48" width="225" height="130" rx="12" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" /><text x="167" y="96" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">1. EVAPORATE SEA</text><text x="167" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Sunny coastal basins</text>
-                <rect x="307" y="48" width="225" height="130" rx="12" fill="rgba(245,185,66,0.14)" stroke="#f5b942" /><text x="419" y="96" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="800">2. BOIL BRINE</text><text x="419" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Salty river water in China</text>
-                <rect x="559" y="48" width="225" height="130" rx="12" fill="rgba(167,139,250,0.14)" stroke="#a78bfa" /><text x="671" y="96" text-anchor="middle" fill="#ddd6fe" font-size="13" font-weight="800">3. MINE ROCK SALT</text><text x="671" y="122" text-anchor="middle" fill="#cbd5e1" font-size="11">Underground mines in Austria</text>
-              `}
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Evaporation &amp; Mining</div><p class="text-xs text-slate-300">Ancient societies learned to ${term('evaporate')} seawater and mine rock salt.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Preserving Food</div><p class="text-xs text-slate-300">Salt helped ${term('preserve food')} by dehydrating spoilage bacteria.</p></div>
-          </div>`;
-        document.getElementById('s2HarvBtn').addEventListener('click', () => { state.s2Method = 'harvest'; SoundEngine.playClick(480); renderSlide(false); });
-        document.getElementById('s2PresBtn').addEventListener('click', () => { state.s2Method = 'preserve'; SoundEngine.playClick(620); renderSlide(false); });
-      }
-
-      function renderScene3() {
-        const isWa = state.s3Trade === 'westafrica';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-amber-400 mb-0.5">Scene 3 of 4 · Salt as Currency</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Traded Ounce for Ounce With Gold</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Because life and food depended on it, camel ${term('caravan', 'caravans')} hauled Saharan rock salt into West Africa to trade for equal weights of gold dust. In Rome, soldiers' salt allowances inspired our word ${term('salary')} (from Latin <em>sal</em>).</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-amber-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Inspect Historical Value</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s3WaBtn" type="button" class="${isWa ? 'px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">West Africa (1:1 Gold)</button>
-                <button id="s3RomBtn" type="button" class="${!isWa ? 'px-3 py-2 rounded-xl bg-sky-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Ancient Rome (Sal → Salary)</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Saharan salt-for-gold trade scale and Roman sal word origin">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              ${isWa ? `
-                <rect x="90" y="54" width="260" height="118" rx="14" fill="rgba(248,250,252,0.12)" stroke="#e2e8f0" stroke-width="2" />
-                <text x="220" y="104" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">1 OUNCE SALT</text>
-                <text x="220" y="132" text-anchor="middle" fill="#cbd5e1" font-size="11">Saharan Rock Slabs</text>
-                <text x="420" y="122" text-anchor="middle" fill="#fde68a" font-size="28" font-weight="800">=</text>
-                <rect x="490" y="54" width="260" height="118" rx="14" fill="rgba(245,185,66,0.18)" stroke="#f5b942" stroke-width="2" />
-                <text x="620" y="104" text-anchor="middle" fill="#fde68a" font-size="18" font-weight="800">1 OUNCE GOLD</text>
-                <text x="620" y="132" text-anchor="middle" fill="#fef08a" font-size="11">West African Gold Dust</text>
-              ` : `
-                <rect x="115" y="48" width="610" height="130" rx="14" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.8" />
-                <text x="420" y="94" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="800">Latin “sal” (Salt)  →  English “Salary”</text>
-                <text x="420" y="128" text-anchor="middle" fill="#e2e8f0" font-size="12">Roman soldiers received salt allowances—linking salt directly to pay!</text>
-              `}
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-amber-400"><div class="text-[10px] font-bold uppercase text-amber-300">Desert Caravans</div><p class="text-xs text-slate-300">Camel ${term('caravan', 'caravans')} traded essential salt for equal weights of gold.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-sky-400"><div class="text-[10px] font-bold uppercase text-sky-300">Word Origin</div><p class="text-xs text-slate-300">Our word ${term('salary')} traces back to Latin <em>sal</em> (salt).</p></div>
-          </div>`;
-        document.getElementById('s3WaBtn').addEventListener('click', () => { state.s3Trade = 'westafrica'; SoundEngine.playClick(560); renderSlide(false); });
-        document.getElementById('s3RomBtn').addEventListener('click', () => { state.s3Trade = 'rome'; SoundEngine.playClick(620); renderSlide(false); });
-      }
-
-      function renderScene4() {
-        const isMod = state.s4Era === 'modern';
-        dom.presentationStage.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start">
-            <div class="lg:col-span-7">
-              <span class="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400 mb-0.5">Scene 4 of 4 · Politics to Abundance</span>
-              <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight tracking-tight">Revolutions to Table Shakers</h2>
-              <p class="mt-1 text-xs sm:text-sm text-slate-200 leading-relaxed">Unfair French salt ${term('tax', 'taxes')} fueled the French Revolution, and Gandhi's 1930 Salt March challenged British rule in India—until 20th-century industrial mining made salt cheap enough for every kitchen shaker.</p>
-            </div>
-            <div class="lg:col-span-5 callout-glass rounded-2xl p-3 border-l-2 border-l-emerald-400 flex flex-col gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Compare Historical Eras</span>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="s4RevBtn" type="button" class="${!isMod ? 'px-3 py-2 rounded-xl bg-rose-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">1789 &amp; 1930: Flashpoint</button>
-                <button id="s4ModBtn" type="button" class="${isMod ? 'px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-bold shadow' : 'px-3 py-2 rounded-xl bg-hall-elevated border border-white/10 text-slate-200 text-xs font-medium'}">Today: Industrial Mining</button>
-              </div>
-            </div>
-          </div>
-          <div class="flex-1 min-h-0 flex items-center justify-center">
-            <svg viewBox="0 0 840 226" class="w-full max-w-4xl max-h-[32vh] lg:max-h-[35vh] h-auto" role="img" aria-label="Salt history from revolutions and taxes to abundant industrial mining">
-              <rect x="20" y="10" width="800" height="206" rx="16" fill="rgba(14,21,38,0.8)" stroke="rgba(255,255,255,0.12)" />
-              <rect x="65" y="42" width="710" height="142" rx="14" fill="rgba(8,12,24,0.9)" stroke="${isMod ? '#34d399' : '#fb7185'}" stroke-width="1.6" />
-              <text x="420" y="80" text-anchor="middle" fill="${isMod ? '#6ee7b7' : '#fda4af'}" font-size="14" font-weight="800">
-                ${isMod ? '20TH-CENTURY INDUSTRIAL MINING = ABUNDANT, CHEAP SALT' : 'SALT TAXES & MONOPOLIES SPARKED REVOLUTIONS'}
-              </text>
-              <text x="420" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12">
-                ${isMod ? 'New deposits + industrial extraction turned a rare treasure into an everyday seasoning.' : 'Medieval nobles sat "above the salt"; French gabelle taxes & British monopolies ignited protest.'}
-              </text>
-              <text x="420" y="146" text-anchor="middle" fill="#94a3b8" font-size="11">Click "Finish & Start Practice Test →" below to complete your checkpoints.</text>
-            </svg>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-rose-400"><div class="text-[10px] font-bold uppercase text-rose-300">Political Flashpoint</div><p class="text-xs text-slate-300">Unfair salt ${term('tax', 'taxes')} fueled revolutions and Gandhi's 1930 Salt March.</p></div>
-            <div class="callout-glass rounded-xl p-2.5 px-3 border-l-2 border-l-emerald-400"><div class="text-[10px] font-bold uppercase text-emerald-300">Modern Abundance</div><p class="text-xs text-slate-300">Industrial mining made salt inexpensive for every kitchen shaker.</p></div>
-          </div>`;
-        document.getElementById('s4RevBtn').addEventListener('click', () => { state.s4Era = 'rev'; SoundEngine.playClick(440); renderSlide(false); });
-        document.getElementById('s4ModBtn').addEventListener('click', () => { state.s4Era = 'modern'; SoundEngine.playClick(640); renderSlide(false); });
-      }
-
-      function renderTimeline() {
-        dom.slideTimeline.innerHTML = '';
-        SLIDES.forEach((slide, idx) => {
-          const pill = document.createElement('button'); pill.type = 'button'; pill.title = `Scene ${slide.order}: ${slide.title}`; pill.setAttribute('aria-label', `Go to Scene ${slide.order}: ${slide.title}`); pill.disabled = !canNavigateTo(idx);
-          const active = idx === state.currentIndex, done = state.completedScenes.has(slide.id);
-          pill.className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${active ? 'bg-amber-400 text-slate-950 shadow' : done ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 text-slate-400 disabled:opacity-35'}`;
-          pill.textContent = done && !active ? `${slide.order} ✓` : `${slide.order}`;
-          pill.addEventListener('click', () => { SoundEngine.playClick(500); state.currentIndex = idx; renderSlide(true); });
-          dom.slideTimeline.appendChild(pill);
-          getCheckpointsAfter(slide.id).forEach(cp => {
-            const passed = state.passedCheckpoints.has(cp.id), d = document.createElement('span');
-            d.className = `w-2.5 h-2.5 rotate-45 rounded-[2px] border shrink-0 ${passed ? 'bg-emerald-400 border-emerald-300' : 'bg-transparent border-amber-400'}`;
-            dom.slideTimeline.appendChild(d);
-          });
-        });
-      }
-      function updateNavButtons() { const isLast = state.currentIndex === SLIDES.length - 1; dom.prevSlideBtn.disabled = state.currentIndex === 0; dom.nextSlideBtn.textContent = isLast ? 'Finish & Start Practice Test →' : 'Next →'; dom.nextSlideBtn.disabled = false; }
-      function openCheckpointModal(cp) {
-        state.activeCheckpoint = cp; state.selectedAnswer = null;
-        dom.checkpointBadge.textContent = `Checkpoint ${cp.order} of ${CHECKPOINTS.length} · Concept Check`;
-        dom.checkpointAttemptMeta.textContent = 'Server-validated'; dom.checkpointQuestion.textContent = cp.question;
-        dom.checkpointFeedback.className = 'hidden mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed'; dom.checkpointFeedback.textContent = '';
-        dom.submitCheckpointBtn.classList.remove('hidden'); dom.continueCheckpointBtn.classList.add('hidden'); dom.submitCheckpointBtn.disabled = true;
-        dom.checkpointInputArea.innerHTML = '';
-        const group = document.createElement('div'); group.className = 'flex flex-col gap-2'; group.setAttribute('role', 'radiogroup');
-        cp.options.forEach(opt => {
-          const btn = document.createElement('button'); btn.type = 'button';
-          btn.className = 'text-left px-4 py-2.5 rounded-xl border border-white/10 bg-hall-elevated hover:border-white/30 text-xs sm:text-sm text-slate-100 transition';
-          btn.textContent = opt.label;
-          btn.addEventListener('click', () => {
-            SoundEngine.playClick(560);
-            group.querySelectorAll('button').forEach(b => { b.classList.remove('border-amber-400', 'bg-amber-400/15'); b.classList.add('border-white/10', 'bg-hall-elevated'); });
-            btn.classList.remove('border-white/10', 'bg-hall-elevated'); btn.classList.add('border-amber-400', 'bg-amber-400/15');
-            state.selectedAnswer = opt.key; dom.submitCheckpointBtn.disabled = false;
-          });
-          group.appendChild(btn);
-        });
-        dom.checkpointInputArea.appendChild(group); dom.checkpointBackdrop.classList.remove('hidden'); dom.checkpointBackdrop.classList.add('flex');
-      }
-      function closeCheckpointModal() { dom.checkpointBackdrop.classList.add('hidden'); dom.checkpointBackdrop.classList.remove('flex'); state.activeCheckpoint = null; renderTimeline(); updateProgress(); updateNavButtons(); }
-      async function handleSubmitCheckpoint() {
-        const cp = state.activeCheckpoint; if (!cp || !state.selectedAnswer) return;
-        dom.submitCheckpointBtn.disabled = true; dom.submitCheckpointBtn.textContent = 'Checking…';
-        try {
-          const res = await ServerValidator.validate(cp.id, state.selectedAnswer);
-          dom.checkpointAttemptMeta.textContent = `Attempts: ${res.attempts ?? 1}`;
-          dom.checkpointFeedback.textContent = res.feedback || (res.passed ? 'Correct!' : 'Not quite—review the scene and try again.');
-          dom.checkpointFeedback.classList.remove('hidden');
-          if (res.passed && res.canAdvance) {
-            SoundEngine.playChime(true); state.passedCheckpoints.add(cp.id); saveSessionCache();
-            dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
-            dom.submitCheckpointBtn.classList.add('hidden'); dom.continueCheckpointBtn.classList.remove('hidden'); updateProgress(); renderTimeline();
-          } else { SoundEngine.playChime(false); dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.submitCheckpointBtn.disabled = false; }
-        } catch (err) { SoundEngine.playChime(false); dom.checkpointFeedback.textContent = err.message || 'Server validation failed.'; dom.checkpointFeedback.className = 'mb-4 px-4 py-3 rounded-xl text-sm leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200'; dom.checkpointFeedback.classList.remove('hidden'); dom.submitCheckpointBtn.disabled = false; }
-        finally { dom.submitCheckpointBtn.textContent = 'Check Answer'; }
-      }
-      function handleContinueCheckpoint() { SoundEngine.playClick(600); const slide = SLIDES[state.currentIndex]; const nextPending = getNextPendingCheckpoint(slide.id); if (nextPending) { openCheckpointModal(nextPending); return; } closeCheckpointModal(); if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); } else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); } }
-      const HAS_ACCOUNT = Boolean(RAW_LEARNER) && LEARNER_ID.toLowerCase() !== 'guest';
-      function renderAuthGate() { dom.prevSlideBtn.disabled = true; dom.nextSlideBtn.disabled = true; dom.toggleConceptsBtn.disabled = true; dom.presentationStage.innerHTML = `<div class="m-auto w-full max-w-lg rounded-2xl border border-white/15 bg-hall-surface/95 p-6 sm:p-8 text-center shadow-2xl"><span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold uppercase tracking-wider">Account Required</span><h2 class="mt-3 text-2xl font-extrabold text-white">Sign in to start this lesson</h2><p class="mt-2 text-sm text-slate-300 leading-relaxed">Only logged-in accounts can complete interactive scenes, answer checkpoints, and save accomplishments.</p><div class="mt-6 flex flex-wrap items-center justify-center gap-3"><a href="/login" target="_top" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-sm font-bold text-slate-950 transition">Sign in or create account →</a><a href="/" target="_top" class="px-4 py-2.5 rounded-xl border border-white/15 bg-hall-elevated hover:bg-white/10 text-sm font-medium text-slate-200 transition">← Back to library</a></div></div>`; }
-      function handleNext() { if (!HAS_ACCOUNT) return; SoundEngine.playClick(540); const slide = SLIDES[state.currentIndex]; state.completedScenes.add(slide.id); saveSessionCache(); ServerValidator.saveScene(slide.id).catch(() => {}); const pendingCp = getNextPendingCheckpoint(slide.id); if (pendingCp) { renderTimeline(); updateProgress(); openCheckpointModal(pendingCp); return; } if (state.currentIndex < SLIDES.length - 1) { state.currentIndex += 1; renderSlide(true); } else { renderTimeline(); updateProgress(); updateNavButtons(); notifyLessonCompleted(); } }
-      function handlePrev() { if (!HAS_ACCOUNT) return; if (state.currentIndex > 0) { SoundEngine.playClick(440); state.currentIndex -= 1; renderSlide(true); } }
-      function setDrawer(open) { state.drawerOpen = open; dom.explorationDrawer.classList.toggle('translate-x-full', !open); dom.drawerBackdrop.classList.toggle('hidden', !open); dom.toggleConceptsBtn.setAttribute('aria-expanded', String(open)); }
-      dom.nextSlideBtn.addEventListener('click', handleNext); dom.prevSlideBtn.addEventListener('click', handlePrev);
-      dom.toggleConceptsBtn.addEventListener('click', () => { SoundEngine.playClick(580); setDrawer(!state.drawerOpen); });
-      dom.closeDrawerBtn.addEventListener('click', () => setDrawer(false)); dom.drawerBackdrop.addEventListener('click', () => setDrawer(false));
-      dom.toggleViBtn.addEventListener('click', () => { state.showVietnamese = !state.showVietnamese; SoundEngine.playClick(560); syncViButtonUI(); saveSessionCache(); renderDrawerConcepts(); if (state.activePopoverKey) { dom.popoverVi.textContent = CONCEPTS[state.activePopoverKey].vi; dom.popoverVi.classList.toggle('hidden', !state.showVietnamese); } });
-      dom.toggleSoundBtn.addEventListener('click', () => { const n = !SoundEngine.isEnabled(); SoundEngine.setEnabled(n); dom.toggleSoundBtn.setAttribute('aria-pressed', String(n)); dom.toggleSoundBtn.textContent = n ? 'Sound: On' : 'Sound: Off'; if (n) SoundEngine.playChime(true); });
-      dom.closePopoverBtn.addEventListener('click', closeConceptPopover);
-      document.addEventListener('click', e => { if (state.activePopoverKey && !dom.conceptPopover.contains(e.target)) closeConceptPopover(); });
-      dom.closeCheckpointBtn.addEventListener('click', closeCheckpointModal); dom.submitCheckpointBtn.addEventListener('click', handleSubmitCheckpoint); dom.continueCheckpointBtn.addEventListener('click', handleContinueCheckpoint);
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (state.activeCheckpoint) closeCheckpointModal(); else if (state.drawerOpen) setDrawer(false); else if (state.activePopoverKey) closeConceptPopover(); return; } if (!state.activeCheckpoint && !state.drawerOpen) { if (e.key === 'ArrowRight') handleNext(); else if (e.key === 'ArrowLeft') handlePrev(); } });
-      if (!HAS_ACCOUNT) renderAuthGate(); else { renderDrawerConcepts(); renderSlide(true); ServerValidator.loadProgress(); }
-    })();
-  </script>
+/* ================= LOOP + CONTROLS ================= */
+let last=0;
+function tick(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!paused&&!held)updateCap(dt);requestAnimationFrame(tick);}
+function setPaused(p){paused=p;document.body.classList.toggle('paused',p);$('bPause').textContent=p?'▶':'⏸';Snd.hold(p);Voice.hold(p||held);}
+$('bPause').onclick=()=>setPaused(!paused);
+$('bVi').onclick=()=>{showVi=!showVi;$('bVi').setAttribute('aria-pressed',showVi);$('capVi').hidden=!showVi;};
+$('bSay').onclick=()=>{aloud=!aloud;$('bSay').setAttribute('aria-pressed',aloud);if(!aloud){Cap.voice=null;Voice.stop();}else if(!$('cap').hidden&&$('modal').hidden&&Cap.text)startVoice(Cap.text);};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('start').hidden)setPaused(true);});
+addEventListener('pagehide',()=>Voice.stop());
+let soundOn=true;
+$('bMus').onclick=()=>{soundOn=!soundOn;$('bMus').setAttribute('aria-pressed',soundOn);Snd.set(soundOn);};
+const HAS_ACCOUNT=Boolean(LEARNER)&&LEARNER.toLowerCase()!=='guest';
+function boot(){
+  const b=$('go');
+  if(!HAS_ACCOUNT){
+    $('startH').textContent='Sign in to start this lesson';
+    b.outerHTML='<a class="tb" id="go" href="/login" target="_top">Sign in or create account →</a>';
+    return;
+  }b.disabled=true;b.textContent='Loading';
+  loadData().then(()=>{$('startH').textContent=D.title;b.disabled=false;b.textContent='Start the workshop';
+    b.onclick=()=>{b.disabled=true;Snd.start();Voice.unlock();Snd.page();$('start').classList.add('open');setTimeout(()=>$('start').hidden=true,1200);play(0);};})
+    .catch(err=>{console.warn(err);$('startH').textContent='The lesson could not be read from the sheet. Check your connection and try again.';b.disabled=false;b.textContent='Try again';b.onclick=boot;});
+}
+boot();requestAnimationFrame(tick);
+</script>
 </body>
 </html>
