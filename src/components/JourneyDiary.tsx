@@ -7,6 +7,7 @@ import {
   PRACTICE_ONLY, STAMPS, lessonStamp, readReflection, saveReflection, sendReflection,
   type Reflection, type StampLevel,
 } from "@/lib/journal";
+import { FlipBook, type FlipBookHandle } from "./FlipBook";
 import wordData from "../../content/journal-words.json";
 import styles from "./JourneyDiary.module.css";
 
@@ -82,7 +83,7 @@ function PhotoPage({ lesson, progress }: { lesson: Lesson; progress?: LessonProg
       <h3 className={styles.lessonTitle}>{lesson.title}</h3>
       <div className={styles.photo}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/journal/thumbnails/${lesson.passage_code}.jpg`} alt="" loading="lazy" />
+        <img src={`/journal/thumbnails/${lesson.passage_code}.jpg`} alt="" />
       </div>
       <div className={styles.result}>
         <div>
@@ -116,7 +117,7 @@ function WordsPage({ lesson, learner, signedIn }: { lesson: Lesson; learner: str
         {lesson.vocab.map((v) => (
           <li key={v.concept_id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/journal/words/${v.concept_id}.svg`} alt={v.definition_en} width={56} height={56} loading="lazy" />
+            <img src={`/journal/words/${v.concept_id}.svg`} alt={v.definition_en} width={56} height={56} />
             <div>
               <strong>{v.headword}</strong>
               <span className={styles.ipa}>{WORDS[v.concept_id]?.ipa}</span>
@@ -165,6 +166,7 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
   const [open, setOpen] = useState(false);
   const [spread, setSpread] = useState(0);
+  const flip = useRef<FlipBookHandle>(null);
 
   const signedIn = Boolean(state.profile);
   const learner = state.profile?.username ?? "guest";
@@ -181,7 +183,8 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
   const last = spreads.length - 1;
   const go = (step: number) => {
     window.speechSynthesis?.cancel();
-    setSpread((s) => Math.min(last, Math.max(0, s + step)));
+    if (!narrow) flip.current?.turn(step > 0 ? 1 : -1);
+    else setSpread((s) => Math.min(last, Math.max(0, s + step)));
   };
 
   if (!open) {
@@ -196,10 +199,6 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
     );
   }
 
-  const page = (content: ReactNode, side: string, hidden = false) => (
-    <div className={`${styles.page} ${side}`} inert={hidden}>{content}</div>
-  );
-
   return (
     <div
       onKeyDown={(e) => {
@@ -210,24 +209,12 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
       }}
     >
       {narrow ? (
-        <div className={styles.stack}>
-          {page(spreads[spread][0], styles.single)}
-          {page(spreads[spread][1], styles.single)}
+        <div key={spread} className={styles.stack}>
+          <div className={`${styles.page} ${styles.single}`}>{spreads[spread][0]}</div>
+          <div className={`${styles.page} ${styles.single}`}>{spreads[spread][1]}</div>
         </div>
       ) : (
-        <div className={styles.book}>
-          {page(spreads[0][0], styles.left, spread !== 0)}
-          {page(spreads[last][1], styles.right, spread !== last)}
-          {spreads.slice(0, last).map((s, i) => {
-            const turned = i < spread;
-            return (
-              <div key={i} className={styles.sheet} data-turned={turned} style={{ zIndex: turned ? i + 1 : last - i }}>
-                {page(s[1], styles.front, i !== spread)}
-                {page(spreads[i + 1][0], styles.back, i !== spread - 1)}
-              </div>
-            );
-          })}
-        </div>
+        <FlipBook ref={flip} spreads={spreads} spread={spread} onSpread={setSpread} />
       )}
       <div className={styles.controls}>
         <button type="button" onClick={() => go(-1)} disabled={spread === 0} aria-label="Previous page">← back</button>

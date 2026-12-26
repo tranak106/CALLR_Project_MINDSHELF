@@ -127,7 +127,7 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
             {themeTitle} · {book.code}
           </p>
           <p className="mt-3 font-sans text-sm leading-relaxed" style={{ color: "rgba(30,30,28,0.75)" }}>
-            This upcoming lesson is currently locked and will unlock once added to the course sheet.
+            This upcoming lesson is currently locked. Stay tuned for further update!
           </p>
           <div
             className="mt-5 flex justify-end border-t pt-4"
