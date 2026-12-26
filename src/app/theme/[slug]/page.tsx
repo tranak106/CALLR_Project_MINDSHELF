@@ -25,7 +25,7 @@ export default async function ThemePage({ params }: PageProps<"/theme/[slug]">) 
   const lessons = getLessons(theme.slug);
 
   return (
-    <div className="mx-auto max-w-4xl px-5 pt-12">
+    <div className="page-wrap pt-12">
       <Link href="/" className="label hover:text-ink">
         ← Back to all shelves
       </Link>
