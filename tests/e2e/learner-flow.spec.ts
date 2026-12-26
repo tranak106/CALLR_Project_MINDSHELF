@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("full learner journey: unique username -> locked Practice -> inline checkpoints -> 10-question Practice Test + retry missed -> Gold medal -> Leitner review", async ({
+test("full learner journey: unique username -> locked Practice -> inline checkpoints -> 10-question Practice Test + retry missed -> journal stamp -> Leitner review", async ({
   page,
 }) => {
   const username = `learner_${Date.now().toString().slice(-6)}`;
@@ -136,22 +136,19 @@ test("full learner journey: unique username -> locked Practice -> inline checkpo
   await task("10").getByRole("button", { name: "Submit sentence" }).click();
   await expect(task("10").getByText(/Full marks \(6 \/ 6 pts\)/)).toBeVisible();
 
-  // Score should be 19 / 20 pts (95% -> Silver) with 1 missed question marked for practice
+  // Score should be 19 / 20 pts (95%) with 1 missed question marked for practice
   await expect(page.getByText(/Score: 19 \/ 20 pts \(95%\)/)).toBeVisible();
-  await expect(page.getByText(/Silver · 80%\+/)).toBeVisible();
 
-  // Click "Retry missed (1)" and fix Task 04 to upgrade from Silver -> Gold (100%)
+  // Click "Retry missed (1)" and fix Task 04 to reach 100%
   await page.getByRole("button", { name: /Retry missed \(1\)/i }).click();
   await task("04").getByRole("radio", { name: "False" }).click();
   await task("04").getByRole("button", { name: "Check answer" }).click();
 
   await expect(page.getByText(/Score: 20 \/ 20 pts \(100%\)/)).toBeVisible();
-  await expect(page.getByText(/Gold · 100%/)).toBeVisible();
 
-  // 6. Verify Accomplishments on /me and review saved flashcard on /review
+  // 6. Verify the stamp on /me and review saved flashcard on /review
   await page.goto("/me");
-  await expect(page.getByText("1G · 0S · 0B")).toBeVisible();
-  await expect(page.getByText(/Gold medal/i)).toBeVisible();
+  await expect(page.getByText(/Expert stamp/i)).toBeVisible();
 
   await page.goto("/review");
   await expect(page.getByText(/Box 1 of 5/)).toBeVisible();
