@@ -2,6 +2,7 @@
 
 import type { LearnerProfile, LessonProgress, MedalTier, ProgressStatus, SavedWord } from "./types";
 import { computeMedal, higherMedal, MEDAL_THRESHOLDS } from "./quiz";
+import { PRACTICE_ONLY, stampLevel } from "./journal";
 
 const REGISTRY_KEY = "ms-accounts-v1";
 const ACTIVE_KEY = "ms-active-user-v1";
@@ -454,6 +455,10 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
   const stamp = Boolean(prev?.stamp) || percentage >= MEDAL_THRESHOLDS.bronze;
   const stampDate = prev?.stamp_date ?? (stamp ? new Date().toISOString() : undefined);
   const finalStatus: ProgressStatus = prev?.status === "done" || stamp ? "done" : "reading";
+  // Journal stamp level. The date moves only when the level goes up.
+  const level = PRACTICE_ONLY.has(passageCode) ? 0 : stampLevel(bestScore);
+  const masteredAt =
+    level > stampLevel(prev?.quiz_score) ? new Date().toISOString() : (prev?.mastered_at ?? stampDate);
   const attempts = (prev?.attempts ?? 0) + 1;
 
   bucket.progress[passageCode] = {
@@ -464,6 +469,7 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
     medal: bestMedal,
     stamp,
     stamp_date: stampDate,
+    mastered_at: masteredAt,
     attempts,
     checkpoints_completed: true,
     missed_question_ids: [],
@@ -487,6 +493,8 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
       reviewScore: bestScore / 5,
       stamp: stamp ? "Y" : "N",
       stampDate: stampDate ?? "",
+      stampLevel: level,
+      masteredAt: level ? (masteredAt ?? "") : "",
       medal: bestMedal,
       attempts,
       completed: finalStatus === "done",
