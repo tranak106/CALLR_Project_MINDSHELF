@@ -53,8 +53,8 @@ async function LessonContent({ params }: Pick<PageProps<"/read/[slug]">, "params
     <div
       className={
         isInteractive
-          ? "mx-auto w-full max-w-[1600px] px-3 pt-4 sm:px-6"
-          : "mx-auto max-w-4xl px-5 pt-10"
+          ? "page-wrap pt-4"
+          : "page-wrap pt-10"
       }
     >
       {isInteractive ? (
