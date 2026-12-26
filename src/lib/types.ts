@@ -61,7 +61,6 @@ export interface VocabItem {
   example_en: string;
 }
 
-export type MedalTier = "gold" | "silver" | "bronze" | null;
 
 export type QuestionKind = "checkpoint" | "hook" | "quiz" | "practice";
 export type QuestionType = "mcq" | "true_false" | "gap_fill" | "ordering" | "comprehension";
@@ -134,7 +133,6 @@ export interface LessonProgress {
   passage_code: string;
   status: ProgressStatus;
   quiz_score: number | null;
-  medal?: MedalTier;
   stamp?: boolean;
   stamp_date?: string;
   /** When the stamp level last went up. */

@@ -2,9 +2,6 @@ import type { LessonProgress } from "./types";
 
 export type StampLevel = 0 | 1 | 2 | 3;
 
-/** Lessons that end in a practice test only. They never earn a stamp. */
-export const PRACTICE_ONLY = new Set(["EDU02", "ENV01", "HIS01", "SCI03", "SOC01"]);
-
 export const STAMPS = [
   null,
   { level: 1, key: "novice", name: "First Light", tier: "Novice", range: "70–79%", color: "#3f6b4d", line: "The spark is lit." },
@@ -19,8 +16,8 @@ export function stampLevel(percentage: number | null | undefined): StampLevel {
   return percentage < 90 ? 2 : 3;
 }
 
-export function lessonStamp(passageCode: string, progress?: LessonProgress): StampLevel {
-  return PRACTICE_ONLY.has(passageCode) ? 0 : stampLevel(progress?.quiz_score);
+export function lessonStamp(progress?: LessonProgress): StampLevel {
+  return stampLevel(progress?.quiz_score);
 }
 
 /** [one thing learned, something still hard, a sentence with a new word] */

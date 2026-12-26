@@ -1,4 +1,4 @@
-import type { ComprehensionGrade, MedalTier, Question } from "./types";
+import type { ComprehensionGrade, Question } from "./types";
 
 /**
  * Answer payload across all 5 question types:
@@ -9,17 +9,8 @@ import type { ComprehensionGrade, MedalTier, Question } from "./types";
  */
 export type QuizAnswer = number | string | string[] | ComprehensionGrade;
 
-export const MEDAL_THRESHOLDS = {
-  gold: 100,
-  silver: 80,
-  bronze: 70,
-} as const;
-
-const MEDAL_RANK: Record<Exclude<MedalTier, null>, number> = {
-  bronze: 1,
-  silver: 2,
-  gold: 3,
-};
+/** Practice tests pass from this percentage. */
+export const PASS_MARK = 70;
 
 export interface QuizScore {
   correct: number;
@@ -27,7 +18,6 @@ export interface QuizScore {
   earnedPoints: number;
   maxPoints: number;
   percentage: number;
-  medal: MedalTier;
   missedIds: string[];
 }
 
@@ -39,71 +29,6 @@ export function isComprehensionGrade(val: unknown): val is ComprehensionGrade {
     typeof (val as ComprehensionGrade).totalPoints === "number" &&
     typeof (val as ComprehensionGrade).answer === "string"
   );
-}
-
-export function computeMedal(percentage: number): MedalTier {
-  if (percentage >= MEDAL_THRESHOLDS.gold) return "gold";
-  if (percentage >= MEDAL_THRESHOLDS.silver) return "silver";
-  if (percentage >= MEDAL_THRESHOLDS.bronze) return "bronze";
-  return null;
-}
-
-export function higherMedal(a: MedalTier | undefined, b: MedalTier | undefined): MedalTier {
-  const rankA = a ? MEDAL_RANK[a] : 0;
-  const rankB = b ? MEDAL_RANK[b] : 0;
-  if (rankA === 0 && rankB === 0) return null;
-  return rankA >= rankB ? (a ?? null) : (b ?? null);
-}
-
-export const MEDAL_META: Record<
-  Exclude<MedalTier, null>,
-  {
-    label: string;
-    fill: string;
-    highlight: string;
-    rim: string;
-    ribbon: string;
-    badgeBg: string;
-    badgeBorder: string;
-    badgeText: string;
-  }
-> = {
-  gold: {
-    label: "Gold",
-    fill: "#f0b92b",
-    highlight: "#ffe680",
-    rim: "#8a5a00",
-    ribbon: "#b91c1c",
-    badgeBg: "#fbf3dc",
-    badgeBorder: "#b07d1a",
-    badgeText: "#6b4700",
-  },
-  silver: {
-    label: "Silver",
-    fill: "#cfd6df",
-    highlight: "#f3f6fa",
-    rim: "#5b6470",
-    ribbon: "#2563eb",
-    badgeBg: "#eef0f3",
-    badgeBorder: "#6f7680",
-    badgeText: "#23272e",
-  },
-  bronze: {
-    label: "Bronze",
-    fill: "#cd7f32",
-    highlight: "#f0b175",
-    rim: "#6e3811",
-    ribbon: "#166534",
-    badgeBg: "#f8ebe0",
-    badgeBorder: "#9c5a2b",
-    badgeText: "#5a2f11",
-  },
-};
-
-export function resolveMedal(medal: MedalTier | undefined, quizScore: number | null | undefined): MedalTier {
-  if (medal) return medal;
-  if (quizScore != null) return computeMedal(quizScore);
-  return null;
 }
 
 export function normaliseGapAnswer(raw: string): string {
@@ -168,7 +93,6 @@ export function scoreQuiz(questions: Question[], answers: Record<string, QuizAns
       earnedPoints: 0,
       maxPoints: 0,
       percentage: 0,
-      medal: null,
       missedIds: [],
     };
   }
@@ -198,7 +122,6 @@ export function scoreQuiz(questions: Question[], answers: Record<string, QuizAns
     earnedPoints,
     maxPoints,
     percentage,
-    medal: computeMedal(percentage),
     missedIds,
   };
 }

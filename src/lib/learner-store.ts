@@ -1,8 +1,8 @@
 "use client";
 
-import type { LearnerProfile, LessonProgress, MedalTier, ProgressStatus, SavedWord } from "./types";
-import { computeMedal, higherMedal, MEDAL_THRESHOLDS } from "./quiz";
-import { PRACTICE_ONLY, stampLevel } from "./journal";
+import type { LearnerProfile, LessonProgress, ProgressStatus, SavedWord } from "./types";
+import { PASS_MARK } from "./quiz";
+import { stampLevel } from "./journal";
 
 const REGISTRY_KEY = "ms-accounts-v1";
 const ACTIVE_KEY = "ms-active-user-v1";
@@ -265,7 +265,6 @@ export async function signInUsername(
           ...prev,
           ...p,
           quiz_score: mergedScore,
-          medal: higherMedal(prev?.medal, mergedScore != null ? computeMedal(mergedScore) : null),
           checkpoints_completed: prev?.checkpoints_completed || p.status === "done",
         };
       }
@@ -319,14 +318,12 @@ export function recordLessonProgress(
         : quizScore
       : (prev?.quiz_score ?? null);
   const finalStatus: ProgressStatus = prev?.status === "done" ? "done" : status;
-  const bestMedal = higherMedal(prev?.medal, bestScore != null ? computeMedal(bestScore) : null);
 
   bucket.progress[passageCode] = {
     ...prev,
     passage_code: passageCode,
     status: finalStatus,
     quiz_score: bestScore,
-    medal: bestMedal,
     updated_at: new Date().toISOString(),
   };
   writeRegistry(reg);
@@ -364,7 +361,6 @@ export function recordCheckpointsCompleted(passageCode: string): void {
     passage_code: passageCode,
     status: prev?.status === "done" ? "done" : "reading",
     quiz_score: prev?.quiz_score ?? null,
-    medal: prev?.medal ?? null,
     checkpoints_completed: true,
     updated_at: new Date().toISOString(),
   };
@@ -387,13 +383,13 @@ export function recordCheckpointsCompleted(passageCode: string): void {
 
 /**
  * Records a 10-question Practice Test submission (or a retry-missed update).
- * - Keeps highest `quiz_score` and highest `medal` (Gold 100%, Silver >=80%, Bronze >=70%).
- * - Marks lesson `"done"` once best score reaches Bronze (>=70%).
+ * - Keeps the highest `quiz_score`.
+ * - Marks lesson `"done"` once the best score reaches the 70% pass mark.
  * - Stores `missed_question_ids` so incorrect/imperfect items stay marked for repeated practice.
  */
 export function recordPracticeAttempt(
   passageCode: string,
-  result: { percentage: number; medal: MedalTier; missedIds: string[] },
+  result: { percentage: number; missedIds: string[] },
 ): void {
   if (!passageCode || !readActiveKey()) return;
   const { reg, key, bucket } = getOrCreateBucket();
@@ -401,8 +397,7 @@ export function recordPracticeAttempt(
 
   const bestScore =
     prev?.quiz_score != null ? Math.max(prev.quiz_score, result.percentage) : result.percentage;
-  const bestMedal = higherMedal(prev?.medal, result.medal ?? computeMedal(bestScore));
-  const passed = bestScore >= MEDAL_THRESHOLDS.bronze;
+  const passed = bestScore >= PASS_MARK;
   const finalStatus: ProgressStatus = prev?.status === "done" || passed ? "done" : "reading";
   const attempts = (prev?.attempts ?? 0) + 1;
 
@@ -411,7 +406,6 @@ export function recordPracticeAttempt(
     passage_code: passageCode,
     status: finalStatus,
     quiz_score: bestScore,
-    medal: bestMedal,
     attempts,
     checkpoints_completed: true,
     missed_question_ids: result.missedIds,
@@ -432,7 +426,6 @@ export function recordPracticeAttempt(
       score: bestScore,
       scorePercent: bestScore,
       quiz_score: bestScore,
-      medal: bestMedal,
       attempts,
       completed: finalStatus === "done",
     });
@@ -441,7 +434,7 @@ export function recordPracticeAttempt(
 
 /**
  * Records the result of a lesson's in-clip review (replaces the Practice Test).
- * Keeps the highest score and medal; a stamp is earned from 70% and is never taken away.
+ * Keeps the highest score; a stamp is earned from 70% and is never taken away.
  */
 export function recordReviewResult(passageCode: string, score: number, maxScore: number): void {
   if (!passageCode || !readActiveKey()) return;
@@ -451,12 +444,11 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
   // Round down so that 69.9% never counts as a pass.
   const percentage = Math.min(100, Math.max(0, Math.floor((score / maxScore) * 100 + 1e-9)));
   const bestScore = Math.max(prev?.quiz_score ?? 0, percentage);
-  const bestMedal = higherMedal(prev?.medal, computeMedal(bestScore));
-  const stamp = Boolean(prev?.stamp) || percentage >= MEDAL_THRESHOLDS.bronze;
+  const stamp = Boolean(prev?.stamp) || percentage >= PASS_MARK;
   const stampDate = prev?.stamp_date ?? (stamp ? new Date().toISOString() : undefined);
   const finalStatus: ProgressStatus = prev?.status === "done" || stamp ? "done" : "reading";
   // Journal stamp level. The date moves only when the level goes up.
-  const level = PRACTICE_ONLY.has(passageCode) ? 0 : stampLevel(bestScore);
+  const level = stampLevel(bestScore);
   const masteredAt =
     level > stampLevel(prev?.quiz_score) ? new Date().toISOString() : (prev?.mastered_at ?? stampDate);
   const attempts = (prev?.attempts ?? 0) + 1;
@@ -466,7 +458,6 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
     passage_code: passageCode,
     status: finalStatus,
     quiz_score: bestScore,
-    medal: bestMedal,
     stamp,
     stamp_date: stampDate,
     mastered_at: masteredAt,
@@ -495,7 +486,6 @@ export function recordReviewResult(passageCode: string, score: number, maxScore:
       stampDate: stampDate ?? "",
       stampLevel: level,
       masteredAt: level ? (masteredAt ?? "") : "",
-      medal: bestMedal,
       attempts,
       completed: finalStatus === "done",
     });
