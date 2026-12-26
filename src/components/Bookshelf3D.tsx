@@ -12,7 +12,7 @@ import {
   createPageBlockTexture,
 } from "@/lib/bookshelf-textures";
 import { createPixarLamp, type PixarLampRig } from "@/lib/pixar-lamp";
-import { MEDAL_META, resolveMedal } from "@/lib/quiz";
+import { STAMPS, stampLevel } from "@/lib/journal";
 import type { BookshelfGroup, BookshelfItem } from "./Bookshelf";
 
 export interface BookshelfStageRow {
@@ -174,106 +174,6 @@ const WARMTH_COLORS: Record<WarmthPreset, { lamp: number; bulb: number; sun: num
   neutral: { lamp: 0xfff1dc, bulb: 0xffecd0, sun: 0xfff4e4 },
   cool: { lamp: 0xe3eeff, bulb: 0xdceaff, sun: 0xedf4ff },
 };
-type EarnedMedal = Exclude<ReturnType<typeof resolveMedal>, null>;
-
-function createStarShape(outerR: number, innerR: number, points = 5): THREE.Shape {
-  const shape = new THREE.Shape();
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const angle = (i * Math.PI) / points - Math.PI / 2;
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  }
-  shape.closePath();
-  return shape;
-}
-
-/**
- * Builds a 3D metallic medallion that sits proud of the book cover (+Z = outward face).
- * Sized to pop visibly like a glued-on seal while clearing GAP_BOOK (0.024).
- */
-function createGluedMedalMesh(
-  medal: EarnedMedal,
-  track: <T extends { dispose: () => void }>(obj: T) => T,
-  radius = 0.11,
-  maxDepth = 0.018,
-): THREE.Group {
-  const group = new THREE.Group();
-  const meta = MEDAL_META[medal];
-  const coinThickness = maxDepth * 0.62;
-
-  const faceMat = track(
-    new THREE.MeshStandardMaterial({
-      color: meta.fill,
-      emissive: meta.rim,
-      emissiveIntensity: 0.14,
-      metalness: 0.84,
-      roughness: 0.24,
-    }),
-  );
-
-  const rimMat = track(
-    new THREE.MeshStandardMaterial({
-      color: meta.rim,
-      emissive: meta.rim,
-      emissiveIntensity: 0.1,
-      metalness: 0.88,
-      roughness: 0.2,
-    }),
-  );
-
-  // 1. Soft contact shadow directly on the book cover to sell the "glued-on" lift
-  const shadowMesh = new THREE.Mesh(
-    track(new THREE.CircleGeometry(radius * 1.16, 28)),
-    track(
-      new THREE.MeshBasicMaterial({
-        color: 0x000000,
-        transparent: true,
-        opacity: 0.36,
-        depthWrite: false,
-      }),
-    ),
-  );
-  shadowMesh.position.set(0.004, -0.006, 0.001);
-  group.add(shadowMesh);
-
-  // 2. Beveled metallic coin base (slightly flared at the back where it meets the cover)
-  const coinGeo = track(new THREE.CylinderGeometry(radius, radius * 1.05, coinThickness, 32));
-  coinGeo.rotateX(Math.PI / 2);
-  const coin = new THREE.Mesh(coinGeo, faceMat);
-  coin.position.z = coinThickness / 2 + 0.001;
-  coin.castShadow = true;
-  coin.receiveShadow = true;
-  group.add(coin);
-
-  // 3. Raised outer bezel rim
-  const rim = new THREE.Mesh(
-    track(new THREE.TorusGeometry(radius * 0.88, maxDepth * 0.2, 10, 32)),
-    rimMat,
-  );
-  rim.position.z = coinThickness + 0.001;
-  rim.castShadow = true;
-  group.add(rim);
-
-  // 4. Embossed 3D star relief rising from the center
-  const starGeo = track(
-    new THREE.ExtrudeGeometry(createStarShape(radius * 0.56, radius * 0.25), {
-      depth: maxDepth * 0.28,
-      bevelEnabled: true,
-      bevelThickness: maxDepth * 0.08,
-      bevelSize: radius * 0.025,
-      bevelSegments: 2,
-    }),
-  );
-  const star = new THREE.Mesh(starGeo, rimMat);
-  star.position.z = coinThickness + 0.001;
-  star.castShadow = true;
-  group.add(star);
-
-  return group;
-}
 export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }: Bookshelf3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const selectedIdRef = useRef<string | null>(selectedId);
@@ -606,22 +506,6 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
           const bGroup = new THREE.Group();
           bGroup.add(mesh);
 
-          // Glue 3D Gold / Silver / Bronze medal onto the +X front cover
-          const earnedMedal =
-            !book.locked && book.status === "done"
-              ? resolveMedal(book.medal, book.quizScore)
-              : null;
-          if (earnedMedal) {
-            const medalMesh = createGluedMedalMesh(earnedMedal, track, Math.min(0.115, h * 0.13), 0.018);
-            medalMesh.rotation.y = Math.PI / 2; // Face outward along +X cover
-            medalMesh.position.set(
-              w / 2 + 0.001, // Flush with +X cover surface
-              h * 0.24,      // Upper section of the cover
-              d * 0.12,      // Slightly toward the spine edge so it's visible as soon as the book pulls out
-            );
-            bGroup.add(medalMesh);
-          }
-
           const xCenter = cursorX + w / 2;
           bGroup.position.set(xCenter, restY, restZ);
           bGroup.rotation.z = restRotZ;
@@ -650,7 +534,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
           const stackH = 0.155;
           let stackY = floorY;
 
-          stacked.forEach((book, si) => {
+          stacked.forEach((book) => {
             const hash = hashString(book.id);
             const restZ = -((hash % 80) / 100) * 0.07;
             const restRotZ = (((hash >> 5) % 100) / 100 - 0.5) * 0.008;
@@ -683,22 +567,6 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
 
             const bGroup = new THREE.Group();
             bGroup.add(mesh);
-            const earnedMedal =
-  !book.locked && book.status === "done"
-    ? resolveMedal(book.medal, book.quizScore)
-    : null;
-if (earnedMedal) {
-  const isTopOfStack = si === stacked.length - 1;
-  const medalMesh = createGluedMedalMesh(
-    earnedMedal,
-    track,
-    0.11,
-    isTopOfStack ? 0.018 : 0.006,
-  );
-  medalMesh.rotation.x = -Math.PI / 2;
-  medalMesh.position.set(stackW * 0.22, stackH / 2 + 0.001, BOOK_DEPTH * 0.12);
-  bGroup.add(medalMesh);
-}
             bGroup.position.set(cursorX + stackW / 2, restY, restZ);
             bGroup.rotation.z = restRotZ;
             bookcase.add(bGroup);
@@ -1220,11 +1088,9 @@ if (earnedMedal) {
       {/* Priority Delta D: Cursor-following hover tooltip (offset 18px) */}
       {tooltip && tooltipPos && !selectedId ? (
         (() => {
-          const medal =
-            !tooltip.book.locked && tooltip.book.status === "done"
-              ? resolveMedal(tooltip.book.medal, tooltip.book.quizScore)
-              : null;
-          const medalStyle = medal ? MEDAL_META[medal] : null;
+          const level =
+            !tooltip.book.locked && tooltip.book.status === "done" ? stampLevel(tooltip.book.quizScore) : 0;
+          const stamp = STAMPS[level];
           return (
             <div
               role="tooltip"
@@ -1240,34 +1106,17 @@ if (earnedMedal) {
             >
               <span
                 className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium"
-                style={
-                  medalStyle
-                    ? {
-                        borderColor: medalStyle.badgeBorder,
-                        backgroundColor: medalStyle.badgeBg,
-                        color: medalStyle.badgeText,
-                      }
-                    : {
-                        borderColor: "rgba(30,30,28,0.22)",
-                        color: "rgba(30,30,28,0.75)",
-                      }
-                }
+                style={{ borderColor: "rgba(30,30,28,0.22)", color: "rgba(30,30,28,0.75)" }}
               >
-                {medalStyle ? (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block h-2.5 w-2.5 rounded-full border"
-                    style={{
-                      backgroundColor: medalStyle.fill,
-                      borderColor: medalStyle.rim,
-                    }}
-                  />
+                {stamp ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/journal/stamps/${stamp.key}.svg`} alt="" width={22} height={22} />
                 ) : null}
                 {tooltip.book.locked
                   ? "Locked"
                   : tooltip.book.status === "done" && tooltip.book.quizScore != null
-                    ? medalStyle
-                      ? `Read ${tooltip.book.quizScore}% - ${medalStyle.label}`
+                    ? stamp
+                      ? `Read ${tooltip.book.quizScore}% - ${stamp.name}`
                       : `Read · ${tooltip.book.quizScore}%`
                     : STATUS_LABEL[tooltip.book.status]}
               </span>

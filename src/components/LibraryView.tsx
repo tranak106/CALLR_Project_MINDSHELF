@@ -3,7 +3,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { CoverStyle, Lesson, Theme } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState } from "@/lib/learner-store";
-import { resolveMedal } from "@/lib/quiz";
 import { Bookshelf, type BookshelfGroup, type BookshelfItem } from "./Bookshelf";
 import type { BookshelfStageRow } from "./Bookshelf3D";
 import { BookCard } from "./BookCard";
@@ -97,7 +96,6 @@ export function LibraryView({ themes, lessons, initialTheme = null }: LibraryVie
             wordCount: l.word_count,
             status: p?.status ?? "unread",
             quizScore: p?.quiz_score ?? null,
-            medal: resolveMedal(p?.medal, p?.quiz_score),
             missedCount: p?.missed_question_ids?.length ?? 0,
             cover: l.cover_style,
           };

@@ -4,7 +4,7 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Lesson, LessonProgress } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState, type LearnerState } from "@/lib/learner-store";
 import {
-  PRACTICE_ONLY, STAMPS, lessonStamp, readReflection, saveReflection, sendReflection,
+  STAMPS, lessonStamp, readReflection, saveReflection, sendReflection,
   type Reflection, type StampLevel,
 } from "@/lib/journal";
 import { FlipBook, type FlipBookHandle } from "./FlipBook";
@@ -41,7 +41,7 @@ function Stamp({ level, size }: { level: Exclude<StampLevel, 0>; size: number })
 }
 
 function Summary({ lessons, progress, name }: { lessons: Lesson[]; progress: Record<string, LessonProgress>; name: string }) {
-  const levels = lessons.map((l) => lessonStamp(l.passage_code, progress[l.passage_code]));
+  const levels = lessons.map((l) => lessonStamp(progress[l.passage_code]));
   return (
     <>
       <h3 className={styles.title}>{name}&rsquo;s journey</h3>
@@ -76,7 +76,7 @@ function Legend() {
 }
 
 function PhotoPage({ lesson, progress }: { lesson: Lesson; progress?: LessonProgress }) {
-  const level = lessonStamp(lesson.passage_code, progress);
+  const level = lessonStamp(progress);
   return (
     <>
       <p className={styles.kicker}>{lesson.theme_slug} · {lesson.passage_code}</p>
@@ -95,7 +95,7 @@ function PhotoPage({ lesson, progress }: { lesson: Lesson; progress?: LessonProg
           <Stamp level={level as 1 | 2 | 3} size={120} />
         ) : (
           <div className={styles.noStamp}>
-            {PRACTICE_ONLY.has(lesson.passage_code) ? "Practice lesson, no stamp" : "No stamp yet"}
+            No stamp yet
           </div>
         )}
       </div>
@@ -171,7 +171,7 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
   const signedIn = Boolean(state.profile);
   const learner = state.profile?.username ?? "guest";
   const name = state.profile?.username ?? "My";
-  const stamped = lessons.filter((l) => lessonStamp(l.passage_code, state.progress[l.passage_code])).length;
+  const stamped = lessons.filter((l) => lessonStamp(state.progress[l.passage_code])).length;
 
   const spreads: [ReactNode, ReactNode][] = [
     [<Summary key="s" lessons={lessons} progress={state.progress} name={state.profile?.username ?? "My"} />, <Legend key="l" />],

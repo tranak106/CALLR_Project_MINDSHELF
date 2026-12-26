@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { CoverStyle, MedalTier, ProgressStatus } from "@/lib/types";
+import type { CoverStyle, ProgressStatus } from "@/lib/types";
 import { Bookshelf3D, type BookshelfStageRow } from "./Bookshelf3D";
 
 /**
@@ -18,7 +18,6 @@ export interface BookshelfItem {
   wordCount: number;
   status: ProgressStatus;
   quizScore: number | null;
-  medal?: MedalTier;
   missedCount?: number;
   cover: CoverStyle;
   /** Optional locked placeholder volume ("TO BE UPDATED"). */

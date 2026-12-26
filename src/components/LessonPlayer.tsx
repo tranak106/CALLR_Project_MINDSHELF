@@ -3,7 +3,7 @@
 import { LessonFrame } from "./LessonFrame";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import type { Lesson, MedalTier, VocabItem } from "@/lib/types";
+import type { Lesson, VocabItem } from "@/lib/types";
 import {
   readLearnerState,
   recordCheckpointsCompleted,
@@ -14,7 +14,7 @@ import {
   saveLearnerWord,
   subscribeLearnerState,
 } from "@/lib/learner-store";
-import { MEDAL_THRESHOLDS, scoreQuiz, type QuizAnswer } from "@/lib/quiz";
+import { PASS_MARK, scoreQuiz, type QuizAnswer } from "@/lib/quiz";
 import { SceneVisual } from "./SceneVisual";
 import { QuestionCard } from "./QuestionCard";
 import { VocabText } from "./VocabText";
@@ -43,21 +43,6 @@ const FONT_SIZE_CLASS: Record<FontSizeKey, string> = {
   sm: "text-[0.98rem] leading-[1.7]",
   md: "text-[1.1rem] leading-[1.75]",
   lg: "text-[1.25rem] leading-[1.8]",
-};
-
-const MEDAL_DISPLAY: Record<Exclude<MedalTier, null>, { label: string; badgeClass: string }> = {
-  gold: {
-    label: "Gold · 100%",
-    badgeClass: "border-[#b07d1a] bg-[#fbf3dc] text-[#5c3e00]",
-  },
-  silver: {
-    label: "Silver · 80%+",
-    badgeClass: "border-[#6f7680] bg-[#eef0f3] text-[#23272e]",
-  },
-  bronze: {
-    label: "Bronze · 70%+",
-    badgeClass: "border-[#9c5a2b] bg-[#f8ebe0] text-[#5a2f11]",
-  },
 };
 
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
@@ -211,7 +196,6 @@ useEffect(() => {
       const result = scoreQuiz(practiceQuestions, next);
       recordPracticeAttempt(lesson.passage_code, {
         percentage: result.percentage,
-        medal: result.medal,
         missedIds: result.missedIds,
       });
     }
@@ -283,7 +267,7 @@ useEffect(() => {
         <h2 className="mt-2 font-display text-3xl">Sign in to start this lesson</h2>
         <p className="mx-auto mt-3 max-w-[54ch] text-sm text-muted">
           Only logged-in accounts can study lessons, complete checkpoints, take the practice test,
-          and earn medals and accomplishments.
+          and earn journal stamps.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
@@ -441,8 +425,7 @@ useEffect(() => {
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
               <p className="label">
-                Practice Test · 10 Questions · 20 Points (Bronze {MEDAL_THRESHOLDS.bronze}% · Silver{" "}
-                {MEDAL_THRESHOLDS.silver}% · Gold {MEDAL_THRESHOLDS.gold}%)
+                Practice Test · 10 Questions · 20 Points (pass at {PASS_MARK}%)
               </p>
               <h2 className="mt-1 text-3xl">
                 {retryOnlyIds
@@ -483,9 +466,6 @@ useEffect(() => {
                 <p className="mt-0.5 text-sm text-ink">
                   You have {persistedMissedIds.size} flagged{" "}
                   {persistedMissedIds.size === 1 ? "question" : "questions"} from your last attempt
-                  {storedProgress?.medal
-                    ? ` (best grade: ${MEDAL_DISPLAY[storedProgress.medal].label})`
-                    : ""}
                   .
                 </p>
               </div>
@@ -499,7 +479,7 @@ useEffect(() => {
             </div>
           ) : null}
 
-          {/* Practice Test score + Gold/Silver/Bronze medal summary */}
+          {/* Practice Test score + summary */}
           {allPracticeAnswered ? (
             <div
               role="status"
@@ -508,19 +488,10 @@ useEffect(() => {
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="label">
-                    {practiceResult.percentage >= MEDAL_THRESHOLDS.bronze
+                    {practiceResult.percentage >= PASS_MARK
                       ? "Lesson completed"
-                      : "Below Bronze pass mark (70%)"}
+                      : "Below the 70% pass mark"}
                   </p>
-                  {practiceResult.medal ? (
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-medium uppercase tracking-wider ${
-                        MEDAL_DISPLAY[practiceResult.medal].badgeClass
-                      }`}
-                    >
-                      {MEDAL_DISPLAY[practiceResult.medal].label}
-                    </span>
-                  ) : null}
                 </div>
                 <p className="font-display text-3xl">
                   Score: {practiceResult.earnedPoints} / {practiceResult.maxPoints} pts (
@@ -528,12 +499,12 @@ useEffect(() => {
                 </p>
                 <p className="text-sm text-muted">
                   {practiceResult.missedIds.length === 0
-                    ? "Every question mastered — Gold accomplishment earned."
-                    : practiceResult.percentage >= MEDAL_THRESHOLDS.bronze
+                    ? "Every question mastered."
+                    : practiceResult.percentage >= PASS_MARK
                       ? `${practiceResult.missedIds.length} ${
                           practiceResult.missedIds.length === 1 ? "question is" : "questions are"
-                        } marked for repeated practice to climb to a higher medal.`
-                      : `Reach at least ${MEDAL_THRESHOLDS.bronze}% (14/20 pts) to earn Bronze and complete this lesson.`}
+                        } marked for repeated practice.`
+                      : `Reach at least ${PASS_MARK}% (14/20 pts) to complete this lesson.`}
                 </p>
               </div>
 
@@ -705,8 +676,7 @@ useEffect(() => {
               <div>
                 <p className="label">All scene checkpoints complete</p>
                 <p className="mt-1 font-display text-2xl">
-                  Practice Test unlocked ({practiceQuestions.length} questions · Bronze / Silver /
-                  Gold)
+                  Practice Test unlocked ({practiceQuestions.length} questions)
                 </p>
               </div>
               <button

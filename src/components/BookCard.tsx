@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { MEDAL_META, resolveMedal } from "@/lib/quiz";
+import { STAMPS, stampLevel } from "@/lib/journal";
 import type { BookshelfItem } from "./Bookshelf";
 
 interface BookCardProps {
@@ -78,29 +78,13 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
                 : STATUS_LABEL[book.status]}
           </span>
           {(() => {
-            const medal =
-              !book.locked && book.status === "done"
-                ? resolveMedal(book.medal, book.quizScore)
-                : !book.locked
-                  ? book.medal ?? null
-                  : null;
-            if (!medal) return null;
-            const meta = MEDAL_META[medal];
+            const stamp = STAMPS[book.locked ? 0 : stampLevel(book.quizScore)];
+            if (!stamp) return null;
             return (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider"
-                style={{
-                  borderColor: meta.badgeBorder,
-                  backgroundColor: meta.badgeBg,
-                  color: meta.badgeText,
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2 w-2 rounded-full border"
-                  style={{ backgroundColor: meta.fill, borderColor: meta.rim }}
-                />
-                {meta.label}
+              <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider" style={{ color: stamp.color }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/journal/stamps/${stamp.key}.svg`} alt="" width={36} height={36} />
+                {stamp.name}
               </span>
             );
           })()}

@@ -2,22 +2,16 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
-import type { Lesson, MedalTier } from "@/lib/types";
+import type { Lesson } from "@/lib/types";
 import {
   readLearnerState,
   signOutLearner,
   subscribeLearnerState,
 } from "@/lib/learner-store";
-import { computeMedal } from "@/lib/quiz";
+import { STAMPS, lessonStamp } from "@/lib/journal";
 import { isCardDue } from "@/lib/leitner";
 
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
-
-const MEDAL_LABEL: Record<Exclude<MedalTier, null>, string> = {
-  gold: "Gold",
-  silver: "Silver",
-  bronze: "Bronze",
-};
 
 export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
   const learner = useSyncExternalStore(
@@ -34,15 +28,7 @@ export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
       ? Math.round(scored.reduce((sum, p) => sum + (p.quiz_score ?? 0), 0) / scored.length)
       : null;
 
-  let goldCount = 0;
-  let silverCount = 0;
-  let bronzeCount = 0;
-  for (const p of progressValues) {
-    const medal = p.medal ?? (p.quiz_score != null ? computeMedal(p.quiz_score) : null);
-    if (medal === "gold") goldCount += 1;
-    else if (medal === "silver") silverCount += 1;
-    else if (medal === "bronze") bronzeCount += 1;
-  }
+  const stampCount = lessons.filter((l) => lessonStamp(learner.progress[l.passage_code])).length;
 
   const savedCards = Object.values(learner.savedWords);
   const dueCount = savedCards.filter((c) => isCardDue(c.next_review_at)).length;
@@ -98,13 +84,11 @@ export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
           </dd>
         </div>
         <div className="rounded-lg border hairline bg-panel p-5">
-          <dt className="label">Accomplishments</dt>
-          <dd className="mt-2 font-display text-3xl">
-            {goldCount}G · {silverCount}S · {bronzeCount}B
+          <dt className="label">Stamps</dt>
+          <dd className="mt-2 font-display text-4xl">
+            {stampCount} <span className="text-xl text-muted">/ {lessons.length}</span>
           </dd>
-          <p className="mt-1 font-mono text-[0.7rem] text-muted">
-            Gold 100% · Silver 80% · Bronze 70%
-          </p>
+          <p className="mt-1 font-mono text-[0.7rem] text-muted">Earned from 70%</p>
         </div>
         <div className="rounded-lg border hairline bg-panel p-5">
           <dt className="label">Saved flashcards</dt>
@@ -136,7 +120,7 @@ export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
           {lessons.map((l) => {
             const p = learner.progress[l.passage_code];
             const status = p?.status ?? "unread";
-            const medal = p?.medal ?? (p?.quiz_score != null ? computeMedal(p.quiz_score) : null);
+            const stamp = STAMPS[lessonStamp(p)];
             const missedCount = p?.missed_question_ids?.length ?? 0;
 
             return (
@@ -153,7 +137,7 @@ export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
                         ? "In progress"
                         : "Unread"}
                     {p?.quiz_score != null ? ` · Best practice ${p.quiz_score}%` : ""}
-                    {medal ? ` · ${MEDAL_LABEL[medal]} medal` : ""}
+                    {stamp ? ` · ${stamp.name} stamp` : ""}
                     {missedCount > 0 ? ` · ${missedCount} marked for practice` : ""}
                   </p>
                   <Link
