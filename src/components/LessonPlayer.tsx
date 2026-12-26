@@ -1,5 +1,6 @@
 "use client";
 
+import { LessonFrame } from "./LessonFrame";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Lesson, MedalTier, VocabItem } from "@/lib/types";
@@ -307,14 +308,7 @@ useEffect(() => {
 
     return (
       <div className="mt-3 w-full">
-        <div className="h-[calc(100dvh-150px)] min-h-[600px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#080c18] shadow-2xl">
-          <iframe
-            src={iframeSrc}
-            title={lesson.title}
-            className="h-full w-full border-0"
-            allow="autoplay"
-          />
-        </div>
+        <LessonFrame src={iframeSrc} title={lesson.title} />
 
         {!REVIEW_LESSONS.has(passageCode) && practiceUnlocked && practiceQuestions.length > 0 ? (
           <div className="mt-3 flex justify-end">

@@ -1101,7 +1101,7 @@ if (earnedMedal) {
       aria-label={ariaLabel}
       className="relative w-full overflow-hidden rounded-xl border border-rule-strong"
       style={{
-        height: "clamp(460px, 74vh, 720px)",
+        height: "clamp(420px, calc(100dvh - 190px), 1100px)",
         background: "var(--stage-bg)",
       }}
     >

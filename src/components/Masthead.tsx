@@ -21,7 +21,7 @@ const roundBtn =
 export function Masthead() {
   return (
     <header className="border-b hairline">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+      <div className="page-wrap flex items-center justify-between gap-4 py-3">
         <Link href="/" className="flex items-center gap-2.5 rounded-md">
           <Mark />
           <span className="font-display text-[1.45rem] leading-none tracking-tight">MindShelf</span>
