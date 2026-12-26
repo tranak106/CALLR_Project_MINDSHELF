@@ -12,7 +12,7 @@ export default function MePage() {
   const lessons = getLessons();
 
   return (
-    <div className="mx-auto max-w-4xl px-5 pt-10">
+    <div className="page-wrap pt-10">
       <Link href="/" className="label hover:text-ink">
         ← Back to library
       </Link>
