@@ -213,9 +213,9 @@ function sendCheckpoint(cp,answer){
 function complete(score,stamp){
   if(window.parent!==window){window.parent.postMessage({type:'CALLR_LESSON_COMPLETED',passageCode:PASSAGE,score,maxScore:20,stamp},location.origin);return;}
   if(PREVIEW||!SIGNED)return;
-  const pct=Math.floor(score*5+1e-9),medal=pct>=100?'gold':pct>=80?'silver':pct>=70?'bronze':null;
+  const pct=Math.floor(score*5+1e-9);
   post('saveProgress',{username:LEARNER,learnerId:LEARNER,themeCode:PASSAGE.slice(0,3),passageCode:PASSAGE,passage_code:PASSAGE,section:'Review',status:stamp?'done':'reading',
-    score:pct,scorePercent:pct,quiz_score:pct,reviewScore:score,stamp:stamp?'Y':'N',stampDate:stamp?new Date().toISOString():'',medal,completed:stamp}).catch(e=>console.warn('Score not saved:',e.message));
+    score:pct,scorePercent:pct,quiz_score:pct,reviewScore:score,stamp:stamp?'Y':'N',stampDate:stamp?new Date().toISOString():'',completed:stamp}).catch(e=>console.warn('Score not saved:',e.message));
 }
 
 /* ================= sound ================= */
