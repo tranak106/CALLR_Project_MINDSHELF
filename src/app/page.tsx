@@ -7,7 +7,7 @@ export default function HomePage() {
   const lessons = getLessons();
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6">
+    <div className="page-wrap pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-2xl sm:text-3xl">Pick a volume from the shelves.</h1>
         <Link
