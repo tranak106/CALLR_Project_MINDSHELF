@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  computeMedal,
-  higherMedal,
   isQuestionCorrect,
-  MEDAL_META,
-  resolveMedal,
   scoreQuiz,
   type QuizAnswer,
 } from "@/lib/quiz";
@@ -84,7 +80,7 @@ const fullSentenceGrade: ComprehensionGrade = {
   gradedBy: "gemini",
 };
 
-describe("quiz scoring across 5 question types and medal tiers", () => {
+describe("quiz scoring across 5 question types", () => {
   it("grades MCQ, True/False, Gap-fill, Ordering, and Comprehension items", () => {
     expect(isQuestionCorrect(practiceSample[0], 1)).toBe(true);
     expect(isQuestionCorrect(practiceSample[0], 0)).toBe(false);
@@ -108,7 +104,7 @@ describe("quiz scoring across 5 question types and medal tiers", () => {
     ).toBe(false);
   });
 
-  it("computes weighted points, Gold/Silver/Bronze medals, and missed question IDs", () => {
+  it("computes weighted points, missed question IDs", () => {
     const perfectAnswers: Record<string, QuizAnswer> = {
       P1: 1,
       P2: 0,
@@ -122,26 +118,17 @@ describe("quiz scoring across 5 question types and medal tiers", () => {
       earnedPoints: 10,
       maxPoints: 10,
       percentage: 100,
-      medal: "gold",
       missedIds: [],
     });
 
-    const silverAnswers: Record<string, QuizAnswer> = {
+    const partAnswers: Record<string, QuizAnswer> = {
       ...perfectAnswers,
-      P1: 0, // miss 1 pt -> 9/10 = 90% Silver
-      P3: "wrong", // miss 1 pt -> 8/10 = 80% Silver
+      P1: 0, // miss 1 pt -> 9/10 = 90%
+      P3: "wrong", // miss 1 pt -> 8/10 = 80%
     };
-    const silverRes = scoreQuiz(practiceSample, silverAnswers);
-    expect(silverRes.percentage).toBe(80);
-    expect(silverRes.medal).toBe("silver");
-    expect(silverRes.missedIds).toEqual(["P1", "P3"]);
-
-    expect(computeMedal(100)).toBe("gold");
-    expect(computeMedal(85)).toBe("silver");
-    expect(computeMedal(70)).toBe("bronze");
-    expect(computeMedal(69)).toBeNull();
-    expect(higherMedal("bronze", "silver")).toBe("silver");
-    expect(higherMedal("gold", "bronze")).toBe("gold");
+    const partRes = scoreQuiz(practiceSample, partAnswers);
+    expect(partRes.percentage).toBe(80);
+    expect(partRes.missedIds).toEqual(["P1", "P3"]);
   });
 
   it("enforces full-sentence wording in the rubric fallback grader", () => {
@@ -155,22 +142,5 @@ describe("quiz scoring across 5 question types and medal tiers", () => {
     );
     expect(complete.factualAccuracy).toBe(true);
     expect(complete.totalPoints).toBe(6);
-  });
-});
-
-describe("landing-page medal resolution", () => {
-  it("prefers the stored medal and falls back to the quiz score", () => {
-    expect(resolveMedal("gold", 72)).toBe("gold");
-    expect(resolveMedal(null, 100)).toBe("gold");
-    expect(resolveMedal(undefined, 85)).toBe("silver");
-    expect(resolveMedal(null, 70)).toBe("bronze");
-    expect(resolveMedal(null, 69)).toBeNull();
-    expect(resolveMedal(undefined, null)).toBeNull();
-  });
-
-  it("exposes labels for every medal tier", () => {
-    expect(MEDAL_META.gold.label).toBe("Gold");
-    expect(MEDAL_META.silver.label).toBe("Silver");
-    expect(MEDAL_META.bronze.label).toBe("Bronze");
   });
 });
