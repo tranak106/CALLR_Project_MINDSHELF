@@ -148,7 +148,7 @@ test("full learner journey: unique username -> locked Practice -> inline checkpo
 
   // 6. Verify the stamp on /me and review saved flashcard on /review
   await page.goto("/me");
-  await expect(page.getByText(/Expert stamp/i)).toBeVisible();
+  await expect(page.getByText(/Atom Master stamp/i)).toBeVisible();
 
   await page.goto("/review");
   await expect(page.getByText(/Box 1 of 5/)).toBeVisible();
