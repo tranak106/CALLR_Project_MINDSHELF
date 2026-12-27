@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import type { Lesson, LessonProgress } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState, type LearnerState } from "@/lib/learner-store";
 import {
@@ -176,12 +176,15 @@ function WordsPage({ lesson, learner, signedIn }: { lesson: Lesson; learner: str
   );
 }
 
-export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
+/** With `onClose` the book starts open, and closing it is left to the parent. */
+export function JourneyDiary({ lessons, onClose }: { lessons: Lesson[]; onClose?: () => void }) {
   const state = useSyncExternalStore(subscribeLearnerState, readLearnerState, () => EMPTY);
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onClose));
   const [spread, setSpread] = useState(0);
   const flip = useRef<FlipBookHandle>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const close = onClose ?? (() => setOpen(false));
 
   const signedIn = Boolean(state.profile);
   const learner = state.profile?.username ?? "guest";
@@ -199,7 +202,20 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
   const go = (step: number) => {
     window.speechSynthesis?.cancel();
     if (!narrow) flip.current?.turn(step > 0 ? 1 : -1);
-    else setSpread((s) => Math.min(last, Math.max(0, s + step)));
+    else {
+      setSpread((s) => Math.min(last, Math.max(0, s + step)));
+      root.current?.closest("dialog")?.scrollTo(0, 0);
+    }
+  };
+
+  /** Click the right half of the book to go forward, the left half to go back. */
+  const clickToTurn = (e: MouseEvent<HTMLDivElement>) => {
+    const target = e.target as Element;
+    // Only paper turns: the corners handle themselves, and controls keep their own clicks.
+    if (!target.closest(`.${styles.page}`) || target.closest("a, button, input, label")) return;
+    if (window.getSelection()?.isCollapsed === false) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    go(e.clientX > box.left + box.width / 2 ? 1 : -1);
   };
 
   if (!open) {
@@ -216,24 +232,30 @@ export function JourneyDiary({ lessons }: { lessons: Lesson[] }) {
 
   return (
     <div
+      ref={root}
+      // Focusable, so the arrow keys still work after a click on the paper.
+      tabIndex={-1}
+      className={styles.reader}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
+        if (e.key === "Escape") close();
         if (e.target instanceof HTMLInputElement) return;
         if (e.key === "ArrowRight") go(1);
         if (e.key === "ArrowLeft") go(-1);
       }}
     >
-      {narrow ? (
-        <div key={spread} className={styles.stack}>
-          <div className={`${styles.page} ${styles.single}`}>{spreads[spread][0]}</div>
-          <div className={`${styles.page} ${styles.single}`}>{spreads[spread][1]}</div>
-        </div>
-      ) : (
-        <FlipBook ref={flip} spreads={spreads} spread={spread} onSpread={setSpread} />
-      )}
+      <div onClick={clickToTurn}>
+        {narrow ? (
+          <div key={spread} className={styles.stack}>
+            <div className={`${styles.page} ${styles.single}`}>{spreads[spread][0]}</div>
+            <div className={`${styles.page} ${styles.single}`}>{spreads[spread][1]}</div>
+          </div>
+        ) : (
+          <FlipBook ref={flip} spreads={spreads} spread={spread} onSpread={setSpread} />
+        )}
+      </div>
       <div className={styles.controls}>
         <button type="button" onClick={() => go(-1)} disabled={spread === 0} aria-label="Previous page">← back</button>
-        <button type="button" onClick={() => setOpen(false)}>close</button>
+        <button type="button" onClick={close}>close</button>
         <button type="button" onClick={() => go(1)} disabled={spread === last} aria-label="Next page">next →</button>
       </div>
       <p className="sr-only" aria-live="polite">{spread === 0 ? "Summary" : lessons[spread - 1].short_title}</p>

@@ -166,7 +166,7 @@ export function FlipBook({
               key={n}
               ref={(el) => { pages.current[n] = el; }}
               className={`${styles.page} ${v.className}`}
-              style={v.hidden ? { visibility: "hidden", zIndex: 0 } : { zIndex: v.z }}
+              style={v.hidden ? { visibility: "hidden", zIndex: 0 } : { zIndex: v.z, cursor: (n % 2 ? spread < last : spread > 0) ? "pointer" : undefined }}
               inert={v.hidden || turning !== null}
               // React keeps the element; drop the fold styles once it is flat again.
               data-flat={turning && (n === 2 * turning.i + 1 || n === 2 * turning.i + 2) ? undefined : ""}

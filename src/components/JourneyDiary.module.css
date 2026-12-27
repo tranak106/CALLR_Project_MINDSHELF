@@ -10,6 +10,7 @@
 .plate small { font-family: var(--font-sans); font-size: 0.8rem; color: #615c55; }
 .hint { position: absolute; bottom: 24px; color: #c9c5bd; font-size: 0.75rem; }
 
+.reader { outline: none; }
 .book { position: relative; height: clamp(640px, calc(100dvh - 140px), 1040px); border: 7px solid #1d1b19; border-radius: 14px;
   box-shadow: 0 18px 30px rgb(40 24 12 / 0.3); background: #1d1b19; }
 .spreadArea { position: relative; height: 100%; isolation: isolate; }
@@ -88,3 +89,9 @@
   color: var(--ink); font-size: 0.82rem; cursor: pointer; }
 .controls button:disabled { opacity: 0.4; cursor: default; }
 
+/* The journal opened over another page: it fits the screen, with its controls always in reach. */
+.dialog { width: min(1500px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 auto;
+  padding: 16px clamp(12px, 3vw, 40px) 0; overflow: auto; overscroll-behavior: contain; background: transparent; }
+.dialog::backdrop { background: rgb(20 16 13 / 0.78); }
+.dialog .book { height: max(360px, calc(100dvh - 92px)); }
+.dialog .controls { position: sticky; bottom: 0; z-index: 10; padding-bottom: 16px; }
