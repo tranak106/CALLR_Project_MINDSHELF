@@ -23,6 +23,7 @@ export function ThemeShelfClient({ theme, lessons }: { theme: Theme; lessons: Le
       id: l.passage_code,
       slug: l.slug,
       code: l.passage_code,
+      theme: l.theme_slug,
       title: l.title,
       shortTitle: l.short_title,
       sceneCount: l.scenes.length,
