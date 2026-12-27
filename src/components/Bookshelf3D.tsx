@@ -12,7 +12,7 @@ import {
   createPageBlockTexture,
 } from "@/lib/bookshelf-textures";
 import { createPixarLamp, type PixarLampRig } from "@/lib/pixar-lamp";
-import { STAMPS, stampLevel } from "@/lib/journal";
+import { stampLevel, themeStamp } from "@/lib/journal";
 import type { BookshelfGroup, BookshelfItem } from "./Bookshelf";
 
 export interface BookshelfStageRow {
@@ -1090,7 +1090,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
         (() => {
           const level =
             !tooltip.book.locked && tooltip.book.status === "done" ? stampLevel(tooltip.book.quizScore) : 0;
-          const stamp = STAMPS[level];
+          const stamp = themeStamp(tooltip.book.theme, level);
           return (
             <div
               role="tooltip"
@@ -1110,7 +1110,7 @@ export function Bookshelf3D({ ariaLabel, rows, selectedId, onSelect, infoCard }:
               >
                 {stamp ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/journal/stamps/${stamp.key}.svg`} alt="" width={22} height={22} />
+                  <img src={stamp.src} alt="" width={22} height={22} />
                 ) : null}
                 {tooltip.book.locked
                   ? "Locked"

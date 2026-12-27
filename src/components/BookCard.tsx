@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { STAMPS, stampLevel } from "@/lib/journal";
+import { stampLevel, themeStamp } from "@/lib/journal";
 import type { BookshelfItem } from "./Bookshelf";
 
 interface BookCardProps {
@@ -78,12 +78,12 @@ export function BookCard({ book, themeTitle, onClose }: BookCardProps) {
                 : STATUS_LABEL[book.status]}
           </span>
           {(() => {
-            const stamp = STAMPS[book.locked ? 0 : stampLevel(book.quizScore)];
+            const stamp = themeStamp(book.theme, book.locked ? 0 : stampLevel(book.quizScore));
             if (!stamp) return null;
             return (
               <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] font-semibold uppercase tracking-wider" style={{ color: stamp.color }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/journal/stamps/${stamp.key}.svg`} alt="" width={36} height={36} />
+                <img src={stamp.src} alt="" width={36} height={36} />
                 {stamp.name}
               </span>
             );

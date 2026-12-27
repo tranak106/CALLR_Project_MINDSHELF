@@ -4,8 +4,8 @@ import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Lesson, LessonProgress } from "@/lib/types";
 import { readLearnerState, subscribeLearnerState, type LearnerState } from "@/lib/learner-store";
 import {
-  STAMPS, lessonStamp, readReflection, saveReflection, sendReflection,
-  type Reflection, type StampLevel,
+  LEVELS, STAMP_SETS, lessonStamp, readReflection, saveReflection, sendReflection, themeStamp,
+  type EarnedLevel, type Reflection,
 } from "@/lib/journal";
 import { FlipBook, type FlipBookHandle } from "./FlipBook";
 import wordData from "../../content/journal-words.json";
@@ -34,10 +34,10 @@ function speak(text: string) {
 const date = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
 
-function Stamp({ level, size }: { level: Exclude<StampLevel, 0>; size: number }) {
-  const s = STAMPS[level];
+function Stamp({ theme, level, size }: { theme: string; level: EarnedLevel; size: number }) {
+  const s = themeStamp(theme, level);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/journal/stamps/${s.key}.svg`} alt={`${s.name} stamp, ${s.tier}`} width={size} height={size} />;
+  return <img src={s.src} alt={`${s.name} stamp, ${s.tier}`} width={size} height={size} />;
 }
 
 function Summary({ lessons, progress, name }: { lessons: Lesson[]; progress: Record<string, LessonProgress>; name: string }) {
@@ -47,8 +47,8 @@ function Summary({ lessons, progress, name }: { lessons: Lesson[]; progress: Rec
       <h3 className={styles.title}>{name}&rsquo;s journey</h3>
       <ul className={styles.counts}>
         {([1, 2, 3] as const).map((n) => (
-          <li key={n} style={{ color: STAMPS[n].color }}>
-            {levels.filter((x) => x === n).length} {STAMPS[n].tier}
+          <li key={n}>
+            {levels.filter((x) => x === n).length} {LEVELS[n].tier}
           </li>
         ))}
       </ul>
@@ -57,26 +57,40 @@ function Summary({ lessons, progress, name }: { lessons: Lesson[]; progress: Rec
   );
 }
 
+/** Every theme's stamp set: one row per theme, one column per level. */
 function Legend() {
   return (
-    <div className={styles.legend}>
-      {([1, 2, 3] as const).map((n) => (
-        <div key={n}>
-          <Stamp level={n} size={84} />
-          <p>
-            <strong style={{ color: STAMPS[n].color }}>{STAMPS[n].name}</strong>
-            {STAMPS[n].tier} · {STAMPS[n].range}
-            <br />
-            {STAMPS[n].line}
-          </p>
-        </div>
-      ))}
-    </div>
+    <table className={styles.legend}>
+      <caption className="sr-only">Stamps and titles in each theme</caption>
+      <thead>
+        <tr>
+          <td />
+          {([1, 2, 3] as const).map((n) => (
+            <th key={n} scope="col">{LEVELS[n].tier}<br />{LEVELS[n].range}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(STAMP_SETS).map(([theme, set]) => (
+          <tr key={theme} style={{ color: set.color }}>
+            <th scope="row">{theme}</th>
+            {([1, 2, 3] as const).map((n) => (
+              <td key={n}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={themeStamp(theme, n).src} alt="" width={58} height={58} />
+                {set.titles[n - 1]}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 function PhotoPage({ lesson, progress }: { lesson: Lesson; progress?: LessonProgress }) {
   const level = lessonStamp(progress);
+  const stamp = themeStamp(lesson.theme_slug, level);
   return (
     <>
       <p className={styles.kicker}>{lesson.theme_slug} · {lesson.passage_code}</p>
@@ -87,12 +101,13 @@ function PhotoPage({ lesson, progress }: { lesson: Lesson; progress?: LessonProg
       </div>
       <div className={styles.result}>
         <div>
+          {stamp && <p className={styles.earned} style={{ color: stamp.color }}>{stamp.name}</p>}
           <p>{progress?.quiz_score != null ? `Best ${progress.quiz_score}%` : "Not finished yet"}</p>
           {level > 0 && <p className={styles.note}>{date(progress?.mastered_at ?? progress?.stamp_date)}</p>}
           <a href={`/read/${lesson.slug}`}>Open lesson →</a>
         </div>
-        {level > 0 ? (
-          <Stamp level={level as 1 | 2 | 3} size={120} />
+        {level !== 0 ? (
+          <Stamp theme={lesson.theme_slug} level={level} size={120} />
         ) : (
           <div className={styles.noStamp}>
             No stamp yet

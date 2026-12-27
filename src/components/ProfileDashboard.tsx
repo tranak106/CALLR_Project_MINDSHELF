@@ -8,7 +8,7 @@ import {
   signOutLearner,
   subscribeLearnerState,
 } from "@/lib/learner-store";
-import { STAMPS, lessonStamp } from "@/lib/journal";
+import { lessonStamp, themeStamp } from "@/lib/journal";
 import { isCardDue } from "@/lib/leitner";
 
 const SERVER_SNAPSHOT = { profile: null, progress: {}, savedWords: {} };
@@ -120,7 +120,7 @@ export function ProfileDashboard({ lessons }: { lessons: Lesson[] }) {
           {lessons.map((l) => {
             const p = learner.progress[l.passage_code];
             const status = p?.status ?? "unread";
-            const stamp = STAMPS[lessonStamp(p)];
+            const stamp = themeStamp(l.theme_slug, lessonStamp(p));
             const missedCount = p?.missed_question_ids?.length ?? 0;
 
             return (

@@ -12,6 +12,8 @@ export interface BookshelfItem {
   id: string;
   slug: string;
   code: string;
+  /** Theme slug; decides which stamp set the book uses. */
+  theme: string;
   title: string;
   shortTitle: string;
   sceneCount: number;
