@@ -30,7 +30,7 @@ export function BackgroundAudio() {
   const currentModeRef = useRef<TrackMode | null>(null);
   const activeMediaRef = useRef<Set<HTMLMediaElement>>(new Set());
 
-  const [enabled, setEnabled] = useState<boolean>(true);
+  const [enabled, setEnabled] = useState<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [needsInteraction, setNeedsInteraction] = useState<boolean>(false);
   const [isDucked, setIsDucked] = useState<boolean>(false);
