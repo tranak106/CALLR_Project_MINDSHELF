@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import type { BookshelfItem } from "@/components/Bookshelf";
-import { STAMPS, stampLevel } from "@/lib/journal";
+import { stampLevel, themeStamp } from "@/lib/journal";
 
 /** Deterministic PRNG for repeatable wood grain & subtle noise. */
 function mulberry32(seed: number) {
@@ -203,9 +203,8 @@ function stickStamp(
   cx: number,
   cy: number,
   size: number,
-  level: 1 | 2 | 3,
+  src: string,
 ) {
-  const src = `/journal/stamps/${STAMPS[level].key}.svg`;
   let img = stampImages.get(src);
   if (!img) {
     img = new Image();
@@ -341,7 +340,7 @@ export function createBookSpineTexture(book: BookshelfItem): THREE.CanvasTexture
   ctx.restore();
 
   // Bottom code + lock / check glyph
-  const level = isLocked ? 0 : stampLevel(book.quizScore);
+  const earned = themeStamp(book.theme, isLocked ? 0 : stampLevel(book.quizScore));
 
   ctx.fillStyle = ink;
   ctx.globalAlpha = 0.88;
@@ -355,18 +354,18 @@ export function createBookSpineTexture(book: BookshelfItem): THREE.CanvasTexture
     ctx.beginPath();
     ctx.arc(w / 2, h - 82, 9, Math.PI, 0);
     ctx.stroke();
-  } else if (!level && book.status === "done") {
+  } else if (!earned && book.status === "done") {
     ctx.font = '600 24px "Inter", sans-serif';
     ctx.fillText("✓", w / 2, h - 72);
     ctx.font = '500 20px "IBM Plex Mono", ui-monospace, monospace';
   }
-  ctx.fillText(book.code, w / 2, level ? h - 16 : h - 34);
+  ctx.fillText(book.code, w / 2, earned ? h - 16 : h - 34);
   ctx.globalAlpha = 1;
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  if (level) stickStamp(tex, ctx, w / 2, h - 100, 128, level);
+  if (earned) stickStamp(tex, ctx, w / 2, h - 100, 128, earned.src);
   return tex;
 }
 
@@ -433,7 +432,7 @@ export function createBookCoverTexture(book: BookshelfItem): THREE.CanvasTexture
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   // Stamp in the top-right corner of the front cover
-  const level = book.locked ? 0 : stampLevel(book.quizScore);
-  if (level) stickStamp(tex, ctx, w - 70, 76, 92, level);
+  const earned = themeStamp(book.theme, book.locked ? 0 : stampLevel(book.quizScore));
+  if (earned) stickStamp(tex, ctx, w - 70, 76, 92, earned.src);
   return tex;
 }

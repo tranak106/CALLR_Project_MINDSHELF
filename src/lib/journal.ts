@@ -2,12 +2,55 @@ import type { LessonProgress } from "./types";
 
 export type StampLevel = 0 | 1 | 2 | 3;
 
-export const STAMPS = [
-  null,
-  { level: 1, key: "novice", name: "First Light", tier: "Novice", range: "70–79%", color: "#3f6b4d", line: "The spark is lit." },
-  { level: 2, key: "competent", name: "Steady Course", tier: "Competent", range: "80–89%", color: "#2f4b8a", line: "You know the way." },
-  { level: 3, key: "expert", name: "Mind Mastered", tier: "Expert", range: "90% and up", color: "#b8301a", line: "You could teach this." },
-] as const;
+export type EarnedLevel = Exclude<StampLevel, 0>;
+
+/** The three levels are the same in every theme; only the picture and title change. */
+export const LEVELS = {
+  1: { key: "novice", tier: "Novice", range: "70–79%" },
+  2: { key: "competent", tier: "Competent", range: "80–89%" },
+  3: { key: "expert", tier: "Expert", range: "90% and up" },
+} as const;
+
+interface StampSet {
+  color: string;
+  /** Mastery titles for levels 1, 2 and 3. */
+  titles: readonly [string, string, string];
+}
+
+/** One set per theme slug. Pictures: `public/journal/stamps/<theme>/<level key>.svg`. */
+export const STAMP_SETS: Record<string, StampSet> = {
+  education: { color: "#2f4b8a", titles: ["Page Turner", "Bright Mind", "Wise Owl"] },
+  environment: { color: "#3f6b4d", titles: ["Seed Planter", "Forest Keeper", "Earth Guardian"] },
+  history: { color: "#8a4b1f", titles: ["Relic Finder", "Trail Reader", "Time Keeper"] },
+  maths: { color: "#5b3f8c", titles: ["Number Spotter", "Pattern Finder", "Code Breaker"] },
+  science: { color: "#b8301a", titles: ["Spark Catcher", "Lab Explorer", "Atom Master"] },
+  society: { color: "#1f6570", titles: ["Young Trader", "Bridge Builder", "World Shaper"] },
+};
+
+/** Used for a theme that has no set of its own yet. */
+const DEFAULT_SET: StampSet = { color: "#1d1b19", titles: ["First Light", "Steady Course", "Mind Mastered"] };
+
+export interface Stamp {
+  name: string;
+  tier: string;
+  color: string;
+  src: string;
+}
+
+export function themeStamp(themeSlug: string, level: EarnedLevel): Stamp;
+export function themeStamp(themeSlug: string, level: StampLevel): Stamp | null;
+export function themeStamp(themeSlug: string, level: StampLevel): Stamp | null {
+  if (level === 0) return null;
+  const own = Object.hasOwn(STAMP_SETS, themeSlug);
+  const set = own ? STAMP_SETS[themeSlug] : DEFAULT_SET;
+  const { key, tier } = LEVELS[level];
+  return {
+    name: set.titles[level - 1],
+    tier,
+    color: set.color,
+    src: `/journal/stamps/${own ? `${themeSlug}/` : ""}${key}.svg`,
+  };
+}
 
 /** `percentage` is already floored by the store, so 69.9 never reaches level 1. */
 export function stampLevel(percentage: number | null | undefined): StampLevel {
