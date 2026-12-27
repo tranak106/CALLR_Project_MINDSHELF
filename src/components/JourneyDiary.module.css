@@ -104,3 +104,4 @@
 @media (min-width: 760px) and (max-height: 620px) {
   .page > * { zoom: 0.68; }
 }
+.spreadArea { overflow: clip; }
