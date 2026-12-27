@@ -127,7 +127,7 @@ body.paused .live *{animation-play-state:paused!important}
   <div id="ctl">
     <div id="dots"></div>
     <button class="tb" id="bPause" aria-label="Pause">⏸</button>
-    <button class="tb" id="bVi" aria-pressed="false" aria-label="Vietnamese help">VI</button>
+    <button class="tb" id="bVi" aria-pressed="false" aria-label="Vietnamese translation">VI</button>
     <button class="tb" id="bSay" aria-pressed="true" aria-label="Voice-over">🗣</button>
     <button class="tb" id="bMus" aria-pressed="true" aria-label="Music">♪</button>
     <a class="tb" href="/" target="_top">← Library</a>
@@ -137,7 +137,7 @@ body.paused .live *{animation-play-state:paused!important}
   <section class="page" id="left">
     <div class="kick" id="kick"></div><h2 id="title"></h2>
     <div id="log" hidden></div>
-    <div id="cap" hidden><div id="capEn"></div><div id="capVi" hidden></div></div>
+    <div id="cap" hidden><div id="capEn"></div><div id="capVi" lang="vi" hidden></div></div>
   </section>
   <section class="page" id="right" aria-live="polite"></section>
   <div id="ribbon"></div><div id="leaf"></div>
@@ -194,6 +194,10 @@ async function loadData(){
   const text=row.Text.replace(/\*/g,''), re=/(?:^|\n)\s*Scene\s+(\d+)\s*:\s*([^\n]*)\n/gi, hits=[...text.matchAll(re)];
   D.scenes=hits.map((m,i)=>({title:m[2].trim(),text:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length).trim()}));
   if(D.scenes.length<4)throw new Error('The Learn tab needs four "Scene n: Title" blocks');
+  // full Vietnamese translation: the Learn tab's "Vietnamese text" column (same "Scene n:" blocks) if filled in, else vietnamese.json
+  const viCell=(row['Vietnamese text']||'').replace(/\*/g,'').split(/(?:^|\n)\s*Scene\s+\d+\s*:[^\n]*\n/i).slice(1).map(t=>t.trim());
+  const viFile=viCell.length>=D.scenes.length?[]:await fetch('vietnamese.json').then(r=>r.ok?r.json():{}).then(j=>j[PASSAGE]||[]).catch(()=>[]);
+  D.scenes.forEach((s,i)=>s.vi=(viCell.length>=D.scenes.length?viCell:viFile)[i]||'');
   D.cps=cps.filter(r=>mine(r)&&!/^(n|no|false)$/i.test(r.Active)).sort((a,b)=>a.CheckpointOrder-b.CheckpointOrder).map(r=>({
     after:Number((r.AfterSceneID.match(/-S(\d+)\s*$/i)||[])[1])||4,
     q:r.Question,opts:r.Options.split('|').map(o=>o.trim().replace(/^[A-D]\.\s*/,'')),
@@ -273,15 +277,14 @@ function startVoice(text){
   const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);let sum=0;
   Cap.voice={parts,ends:parts.map(p=>sum+=countWords(p))};narrate(0);
 }
-function say(text){
+function say(text,vi){
   closeTip();
   const found=D.words.map(w=>({w,m:text.match(formOf(w.w))})).filter(x=>x.m).map(x=>({a:x.m.index,b:x.m.index+x.m[0].length,w:x.w})).sort((p,q)=>p.a-q.a);
   let at=0,html='';
   const words=s=>s.split(/(\s+)/).map(t=>t.trim()?`<span class="w">${esc(t)}</span>`:t).join('');
   found.forEach(f=>{if(f.a<at)return;html+=words(text.slice(at,f.a))+`<span class="w g" tabindex="0" data-k="${D.words.indexOf(f.w)}">${esc(text.slice(f.a,f.b))}</span>`;at=f.b;});
   $('capEn').innerHTML=html+words(text.slice(at));
-  const vi=found.map(f=>`${f.w.w}: ${f.w.vi}`).join(' · ');
-  $('capVi').textContent=vi;$('capVi').hidden=!showVi;$('cap').hidden=false;$('cap').scrollTop=0;
+  $('capVi').textContent=vi;$('capVi').hidden=!showVi||!vi;$('cap').hidden=false;$('cap').scrollTop=0;
   Cap.spans=[...$('capEn').querySelectorAll('.w')];Cap.n=0;Cap.clock=0;Cap.voice=null;Cap.text=text;
   if(aloud)startVoice(text);
   return new Promise(r=>Cap.done=r);
@@ -416,7 +419,7 @@ async function play(i){
   $('kick').textContent=`Scene ${i+1} of 4 · ${sc.when}`;$('title').textContent=data.title;$('where').textContent=data.title;
   right().innerHTML=`<div class="scrap live">${svg('0 0 360 300',SCENE[i],SCENE_LABEL[i])}</div>`;
   await wait(500);if(!alive())return;
-  await say(data.text);if(!alive())return;
+  await say(data.text,data.vi);if(!alive())return;
   await sc.act();if(!alive())return;
   for(const cp of D.cps.filter(c=>Math.min(c.after,4)===i+1)){await checkpoint(cp,D.cps.indexOf(cp));if(!alive())return;}
   play(i+1);
@@ -475,7 +478,7 @@ let last=0;
 function tick(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!paused&&!held)updateCap(dt);requestAnimationFrame(tick);}
 function setPaused(p){paused=p;document.body.classList.toggle('paused',p);$('bPause').textContent=p?'▶':'⏸';Snd.hold(p);Voice.hold(p||held);}
 $('bPause').onclick=()=>setPaused(!paused);
-$('bVi').onclick=()=>{showVi=!showVi;$('bVi').setAttribute('aria-pressed',showVi);$('capVi').hidden=!showVi;};
+$('bVi').onclick=()=>{showVi=!showVi;$('bVi').setAttribute('aria-pressed',showVi);$('capVi').hidden=!showVi||!$('capVi').textContent;if(showVi)$('capVi').scrollIntoView({block:'nearest'});};
 $('bSay').onclick=()=>{aloud=!aloud;$('bSay').setAttribute('aria-pressed',aloud);if(!aloud){Cap.voice=null;Voice.stop();}else if(!$('cap').hidden&&$('modal').hidden&&Cap.text)startVoice(Cap.text);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('start').hidden)setPaused(true);});
 addEventListener('pagehide',()=>Voice.stop());

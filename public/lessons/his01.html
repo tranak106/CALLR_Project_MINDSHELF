@@ -62,7 +62,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
 #start h1{font:400 clamp(24px,4.6vw,48px)/1.2 var(--serif);max-width:820px;margin:8px auto 22px}
 #wipe{z-index:25;background:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
 #wipe.on{opacity:1}#wipe b{display:block;font:400 clamp(26px,5vw,52px) var(--serif);margin-top:8px}
-@media (min-width:761px){body.map #cap{width:min(400px,32vw)}body.map #capEn{font-size:16px}}
+@media (min-width:761px){body.map #cap{width:min(400px,32vw);max-height:62vh}body.map #capEn{font-size:16px}}
 @media (max-width:760px){
  #card{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:44vh}
  body.acting #cap{display:none}
@@ -78,14 +78,14 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
   <div id="ctl">
     <div id="dots"></div>
     <button class="btn icon" id="bPause" aria-label="Pause">⏸</button>
-    <button class="btn icon" id="bVi" aria-pressed="false" aria-label="Vietnamese help">VI</button>
+    <button class="btn icon" id="bVi" aria-pressed="false" aria-label="Vietnamese translation">VI</button>
     <button class="btn icon" id="bSay" aria-pressed="true" aria-label="Voice-over">🗣</button>
     <button class="btn icon" id="bMus" aria-pressed="true" aria-label="Music">♪</button>
     <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume" style="width:66px;accent-color:#d2a55a">
     <a class="btn" href="/" target="_top">← Library</a>
   </div>
 </header>
-<div id="cap" hidden><div id="capEn"></div><div id="capVi" hidden></div></div>
+<div id="cap" hidden><div id="capEn"></div><div id="capVi" lang="vi" hidden></div></div>
 <aside id="card" hidden></aside>
 <div id="tip" role="tooltip" hidden></div>
 <div id="modal" class="modal" hidden></div>
@@ -140,6 +140,10 @@ async function loadData(){
   const text=row.Text, re=/(?:^|\n)\s*Scene\s+(\d+)\s*:\s*([^\n]*)\n/gi, hits=[...text.matchAll(re)];
   D.scenes=hits.map((m,i)=>({title:m[2].trim(),text:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length).trim()}));
   if(D.scenes.length<4)throw new Error('The Learn tab needs four "Scene n: Title" blocks');
+  // full Vietnamese translation: the Learn tab's "Vietnamese text" column (same "Scene n:" blocks) if filled in, else vietnamese.json
+  const viCell=(row['Vietnamese text']||'').replace(/\*/g,'').split(/(?:^|\n)\s*Scene\s+\d+\s*:[^\n]*\n/i).slice(1).map(t=>t.trim());
+  const viFile=viCell.length>=D.scenes.length?[]:await fetch('vietnamese.json').then(r=>r.ok?r.json():{}).then(j=>j[PASSAGE]||[]).catch(()=>[]);
+  D.scenes.forEach((s,i)=>s.vi=(viCell.length>=D.scenes.length?viCell:viFile)[i]||'');
   D.cps=cps.filter(r=>mine(r)&&!/^(n|no|false)$/i.test(r.Active)).sort((a,b)=>a.CheckpointOrder-b.CheckpointOrder).map(r=>({
     after:Number((r.AfterSceneID.match(/-S(\d+)\s*$/i)||[])[1])||4,
     q:r.Question,opts:r.Options.split('|').map(o=>o.trim().replace(/^[A-D]\.\s*/,'')),
@@ -378,15 +382,14 @@ function startVoice(text){
   const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);let sum=0;
   Cap.voice={parts,ends:parts.map(p=>sum+=countWords(p))};narrate(0);
 }
-function say(text){
+function say(text,vi){
   closeTip();
   const found=D.words.map(w=>({w,m:text.match(formOf(w.w))})).filter(x=>x.m).map(x=>({a:x.m.index,b:x.m.index+x.m[0].length,w:x.w})).sort((p,q)=>p.a-q.a);
   let at=0,html='';
   const words=s=>s.split(/(\s+)/).map(t=>t.trim()?`<span class="w">${esc(t)}</span>`:t).join('');
   found.forEach(f=>{if(f.a<at)return;html+=words(text.slice(at,f.a))+`<span class="w g" tabindex="0" data-k="${D.words.indexOf(f.w)}">${esc(text.slice(f.a,f.b))}</span>`;at=f.b;});
   $('capEn').innerHTML=html+words(text.slice(at));
-  const vi=found.map(f=>`${f.w.w}: ${f.w.vi}`).join(' · ');
-  $('capVi').textContent=vi;$('capVi').hidden=!showVi;$('cap').hidden=false;$('cap').scrollTop=0;
+  $('capVi').textContent=vi;$('capVi').hidden=!showVi||!vi;$('cap').hidden=false;$('cap').scrollTop=0;
   Cap.spans=[...$('capEn').querySelectorAll('.w')];Cap.n=0;Cap.clock=0;Cap.voice=null;Cap.text=text;
   if(aloud)startVoice(text);
   return new Promise(r=>Cap.done=r);
@@ -489,7 +492,7 @@ async function play(i){
   if(sc.view==='march'){S.walk=true;S.speed=60;}
   if(sc.view==='night'){S.walk=true;S.speed=60;S.night=S.nightTo=0;}
   $('whereS').textContent=sc.place;$('whereT').textContent=data.title;$('wipe').classList.remove('on');
-  await say(data.text);if(!alive())return;
+  await say(data.text,data.vi);if(!alive())return;
   await sc.act();if(!alive())return;
   for(const cp of D.cps.filter(c=>Math.min(c.after,4)===i+1)){await checkpoint(cp,D.cps.indexOf(cp));if(!alive())return;}
   play(i+1);
@@ -552,7 +555,7 @@ function tick(ts){
 }
 function setPaused(p){paused=p;$('bPause').textContent=p?'▶':'⏸';Snd.hold(p);Voice.hold(p||held);}
 $('bPause').onclick=()=>setPaused(!paused);
-$('bVi').onclick=()=>{showVi=!showVi;$('bVi').setAttribute('aria-pressed',showVi);$('capVi').hidden=!showVi;};
+$('bVi').onclick=()=>{showVi=!showVi;$('bVi').setAttribute('aria-pressed',showVi);$('capVi').hidden=!showVi||!$('capVi').textContent;if(showVi)$('capVi').scrollIntoView({block:'nearest'});};
 $('bSay').onclick=()=>{aloud=!aloud;$('bSay').setAttribute('aria-pressed',aloud);if(!aloud){Cap.voice=null;Voice.stop();}else if(!$('cap').hidden&&$('modal').hidden&&Cap.text)startVoice(Cap.text);};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&$('start').hidden)setPaused(true);});
 addEventListener('pagehide',()=>Voice.stop());
