@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useEdgeDrag } from "@/lib/use-edge-drag";
 
 type TrackMode = "landing" | "lesson";
 
@@ -20,10 +21,14 @@ const TRACKS: Record<TrackMode, { src: string; label: string; volume: number }> 
 
 const DUCK_MULTIPLIER = 0.2; // Lowers BGM to 20% while narration/video plays
 const STORAGE_KEY = "mindshelf_bgm_enabled";
+const POSITION_KEY = "mindshelf_bgm_position";
+const BOTTOM_RIGHT = { x: 1, y: 1 };
 
 export function BackgroundAudio() {
   const pathname = usePathname();
   const mode: TrackMode = pathname?.startsWith("/read/") ? "lesson" : "landing";
+
+  const { phase, dragProps } = useEdgeDrag(POSITION_KEY, BOTTOM_RIGHT);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeTimerRef = useRef<number | null>(null);
@@ -233,11 +238,18 @@ export function BackgroundAudio() {
       <audio ref={audioRef} preload="auto" />
       <button
         type="button"
+        {...dragProps}
         onClick={toggleAudio}
         aria-pressed={enabled && isPlaying}
         aria-label={enabled ? "Mute background music" : "Play background music"}
         title={enabled ? `Playing: ${TRACKS[mode].label}` : "Enable background music"}
-        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-rule-strong bg-panel/90 px-3.5 py-2 text-xs font-medium text-ink shadow-lg backdrop-blur-md transition hover:border-ink"
+        className={`fixed z-50 inline-flex w-max touch-none select-none items-center gap-2 rounded-full border border-rule-strong bg-panel/90 px-3.5 py-2 text-xs font-medium text-ink shadow-lg backdrop-blur-md hover:border-ink ${
+          phase === "dragging"
+            ? "cursor-grabbing"
+            : phase === "settling"
+              ? "cursor-grab transition-[left,top,translate,border-color] duration-200 ease-out motion-reduce:transition-none"
+              : "cursor-grab transition-colors"
+        }`}
       >
         <span aria-hidden="true">{enabled && isPlaying ? (isDucked ? "🔉" : "🔊") : "🔇"}</span>
         <span className="hidden sm:inline">
