@@ -229,7 +229,7 @@ h1{font-size:clamp(32px,6vw,62px)}h1 em{color:var(--acc);font-style:normal}h2{fo
 <div id="gate" hidden><div class="col" id="gateBody" role="dialog" aria-modal="true" aria-label="Checkpoint"></div></div>
 <aside id="words" aria-label="Words in this lesson" hidden></aside>
 
-<script>
+<script type="text/plain" id="lesson-code">
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -303,7 +303,10 @@ const WORDS={
   generate:['generate','v. /ˈdʒenəreɪt/','To produce.','tạo ra'],
   collective:['collective','adj. /kəˈlektɪv/','Done by a group together.','tập thể']
 };
+SheetText.words(WORDS,{0:'English',1:'Pronunciation',2:'Meaning',3:'Vietnamese'});
 const w=(k,label)=>`<button type="button" class="term" data-w="${k}">${label||WORDS[k][0]}</button>`;
+/* {label|word key} in the Sheet's text becomes a tappable word */
+const words=s=>s.replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(m,label,k)=>WORDS[k]?w(k,label):label);
 function showPop(b){
   const [word,pos,en,vi]=WORDS[b.dataset.w],p=$('pop');
   p.innerHTML=`<b>${word}</b> <span style="color:var(--sky);font-size:12px">${pos}</span><div>${en}</div><div style="color:var(--sky)">${vi}</div>`;
@@ -374,10 +377,10 @@ function checkpoint(id,question,options,key,why){
     }};
 }
 const CPS={
- CP1:checkpoint('CP1','Which statement is correct?',['Greenhouse gases are harmful in any amount','A natural amount of greenhouse gases keeps the Earth warm enough for life','Greenhouse gases only come from factories','Greenhouse gases cool the atmosphere'],'B','A natural level of greenhouse gases keeps Earth warm enough for life; extra human emissions overheat it.'),
- CP2:checkpoint('CP2','A tonne of methane and a tonne of carbon dioxide are released. Why is the footprint not simply “2 tonnes of CO₂”?',['Methane is not a greenhouse gas','The two gases trap different amounts of heat','Carbon dioxide cannot be measured','Methane is always released in smaller amounts'],'B','Different greenhouse gases trap different amounts of heat, so emissions are converted into CO₂e to compare them fairly.'),
- CP3:checkpoint('CP3','Switching off an unused fan will cut emissions the most when the local electricity comes mainly from…',['Coal and gas','Wind','Solar panels','It makes no difference anywhere'],'A','Electricity from coal and gas releases the most greenhouse gases.'),
- CP4:checkpoint('CP4','Which sentence best answers the driving question?',['One person’s choice is enough to stop climate change','Many small choices add up because footprints are shared across a community','Only technology can change a footprint','Footprints depend only on transport'],'B','Small, collective everyday choices add up to lower a community’s shared carbon footprint.')
+ CP1:checkpoint(...SheetText.cpLetter('CP1','Which statement is correct?',['Greenhouse gases are harmful in any amount','A natural amount of greenhouse gases keeps the Earth warm enough for life','Greenhouse gases only come from factories','Greenhouse gases cool the atmosphere'],'B','A natural level of greenhouse gases keeps Earth warm enough for life; extra human emissions overheat it.')),
+ CP2:checkpoint(...SheetText.cpLetter('CP2','A tonne of methane and a tonne of carbon dioxide are released. Why is the footprint not simply “2 tonnes of CO₂”?',['Methane is not a greenhouse gas','The two gases trap different amounts of heat','Carbon dioxide cannot be measured','Methane is always released in smaller amounts'],'B','Different greenhouse gases trap different amounts of heat, so emissions are converted into CO₂e to compare them fairly.')),
+ CP3:checkpoint(...SheetText.cpLetter('CP3','Switching off an unused fan will cut emissions the most when the local electricity comes mainly from…',['Coal and gas','Wind','Solar panels','It makes no difference anywhere'],'A','Electricity from coal and gas releases the most greenhouse gases.')),
+ CP4:checkpoint(...SheetText.cpLetter('CP4','Which sentence best answers the driving question?',['One person’s choice is enough to stop climate change','Many small choices add up because footprints are shared across a community','Only technology can change a footprint','Footprints depend only on transport'],'B','Small, collective everyday choices add up to lower a community’s shared carbon footprint.'))
 };
 
 /* ================= scenes ================= */
@@ -385,15 +388,15 @@ const town=(clean)=>house(40,200,'#e4572e')+tree(130,200)+house(160,200,'#3f7fd1
 const STOPS=[
 {scene:1,odo:['Follow','the carbon marble'],
  html:`<div class="art">${viz('400 260','A toy town on a wooden table, with one carbon marble rolling along',table(400,260)+town(false)+`<svg x="88" y="182" width="52" height="52" class="roll">${carb('smile')}</svg>`+C(350,40,24,'#ffd24d'))}</div>
- <div class="txt"><div class="kick">ENV01 · Environment</div><h1 tabindex="-1">Follow the <em>Carbon</em></h1>${say('smile','Hi, I’m Carb! I’m in your breath, your food and your bus ride. Follow me.')}
- <p>How can small everyday choices change the carbon footprint of a whole community?</p><p class="vi" lang="vi">Những lựa chọn nhỏ hằng ngày có thể thay đổi dấu chân carbon của cả cộng đồng như thế nào?</p></div>`},
+ <div class="txt"><div class="kick">${SheetText.t("S1-1","ENV01 · Environment")}</div><h1 tabindex="-1">${SheetText.t("S1-2","Follow the <em>Carbon</em>")}</h1>${say('smile',SheetText.t("S1-4",'Hi, I’m Carb! I’m in your breath, your food and your bus ride. Follow me.'))}
+ <p>${SheetText.t("S1-3","How can small everyday choices change the carbon footprint of a whole community?")}</p><p class="vi" lang="vi">${SheetText.vi("S1-3","Những lựa chọn nhỏ hằng ngày có thể thay đổi dấu chân carbon của cả cộng đồng như thế nào?")}</p></div>`},
 
 {scene:1,gate:['CP1'],odo:['The blanket','pull back and let go'],
  html:page(`${viz('400 280','A toy Earth wrapped in a blanket of gases. Pull the sun marble back and let go.','<g data-s></g>','data-pad')}
    <div class="chips" data-chips><button type="button" class="chip on" data-mode="0">Natural blanket</button><button type="button" class="chip" data-mode="1">Extra human gases</button><button type="button" class="chip" data-throw>☀ Throw sunlight</button></div><p class="fb" data-fb role="status">Pull the yellow marble back and let go. Try both blankets.</p>`,
-  'Scene 1 · Atmospheric heat','The planet’s blanket','smile','Gases like me wrap the Earth. Throw some sunlight and see what escapes!',
-  `Everyday actions leave an ${w('invisible')} mark on our environment. ${w('gg','Greenhouse gases')} like carbon dioxide and methane naturally ${w('trap')} heat, keeping Earth warm enough for life. However, human activities release extra gases, causing the planet to warm unnaturally.`,
-  'Hành động hằng ngày để lại dấu vết vô hình. Khí nhà kính như CO₂ và metan giữ nhiệt tự nhiên, giúp Trái Đất đủ ấm cho sự sống. Nhưng con người thải thêm khí, làm hành tinh nóng lên bất thường.'),
+  SheetText.t("S1-5",'Scene 1 · Atmospheric heat'),SheetText.t("S1-6",'The planet’s blanket'),'smile',SheetText.t("S1-7",'Gases like me wrap the Earth. Throw some sunlight and see what escapes!'),
+  words(SheetText.t("S1-8","Everyday actions leave an {invisible|invisible} mark on our environment. {Greenhouse gases|gg} like carbon dioxide and methane naturally {trap|trap} heat, keeping Earth warm enough for life. However, human activities release extra gases, causing the planet to warm unnaturally.")),
+  SheetText.vi("S1-8",'Hành động hằng ngày để lại dấu vết vô hình. Khí nhà kính như CO₂ và metan giữ nhiệt tự nhiên, giúp Trái Đất đủ ấm cho sự sống. Nhưng con người thải thêm khí, làm hành tinh nóng lên bất thường.')),
  mount(root,done){
   const g=root.querySelector('[data-s]'),svgEl=root.querySelector('[data-pad]'),fb=root.querySelector('[data-fb]'),modes=root.querySelectorAll('[data-mode]');
   const HOME=[62,214];let mode=0,ball=HOME.slice(),drag=false,busy=false,heat=[0,0],tried=new Set(),timer=null;
@@ -424,9 +427,9 @@ const STOPS=[
 
 {scene:2,odo:['The bathtub','carbon in the air'],
  html:page(`${viz('400 280','A toy bathtub filling with carbon marbles, fed by taps and emptied by trees','<g data-s></g>')}<div class="chips" data-chips><button type="button" class="chip" data-fuel aria-pressed="false">Burn fossil fuels</button><button type="button" class="chip" data-cut aria-pressed="false">Cut the forest</button></div><p class="fb" data-fb role="status">Nature is balanced. Now press both buttons.</p>`,
-  'Scene 2 · The bathtub','The carbon cycle','wow','Round and round I go… until someone opens a very big tap.',
-  `Plants ${w('absorb')} carbon dioxide via ${w('photo','photosynthesis')}, and animals absorb carbon by eating plants. When ${w('organism','organisms')} die, ${w('decomposer','decomposers')} release carbon back into the air, keeping nature balanced. However, burning ${w('fossil','fossil fuels')} releases ancient stored carbon rapidly, while ${w('deforest','deforestation')} reduces the plants that absorb it. This ${w('overflow','overflows')} the atmosphere like a filling bathtub.`,
-  'Cây hấp thụ CO₂ qua quang hợp, động vật lấy carbon khi ăn cây. Sinh vật chết đi, sinh vật phân hủy trả carbon về không khí, tự nhiên cân bằng. Đốt nhiên liệu hóa thạch và phá rừng làm khí quyển “tràn” như bồn tắm.'),
+  SheetText.t("S2-1",'Scene 2 · The bathtub'),SheetText.t("S2-2",'The carbon cycle'),'wow',SheetText.t("S2-3",'Round and round I go… until someone opens a very big tap.'),
+  words(SheetText.t("S2-4","Plants {absorb|absorb} carbon dioxide via {photosynthesis|photo}, and animals absorb carbon by eating plants. When {organisms|organism} die, {decomposers|decomposer} release carbon back into the air, keeping nature balanced. However, burning {fossil fuels|fossil} releases ancient stored carbon rapidly, while {deforestation|deforest} reduces the plants that absorb it. This {overflows|overflow} the atmosphere like a filling bathtub.")),
+  SheetText.vi("S2-4",'Cây hấp thụ CO₂ qua quang hợp, động vật lấy carbon khi ăn cây. Sinh vật chết đi, sinh vật phân hủy trả carbon về không khí, tự nhiên cân bằng. Đốt nhiên liệu hóa thạch và phá rừng làm khí quyển “tràn” như bồn tắm.')),
  mount(root,done){
   const g=root.querySelector('[data-s]'),fb=root.querySelector('[data-fb]'),f=root.querySelector('[data-fuel]'),c=root.querySelector('[data-cut]');
   let fuel=false,cut=false,level=18,timer=null,seen=false;
@@ -446,9 +449,9 @@ const STOPS=[
 
 {scene:3,gate:['CP2'],odo:['1 t CH₄','vs 1 t CO₂'],
  html:page(`${viz('400 260','A wooden balance scale with methane on one side and carbon dioxide blocks on the other','<g data-s></g>')}<div class="chips" data-chips><button type="button" class="chip" data-add>+ 4 tonnes of CO₂</button></div><p class="fb" data-fb role="status">One tonne each, but the scale is not level. Add CO₂ until it is.</p>`,
-  'Scene 3 · Comparing gases fairly','Counting the footprint','smile','My cousin methane is small but very hot-headed.',
-  `A ${w('footprint','carbon footprint')} measures the total greenhouse gas ${w('emission','emissions')} of an individual, group, or product. Since different gases trap ${w('varying')} amounts of heat, emissions are measured in tonnes of ${w('co2e','carbon dioxide equivalent (CO₂e)')} to compare them fairly.`,
-  'Dấu chân carbon đo tổng lượng khí nhà kính của một người, nhóm hoặc sản phẩm. Vì mỗi khí giữ nhiệt khác nhau, lượng phát thải được quy đổi ra tấn CO₂ tương đương (CO₂e) để so sánh công bằng.'),
+  SheetText.t("S3-1",'Scene 3 · Comparing gases fairly'),SheetText.t("S3-2",'Counting the footprint'),'smile',SheetText.t("S3-3",'My cousin methane is small but very hot-headed.'),
+  words(SheetText.t("S3-4","A {carbon footprint|footprint} measures the total greenhouse gas {emissions|emission} of an individual, group, or product. Since different gases trap {varying|varying} amounts of heat, emissions are measured in tonnes of {carbon dioxide equivalent (CO₂e)|co2e} to compare them fairly.")),
+  SheetText.vi("S3-4",'Dấu chân carbon đo tổng lượng khí nhà kính của một người, nhóm hoặc sản phẩm. Vì mỗi khí giữ nhiệt khác nhau, lượng phát thải được quy đổi ra tấn CO₂ tương đương (CO₂e) để so sánh công bằng.')),
  mount(root,done){
   const g=root.querySelector('[data-s]'),b=root.querySelector('[data-add]'),fb=root.querySelector('[data-fb]');let n=1;
   const draw=()=>{const tilt=(28-n)/27*13,a=tilt*Math.PI/180,dx=130*Math.cos(a),dy=130*Math.sin(a);
@@ -464,13 +467,13 @@ const STOPS=[
 
 {scene:4,gate:['CP3'],odo:['0 of 3','better choices'],
  html:page(`${viz('400 280','A toy house, street and kitchen: three daily sources of carbon','<g data-s></g>')}<div class="chips" data-chips></div><p class="fb" data-fb role="status">Make a better choice in all three places.</p>`,
-  'Scene 4 · Daily choices','One day, three sources','sad','Every puff here is me leaving your day. Can you keep me home?',
-  `${w('emission','Emissions')} come from daily activities. Electricity from fossil fuels powers homes, so turning off unused ${w('appliance','appliances')} saves energy. Transportation contributes significantly, but ${w('transit','public transit')}, walking, or cycling reduce per-person emissions compared to individual cars. Food choices also matter: producing and transporting food requires energy, while wasted food in ${w('landfill','landfills')} ${w('generate','generates')} methane.`,
-  'Phát thải đến từ sinh hoạt hằng ngày: điện từ nhiên liệu hóa thạch (hãy tắt thiết bị không dùng), giao thông (xe buýt, đi bộ, đạp xe tốt hơn ô tô riêng) và thức ăn (rác thực phẩm ở bãi chôn lấp sinh ra metan).'),
+  SheetText.t("S4-1",'Scene 4 · Daily choices'),SheetText.t("S4-2",'One day, three sources'),'sad',SheetText.t("S4-3",'Every puff here is me leaving your day. Can you keep me home?'),
+  words(SheetText.t("S4-4","{Emissions|emission} come from daily activities. Electricity from fossil fuels powers homes, so turning off unused {appliances|appliance} saves energy. Transportation contributes significantly, but {public transit|transit}, walking, or cycling reduce per-person emissions compared to individual cars. Food choices also matter: producing and transporting food requires energy, while wasted food in {landfills|landfill} {generates|generate} methane.")),
+  SheetText.vi("S4-4",'Phát thải đến từ sinh hoạt hằng ngày: điện từ nhiên liệu hóa thạch (hãy tắt thiết bị không dùng), giao thông (xe buýt, đi bộ, đạp xe tốt hơn ô tô riêng) và thức ăn (rác thực phẩm ở bãi chôn lấp sinh ra metan).')),
  mount(root,done){
   const g=root.querySelector('[data-s]'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('[data-fb]');
   const on=[false,false,false];
-  const C3=[['Fan off','Switched off an unused appliance: less coal and gas burned.'],['Take the bus','One bus, many riders: less carbon per person.'],['Save leftovers','Less food in landfill means less methane.']];
+  const C3=[[SheetText.t("S4-5",'Fan off'),SheetText.t("S4-6",'Switched off an unused appliance: less coal and gas burned.')],[SheetText.t("S4-7",'Take the bus'),SheetText.t("S4-8",'One bus, many riders: less carbon per person.')],[SheetText.t("S4-9",'Save leftovers'),SheetText.t("S4-10",'Less food in landfill means less methane.')]];
   const puffs=(x,y,is)=>is?marble(x,y,7):[0,1,2].map(i=>marble(x+(i-1)*13,y-(i%2)*11,8,'#6d727e',`class="puff" style="animation-delay:${i*.5}s"`)).join('');
   const draw=()=>{const fan=`<g class="${on[0]?'':'spin'}" style="transform-origin:108px 112px">${[0,120,240].map(a=>`<ellipse cx="108" cy="101" rx="6" ry="11" fill="#3f7fd1" transform="rotate(${a} 108 112)"/>`).join('')}</g>`+C(108,112,4,'#3a2414');
     g.innerHTML=table(400,280)+house(30,230,'#e4572e',!on[0])+fan+puffs(52,130,on[0])+txt(66,262,'home',{s:12})+
@@ -484,9 +487,9 @@ const STOPS=[
 
 {scene:5,gate:['CP4'],odo:['1 home','acting'],
  html:page(`${viz('400 280','A toy neighbourhood where more homes join and clean technology appears','<g data-s></g>')}<div class="run"><span class="lab">Homes joining</span><input type="range" min="1" max="12" value="1" aria-label="Homes joining"></div><div class="chips" data-chips></div><p class="fb" data-fb role="status">Bring in your neighbours and add all three technologies.</p>`,
-  'Scene 5 · Community impact','Rebalancing','smile','One toy house is tiny. A whole table of them is not!',
-  `${w('sustain','Sustainable technology')}, like wind, solar, and biogas, helps cut emissions. While no single solution exists, small, ${w('collective')} choices significantly lower a community’s ${w('footprint','carbon footprint')}.`,
-  'Công nghệ bền vững như gió, mặt trời và khí sinh học giúp cắt giảm phát thải. Không có giải pháp duy nhất, nhưng những lựa chọn nhỏ của cả tập thể làm giảm đáng kể dấu chân carbon của cộng đồng.'),
+  SheetText.t("S5-1",'Scene 5 · Community impact'),SheetText.t("S5-2",'Rebalancing'),'smile',SheetText.t("S5-3",'One toy house is tiny. A whole table of them is not!'),
+  words(SheetText.t("S5-4","{Sustainable technology|sustain}, like wind, solar, and biogas, helps cut emissions. While no single solution exists, small, {collective|collective} choices significantly lower a community’s {carbon footprint|footprint}.")),
+  SheetText.vi("S5-4",'Công nghệ bền vững như gió, mặt trời và khí sinh học giúp cắt giảm phát thải. Không có giải pháp duy nhất, nhưng những lựa chọn nhỏ của cả tập thể làm giảm đáng kể dấu chân carbon của cộng đồng.')),
  mount(root,done){
   const g=root.querySelector('[data-s]'),r=root.querySelector('input'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('[data-fb]');
   const tech=new Set();let fin=false;
@@ -501,18 +504,19 @@ const STOPS=[
  }},
 
 {summary:true,odo:['Summary','follow the carbon'],
- html:`<div class="sum"><div class="kick">Summary</div><h2 tabindex="-1">Where did Carb go?</h2>
+ html:`<div class="sum"><div class="kick">${SheetText.t("SUM-1","Summary")}</div><h2 tabindex="-1">${SheetText.t("SUM-2","Where did Carb go?")}</h2>
   <div class="trio">
-   <article>${viz('120 90','A bathtub of carbon',P('M14 30h92v30q0 16-16 16H30q-16 0-16-16z','rgba(255,255,255,.6)','stroke="#3f7fd1" stroke-width="5"')+[0,1,2,3,4,5].map(i=>marble(32+i*12,62-(i%2)*9,7)).join(''))}<div><b>1 · The air fills up</b><s>blanket + bathtub</s><span>Natural greenhouse gases keep us warm. Fossil fuels and deforestation add too much.</span></div></article>
-   <article>${viz('120 90','A home, a car and food',house(8,76)+car(68,76))}<div><b>2 · One day, three sources</b><s>measured in CO₂e</s><span>Electricity · transport · food waste. 1 t methane ≈ 28 t CO₂e.</span></div></article>
-   <article>${viz('120 90','A windmill and houses',mill(20,82)+house(48,82,'#3f9b57')+tree(108,82,.8))}<div><b>3 · Rebalance together</b><s>choices + technology</s><span>Switch off, share rides, save food; add wind, solar and biogas.</span></div></article>
+   <article>${viz('120 90','A bathtub of carbon',P('M14 30h92v30q0 16-16 16H30q-16 0-16-16z','rgba(255,255,255,.6)','stroke="#3f7fd1" stroke-width="5"')+[0,1,2,3,4,5].map(i=>marble(32+i*12,62-(i%2)*9,7)).join(''))}<div><b>${SheetText.t("SUM-3","1 · The air fills up")}</b><s>${SheetText.t("SUM-4","blanket + bathtub")}</s><span>${SheetText.t("SUM-5","Natural greenhouse gases keep us warm. Fossil fuels and deforestation add too much.")}</span></div></article>
+   <article>${viz('120 90','A home, a car and food',house(8,76)+car(68,76))}<div><b>${SheetText.t("SUM-6","2 · One day, three sources")}</b><s>${SheetText.t("SUM-7","measured in CO₂e")}</s><span>${SheetText.t("SUM-8","Electricity · transport · food waste. 1 t methane ≈ 28 t CO₂e.")}</span></div></article>
+   <article>${viz('120 90','A windmill and houses',mill(20,82)+house(48,82,'#3f9b57')+tree(108,82,.8))}<div><b>${SheetText.t("SUM-9","3 · Rebalance together")}</b><s>${SheetText.t("SUM-10","choices + technology")}</s><span>${SheetText.t("SUM-11","Switch off, share rides, save food; add wind, solar and biogas.")}</span></div></article>
   </div>
-  ${say('smile','No single fix. But many small choices add up across a whole community.')}
-  <p class="vi" lang="vi">Không có giải pháp duy nhất, nhưng nhiều lựa chọn nhỏ cộng lại tạo khác biệt cho cả cộng đồng.</p></div>`}
+  ${say('smile',SheetText.t("SUM-13",'No single fix. But many small choices add up across a whole community.'))}
+  <p class="vi" lang="vi">${SheetText.vi("SUM-12","Không có giải pháp duy nhất, nhưng nhiều lựa chọn nhỏ cộng lại tạo khác biệt cho cả cộng đồng.")}</p></div>`}
 ];
 
 /* ================= review: 8 sorts (1 each) + 6 gaps (2 each) = 20, stamp at 14 ================= */
 const SORT=[['Burning coal for power',0],['Cycling to school',1],['Cutting down a forest',0],['Photosynthesis',1],['Food rotting in a landfill',0],['Switching off an unused fan',1],['Driving alone in a car',0],['Wind and solar power',1]];
+SheetText.each(SORT,'SORT-',{0:'English'});
 const GAPS=[
  ['Greenhouse gases ___ heat around the Earth.','trap',['trap','absorb','overflow','generate']],
  ['Plants ___ carbon dioxide from the air.','absorb',['absorb','trap','emit','overflow']],
@@ -521,13 +525,14 @@ const GAPS=[
  ['CO₂e lets us compare gases that trap ___ amounts of heat.','varying',['varying','invisible','collective','equal']],
  ['Small, ___ choices lower a community’s footprint.','collective',['collective','single','ancient','invisible']]
 ];
+SheetText.gaps(GAPS,'GAP-');
 let rev={r1:0,r2:0};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function reviewStops(){
   rev={r1:0,r2:0};let ok1=false,ok2=false,fin=false;
   return [
   {review:true,odo:['Review','20 points · stamp at 14'],done:()=>ok1,
-   html:`<div class="kick" data-n></div><h2 tabindex="-1">Which jar?</h2><div class="card act" data-item></div><div class="jars"><button type="button" class="jar" data-j="0">${viz('90 70','Jar of carbon',R(18,10,54,56,'rgba(255,255,255,.55)',14,'stroke="#8b8f98" stroke-width="4"')+[0,1,2,3,4].map(i=>marble(31+(i%3)*14,54-Math.floor(i/3)*14,7)).join(''))}<b>Adds carbon</b></button><button type="button" class="jar" data-j="1">${viz('90 70','A tree',tree(45,66,1.1))}<b>Absorbs or cuts</b></button></div><p class="fb" role="status">1 point for each first-try answer.</p>`,
+   html:`<div class="kick" data-n></div><h2 tabindex="-1">${SheetText.t("REV-1","Which jar?")}</h2><div class="card act" data-item></div><div class="jars"><button type="button" class="jar" data-j="0">${viz('90 70','Jar of carbon',R(18,10,54,56,'rgba(255,255,255,.55)',14,'stroke="#8b8f98" stroke-width="4"')+[0,1,2,3,4].map(i=>marble(31+(i%3)*14,54-Math.floor(i/3)*14,7)).join(''))}<b>${SheetText.t("REV-2","Adds carbon")}</b></button><button type="button" class="jar" data-j="1">${viz('90 70','A tree',tree(45,66,1.1))}<b>${SheetText.t("REV-3","Absorbs or cuts")}</b></button></div><p class="fb" role="status">1 point for each first-try answer.</p>`,
    mount(root,done){
     const items=shuffle(SORT),n=root.querySelector('[data-n]'),it=root.querySelector('[data-item]'),fb=root.querySelector('.fb'),jars=root.querySelectorAll('[data-j]');let i=0,tries=0;
     const show=()=>{n.textContent=`Review · Round 1 of 2 · ${i+1}/${items.length}`;it.textContent=items[i][0];it.dataset.a=items[i][1];};
@@ -537,7 +542,7 @@ function reviewStops(){
     show();
    }},
   {review:true,odo:['Review','20 points · stamp at 14'],done:()=>ok2,
-   html:`<div class="kick" data-n></div><h2 tabindex="-1">Fill the gap</h2><p data-s class="big"></p><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
+   html:`<div class="kick" data-n></div><h2 tabindex="-1">${SheetText.t("REV-4","Fill the gap")}</h2><p data-s class="big"></p><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
    mount(root,done){
     let i=0;const n=root.querySelector('[data-n]'),s=root.querySelector('[data-s]'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('.fb');
     const q=()=>{const [sent,ans,opts]=GAPS[i];let tries=0;n.textContent=`Review · Round 2 of 2 · ${i+1}/${GAPS.length} · 2 points each`;s.textContent=sent.replace('___','_____');chips.innerHTML='';fb.textContent='';fb.className='fb';
@@ -556,7 +561,7 @@ function reviewStops(){
     sfx.bell();complete(score,stamp);
     const f=root.querySelector('[data-fin]');f.className='col';
     f.innerHTML=`<div class="kick">Journey complete</div><h2 tabindex="-1">${stamp?'Stamp earned!':'Nearly there'}</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span style="opacity:.3">${'★'.repeat(3-stars)}</span></div>
-     <p><b>Review score: ${score} / 20</b> · ${stamp?'🏅 Stamp earned':'You need 14 points for a stamp.'}</p>${say('smile','Thanks for following me. Which choice will you try this week?')}
+     <p><b>Review score: ${score} / 20</b> · ${stamp?'🏅 Stamp earned':'You need 14 points for a stamp.'}</p>${say('smile',SheetText.t("REV-5",'Thanks for following me. Which choice will you try this week?'))}
      <div class="chips"><button type="button" class="go" data-a="rev">Try the review again</button><button type="button" class="btn" data-a="all">Start the journey again</button>${PREVIEW?'':'<a class="btn" href="/" target="_top">Back to library</a>'}</div>`;
     f.querySelector('[data-a=rev]').onclick=restartReview;
     f.querySelector('[data-a=all]').onclick=()=>go(0);
@@ -643,7 +648,7 @@ function start(){
   track.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<20)return;e.preventDefault();
     if(Date.now()-(track.wheelAt||0)>600){track.wheelAt=Date.now();go(cur+(e.deltaY>0?1:-1));}},{passive:false});
   addEventListener('resize',()=>{track.scrollLeft=cur*track.clientWidth;});
-  if(!PREVIEW)fetch(`${API}?${new URLSearchParams({action:'getPassageExperience',passageCode:PASSAGE,learnerId:LEARNER})}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  if(!PREVIEW)post('getPassageExperience',{passageCode:PASSAGE,learnerId:LEARNER}).then(r=>r.json()).then(j=>{
     let d=j&&j.mode==='sheet'&&j.data?j.data:j;d=d&&d.data;if(!d)return;
     (d.checkpointProgress||[]).forEach(r=>{const p=r.Passed??r.passed;if(p===true||String(p).toUpperCase()==='Y')passed.add(String(r.CheckpointID||r.checkpointId||'').replace(PASSAGE+'-',''));});
     cache();unlock();
@@ -662,5 +667,7 @@ else{
 window.__sci={go,get cur(){return cur},get limit(){return limit},get stops(){return stops},nodes:()=>nodes};
 })();
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('ENV01');</script>
 </body>
 </html>

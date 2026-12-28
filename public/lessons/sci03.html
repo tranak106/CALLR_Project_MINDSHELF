@@ -178,7 +178,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 <div id="gate" hidden><div class="col" id="gateBody" role="dialog" aria-modal="true" aria-label="Checkpoint"></div></div>
 <aside id="words" aria-label="Words in this lesson" hidden></aside>
 
-<script>
+<script type="text/plain" id="lesson-code">
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -249,7 +249,10 @@ const WORDS={
   evolve:['evolve','v. /ɪˈvɒlv/','To develop gradually over generations.','tiến hóa'],
   vanish:['vanish','v. /ˈvænɪʃ/','To disappear completely.','biến mất']
 };
+SheetText.words(WORDS,{0:'English',1:'Pronunciation',2:'Meaning',3:'Vietnamese'});
 const w=(k,label)=>`<button type="button" class="term" data-w="${k}">${label||WORDS[k][0]}</button>`;
+/* {label|word key} in the Sheet's text becomes a tappable word */
+const words=s=>s.replace(/\{([^{}|]+)\|([^{}|]+)\}/g,(m,label,k)=>WORDS[k]?w(k,label):label);
 function showPop(b){
   const [word,pos,en,vi]=WORDS[b.dataset.w],p=$('pop');
   p.innerHTML=`<b>${word}</b> <span style="color:var(--sky);font-size:12px">${pos}</span><div>${en}</div><div style="color:var(--sky)">${vi}</div>`;
@@ -327,18 +330,18 @@ function checkpoint(id,question,options,key,why){
     }};
 }
 const CPS={
- CP1:checkpoint('CP1','On the single-year Earth calendar, what kind of life dominates from March until early November?',
+ CP1:checkpoint(...SheetText.cpLetter('CP1','On the single-year Earth calendar, what kind of life dominates from March until early November?',
   ['Dinosaurs and early reptiles','Single-celled organisms only','Forests and flowering plants','Early human ancestors'],'B',
-  'Single-celled bacteria appear by March 3 and remain the only life through spring, summer and autumn until November 11.'),
- CP2:checkpoint('CP2','In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?',
+  'Single-celled bacteria appear by March 3 and remain the only life through spring, summer and autumn until November 11.')),
+ CP2:checkpoint(...SheetText.cpLetter('CP2','In the calendar analogy, roughly how long do dinosaurs exist before an asteroid wipes them out?',
   ['Six months, from June to December','About two weeks in mid-December','Four seconds on New Year’s Eve','From March 3 until November 16'],'B',
-  'Dinosaurs arrive on December 10 and are wiped out by an asteroid about two weeks later.'),
- CP3:checkpoint('CP3','In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?',
+  'Dinosaurs arrive on December 10 and are wiped out by an asteroid about two weeks later.')),
+ CP3:checkpoint(...SheetText.cpLetter('CP3','In both the 145-mile book and the first-day-of-high-school analogies, where does recorded human history appear?',
   ['Halfway through the timeline','Right after multicellular life begins','Only in the tiniest fraction at the very end','Spread evenly across the last quarter'],'C',
-  'Modern history fills less than the final half-inch of the book, and you are born just 1.3 seconds before the bell.'),
- CP4:checkpoint('CP4','What if Earth is 4.5 billion years old? What big idea do these analogies reveal?',
+  'Modern history fills less than the final half-inch of the book, and you are born just 1.3 seconds before the bell.')),
+ CP4:checkpoint(...SheetText.cpLetter('CP4','What if Earth is 4.5 billion years old? What big idea do these analogies reveal?',
   ['Human civilization has existed for nearly a third of Earth’s history','Recorded human history is a split-second newcomer inside billions of years dominated mostly by microbial life','Dinosaurs lived alongside early humans just before the last ice age','Rock isotopes can only measure the past few thousand years'],'B',
-  'All three analogies show a story dominated by single-celled life, with recorded history in the final split second.')
+  'All three analogies show a story dominated by single-celled life, with recorded history in the final split second.'))
 };
 
 const STARS=Array.from({length:18},(_,i)=>C((i*97+31)%400,(i*53+17)%250,i%3?1.2:2,'#dbe6ff','class="twinkle" opacity=".7"')).join('');
@@ -346,18 +349,18 @@ const STOPS=[
 /* ---- Scene 1 ---- */
 {scene:1,odo:['4.5 billion','years ago'],
  html:`<div class="art">${viz('400 260','A baby Earth, glowing hot, with rocks falling around it and the Sun nearby',STARS+C(352,44,30,'#ffcf5a')+C(352,44,44,'none','stroke="#ffcf5a" stroke-width="2" opacity=".35"')+at('asteroid',62,60,70)+at('asteroid',325,200,48)+`<svg x="110" y="45" width="180" height="180">${terra('baby')}</svg>`+R(182,22,36,8,'#ff9ec4',3)+R(197,30,6,18,'#eef1f8')+P('M200 4q8 10 0 17q-8-7 0-17z','#ffcf5a','class="twinkle"')+txt(200,250,'Terra, day one',{c:'#ffcf5a'}))}</div>
- <div class="txt"><div class="kick">SCI03 · Science</div><h1 tabindex="-1">How old is <em>old</em>?</h1>${say('baby','Hi, I’m Terra. I was born as a ball of fire. Can you guess how long ago?')}
- <p>What if Earth is 4.5 billion years old? Travel sideways through three pictures that make that number feel real.</p>
- <p class="vi" lang="vi">Nếu Trái Đất 4,5 tỉ năm tuổi thì sao? Đi ngang qua ba hình ảnh giúp con số ấy dễ hình dung.</p></div>`},
+ <div class="txt"><div class="kick">${SheetText.t("S1-1","SCI03 · Science")}</div><h1 tabindex="-1">${SheetText.t("S1-2","How old is <em>old</em>?")}</h1>${say('baby',SheetText.t("S1-4",'Hi, I’m Terra. I was born as a ball of fire. Can you guess how long ago?'))}
+ <p>${SheetText.t("S1-3","What if Earth is 4.5 billion years old? Travel sideways through three pictures that make that number feel real.")}</p>
+ <p class="vi" lang="vi">${SheetText.vi("S1-3","Nếu Trái Đất 4,5 tỉ năm tuổi thì sao? Đi ngang qua ba hình ảnh giúp con số ấy dễ hình dung.")}</p></div>`},
 
 {scene:1,odo:['4.5 billion','years ago'],
  html:page(`${viz('400 230','A geologist looks through a magnifying glass at a rock full of atoms',
    P('M14 190L30 70 92 22 214 12 282 52 300 150 262 200 90 212z','#3b3252')+P('M30 70l62 30 122-20 68-28M92 100l-2 112M214 80l48 120','none',L('#544872',2))+'<g data-atoms></g>'+
    C(356,82,20,'#f2c58a')+P('M334 76q4-30 44 0z','#c99a4a')+C(349,82,2.5,'#1b1030')+P('M340 210l4-84q14-22 30 0l8 84z','#3f8f7a')+P('M346 132l-26 8','none',L('#f2c58a',9))+C(302,132,21,'rgba(159,211,255,.22)','stroke="#eef1f8" stroke-width="5"')+P('M316 147l12 12','none',L('#eef1f8',7)))}
    <div class="run"><button type="button" class="chip" data-play>❚❚ Pause</button><input type="range" min="0" max="3" step="0.01" value="0" aria-label="Half-lives passed"></div>`,
-  'Scene 1 · How do we know?','Rocks keep a clock','calm','My rocks hide a clock. Watch the yellow atoms change!',
-  `By measuring ${w('decay','radioactive decay')} in ancient rock ${w('isotope','isotopes')}, ${w('geologist','geologists')} ${w('estimate')} Earth formed roughly 4.5 to 4.6 billion years ago.`,
-  'Bằng cách đo sự phân rã phóng xạ của các đồng vị trong đá cổ, các nhà địa chất ước tính Trái Đất hình thành khoảng 4,5 đến 4,6 tỉ năm trước.',
+  SheetText.t("S1-5",'Scene 1 · How do we know?'),SheetText.t("S1-6",'Rocks keep a clock'),'calm',SheetText.t("S1-7",'My rocks hide a clock. Watch the yellow atoms change!'),
+  words(SheetText.t("S1-8","By measuring {radioactive decay|decay} in ancient rock {isotopes|isotope}, {geologists|geologist} {estimate|estimate} Earth formed roughly 4.5 to 4.6 billion years ago.")),
+  SheetText.vi("S1-8",'Bằng cách đo sự phân rã phóng xạ của các đồng vị trong đá cổ, các nhà địa chất ước tính Trái Đất hình thành khoảng 4,5 đến 4,6 tỉ năm trước.'),
   '<div class="card" data-card role="status"></div>'),
  mount(root,done){
   const g=root.querySelector('[data-atoms]'),r=root.querySelector('input'),play=root.querySelector('[data-play]'),card=root.querySelector('[data-card]'),self=this;
@@ -382,15 +385,15 @@ const STOPS=[
 
 {scene:1,gate:['CP1'],odo:['January 1','4.5 billion years ago'],
  html:page('<div class="cal" data-cal></div><div class="card" data-card role="status">Tap the three glowing months.</div>',
-  'Scene 1 · Picture 1: one calendar year','Shrinking Billions into One Year','calm','Squeeze my whole life into one year. Where are you? Keep looking…',
-  `Because billions are hard to picture, imagine Earth’s entire story ${w('squeeze','squeezed')} into one calendar year. Earth forms on January 1. ${w('single','Single-celled')} bacteria appear by March 3—and ${w('remarkably')}, life stays single-celled all spring, summer, and autumn until November 11.`,
-  'Hãy nén toàn bộ lịch sử Trái Đất vào một năm: Trái Đất ra đời ngày 1/1, vi khuẩn đơn bào xuất hiện trước ngày 3/3, và sự sống vẫn chỉ đơn bào suốt cho đến ngày 11/11.'),
+  SheetText.t("S1-9",'Scene 1 · Picture 1: one calendar year'),SheetText.t("S1-10",'Shrinking Billions into One Year'),'calm',SheetText.t("S1-11",'Squeeze my whole life into one year. Where are you? Keep looking…'),
+  words(SheetText.t("S1-12","Because billions are hard to picture, imagine Earth’s entire story {squeezed|squeeze} into one calendar year. Earth forms on January 1. {Single-celled|single} bacteria appear by March 3—and {remarkably|remarkably}, life stays single-celled all spring, summer, and autumn until November 11.")),
+  SheetText.vi("S1-12",'Hãy nén toàn bộ lịch sử Trái Đất vào một năm: Trái Đất ra đời ngày 1/1, vi khuẩn đơn bào xuất hiện trước ngày 3/3, và sự sống vẫn chỉ đơn bào suốt cho đến ngày 11/11.')),
  mount(root,done){
   const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const art=['volcano','sea','microbe','microbe','microbe','microbe','microbe','microbe','microbe','microbe','trilobite','dino'];
-  const key={0:['Earth forms','January 1','Molten rock gathers into a planet.',['January 1','4.5 billion years ago']],
-    2:['First bacteria','By March 3','Tiny single cells appear in the sea.',['March 3','about 3.8 billion years ago']],
-    10:['Still one cell each','Until November 11','Spring, summer and autumn pass with microbes only.',['November 11','about 600 million years ago']]};
+  const key={0:[SheetText.t("S1-13",'Earth forms'),SheetText.t("S1-14",'January 1'),SheetText.t("S1-15",'Molten rock gathers into a planet.'),['January 1','4.5 billion years ago']],
+    2:[SheetText.t("S1-16",'First bacteria'),SheetText.t("S1-17",'By March 3'),SheetText.t("S1-18",'Tiny single cells appear in the sea.'),['March 3','about 3.8 billion years ago']],
+    10:[SheetText.t("S1-19",'Still one cell each'),SheetText.t("S1-20",'Until November 11'),SheetText.t("S1-21",'Spring, summer and autumn pass with microbes only.'),['November 11','about 600 million years ago']]};
   const cal=root.querySelector('[data-cal]'),card=root.querySelector('[data-card]'),seen=new Set();
   M.forEach((m,i)=>{const k=key[i],b=el(`<button type="button" class="month${k?' key':''}" ${k?'':'tabindex="-1" aria-disabled="true"'}>${ic(art[i])}<span>${m}</span></button>`);
     if(k)b.onclick=()=>{seen.add(i);b.classList.add('seen');card.innerHTML=`<b>${k[0]}</b><s>${k[1]}</s>${k[2]}`;odo(k[3][0],k[3][1]);sfx.tap();if(seen.size===3)done();};
@@ -399,9 +402,9 @@ const STOPS=[
 /* ---- Scene 2 ---- */
 {scene:2,odo:['November 15','zoom in on the last 46 days'],
  html:page(`${viz('400 230','Sea creatures in mid-November, a dinosaur on December 10 and an asteroid on December 24','<g data-tl></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap the three events.</div>`,
-  'Scene 2 · Zoom in ×8','Late Arrivals on the Calendar','wow','Finally, crowds! And a few very big visitors…',
-  `Complex ${w('multi','multicellular life')} finally ${w('burst','bursts forth')} in mid-November during the ${w('cambrian','Cambrian Explosion')}. Dinosaurs do not arrive until December 10, only to be ${w('wipe','wiped out')} by an ${w('asteroid')} two weeks later.`,
-  'Sự sống đa bào phức tạp bùng nổ vào giữa tháng 11 (kỷ Cambri). Khủng long đến ngày 10/12 mới xuất hiện, rồi bị tiểu hành tinh xóa sổ hai tuần sau.'),
+  SheetText.t("S2-1",'Scene 2 · Zoom in ×8'),SheetText.t("S2-2",'Late Arrivals on the Calendar'),'wow',SheetText.t("S2-3",'Finally, crowds! And a few very big visitors…'),
+  words(SheetText.t("S2-4","Complex {multicellular life|multi} finally {bursts forth|burst} in mid-November during the {Cambrian Explosion|cambrian}. Dinosaurs do not arrive until December 10, only to be {wiped out|wipe} by an {asteroid|asteroid} two weeks later.")),
+  SheetText.vi("S2-4",'Sự sống đa bào phức tạp bùng nổ vào giữa tháng 11 (kỷ Cambri). Khủng long đến ngày 10/12 mới xuất hiện, rồi bị tiểu hành tinh xóa sổ hai tuần sau.')),
  mount(root,done){
   const g=root.querySelector('[data-tl]'),seen=new Set();
   const draw=()=>{const a=seen.has(0),b=seen.has(1),c=seen.has(2);
@@ -411,18 +414,18 @@ const STOPS=[
      [[52,'Mid-November','#9fd3ff'],[232,'December 10','#6ee7a8'],[318,'Dec 24','#ff8f9c']].map(([x,t,f])=>C(x,182,8,f)+txt(x,210,t)).join('')+C(384,182,6,'#ffcf5a')+txt(398,210,'Dec 31',{a:'end',c:'#ffcf5a'});};
   draw();
   discover(root,[
-   {chip:'Cambrian',title:'Cambrian Explosion',when:'Mid-November',text:'The sea fills with complex animals.',odo:['mid-November','about 540 million years ago']},
-   {chip:'Dinosaurs',title:'Dinosaurs arrive',when:'December 10',text:'Only three weeks of the year are left.',odo:['December 10','the age of dinosaurs']},
-   {chip:'Asteroid',title:'Asteroid impact',when:'About two weeks later',text:'Boom. The dinosaurs vanish.',odo:['December 24','about two weeks after Dec 10']}],done,i=>{seen.add(i);draw();if(i===2)tone(90,.5,0,.09);});
+   {chip:'Cambrian',title:SheetText.t("S2-5",'Cambrian Explosion'),when:SheetText.t("S2-6",'Mid-November'),text:SheetText.t("S2-7",'The sea fills with complex animals.'),odo:['mid-November','about 540 million years ago']},
+   {chip:'Dinosaurs',title:SheetText.t("S2-8",'Dinosaurs arrive'),when:SheetText.t("S2-9",'December 10'),text:SheetText.t("S2-10",'Only three weeks of the year are left.'),odo:['December 10','the age of dinosaurs']},
+   {chip:'Asteroid',title:SheetText.t("S2-11",'Asteroid impact'),when:SheetText.t("S2-12",'About two weeks later'),text:SheetText.t("S2-13",'Boom. The dinosaurs vanish.'),odo:['December 24','about two weeks after Dec 10']}],done,i=>{seen.add(i);draw();if(i===2)tone(90,.5,0,.09);});
  }},
 {scene:2,gate:['CP2'],odo:['23:59:45','December 31'],
- html:`<div class="count"><div class="head"><div class="kick">Scene 2 · New Year’s Eve</div><h2 tabindex="-1">The last seconds</h2>
-   <p>On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.</p>
-   <p class="vi" lang="vi">Ngày 31/12, cả đế chế La Mã hưng thịnh rồi sụp đổ trong chưa đến 4 giây, còn Columbus giương buồm 3 giây trước nửa đêm.</p></div>
-  <div class="side">${say('wow','Don’t blink. Here come your people!')}<div class="clock" data-clock>23:59:45</div><button type="button" class="go" data-run>▶ Start the countdown</button><small>Real time. One second ≈ 144 years.</small></div>
+ html:`<div class="count"><div class="head"><div class="kick">${SheetText.t("S2-14","Scene 2 · New Year’s Eve")}</div><h2 tabindex="-1">${SheetText.t("S2-15","The last seconds")}</h2>
+   <p>${SheetText.t("S2-16","On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.")}</p>
+   <p class="vi" lang="vi">${SheetText.vi("S2-16","Ngày 31/12, cả đế chế La Mã hưng thịnh rồi sụp đổ trong chưa đến 4 giây, còn Columbus giương buồm 3 giây trước nửa đêm.")}</p></div>
+  <div class="side">${say('wow',SheetText.t("S2-17",'Don’t blink. Here come your people!'))}<div class="clock" data-clock>23:59:45</div><button type="button" class="go" data-run>▶ Start the countdown</button><small>Real time. One second ≈ 144 years.</small></div>
   <div class="board" data-board></div></div>`,
  mount(root,done){
-  const EV=[[46,'rise','The Roman Empire rises','23:59:46','27 BCE'],[49,'fall','The Roman Empire falls','23:59:49','476 CE'],[57,'ship','Columbus sets sail','23:59:57','1492'],[60,'today','Midnight: today','00:00:00','you are here']];
+  const EV=[[46,'rise',SheetText.t("S2-18",'The Roman Empire rises'),'23:59:46','27 BCE'],[49,'fall',SheetText.t("S2-19",'The Roman Empire falls'),'23:59:49','476 CE'],[57,'ship',SheetText.t("S2-20",'Columbus sets sail'),'23:59:57','1492'],[60,'today',SheetText.t("S2-21",'Midnight: today'),'00:00:00','you are here']];
   const clk=root.querySelector('[data-clock]'),b=root.querySelector('[data-run]'),board=root.querySelector('[data-board]');let timer=null;
   const reset=()=>{board.innerHTML=EV.map(([,k,t])=>`<div class="ev">${ic(k,56)}<div><b>${t}</b><s>waiting…</s></div></div>`).join('');};reset();
   b.onclick=()=>{clearInterval(timer);reset();b.disabled=true;const t0=Date.now();let prev=44;
@@ -435,9 +438,9 @@ const STOPS=[
 /* ---- Scene 3 ---- */
 {scene:3,odo:['Mile 0','1 page = 1 year'],
  html:page(`${viz('400 300','A stack of pages growing from the ground toward the space station','<g data-book></g>')}<div class="run"><input type="range" min="0" max="145" value="0" aria-label="Climb the book, in miles"></div><p class="fb" data-fb role="status"></p>`,
-  'Scene 3 · Picture 2: one enormous book','A Book Stretching Toward Space','calm','Write one page for each of my birthdays. Now drag the stack up!',
-  `Try printing Earth’s history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old ${w('hominid')} named Lucy appears near mile 144, while modern history ${w('occupy','occupies')} less than the final half-inch.`,
-  'In lịch sử Trái Đất, mỗi năm một trang: cuốn sách dày 145 dặm, hơn nửa đường tới Trạm Vũ trụ Quốc tế. Hóa thạch Lucy (3,2 triệu năm) nằm gần dặm 144; lịch sử hiện đại chiếm chưa đến nửa inch cuối.'),
+  SheetText.t("S3-1",'Scene 3 · Picture 2: one enormous book'),SheetText.t("S3-2",'A Book Stretching Toward Space'),'calm',SheetText.t("S3-3",'Write one page for each of my birthdays. Now drag the stack up!'),
+  words(SheetText.t("S3-4","Try printing Earth’s history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old {Hominid fossil|hominid} named Lucy appears near mile 144, while modern history {occupies|occupy} less than the final half-inch.")),
+  SheetText.vi("S3-4",'In lịch sử Trái Đất, mỗi năm một trang: cuốn sách dày 145 dặm, hơn nửa đường tới Trạm Vũ trụ Quốc tế. Hóa thạch Lucy (3,2 triệu năm) nằm gần dặm 144; lịch sử hiện đại chiếm chưa đến nửa inch cuối.')),
  mount(root,done){
   const g=root.querySelector('[data-book]'),r=root.querySelector('input'),fb=root.querySelector('[data-fb]');
   const Y=m=>278-m;
@@ -455,9 +458,9 @@ const STOPS=[
 /* ---- Scene 4 ---- */
 {scene:4,gate:['CP3','CP4'],odo:['Your birth','Earth forms'],
  html:page(`${viz('400 240','A path from a baby to a high school, with a bell about to ring','<g data-life></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap every moment on the way to the bell.</div>`,
-  'Scene 4 · Picture 3: your own life','Your First Day of High School','calm','Now pretend I’m you. My birthday is your birthday.',
-  `Now ${w('scale')} Earth’s age to your own life, from birth until the opening bell on your first day of high school. ${w('multi','Multicellular organisms')} ${w('evolve')} in seventh grade; dinosaurs appear and ${w('vanish')} in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.`,
-  'Co tuổi Trái Đất bằng đời bạn, từ lúc sinh đến tiếng chuông ngày đầu cấp 3: sinh vật đa bào tiến hóa khi bạn học lớp 7; khủng long đến rồi biến mất trong lớp 8; kỷ băng hà cuối kết thúc 16 phút trước giờ học; còn “bạn” ra đời 1,3 giây trước tiếng chuông.'),
+  SheetText.t("S4-1",'Scene 4 · Picture 3: your own life'),SheetText.t("S4-2",'Your First Day of High School'),'calm',SheetText.t("S4-3",'Now pretend I’m you. My birthday is your birthday.'),
+  words(SheetText.t("S4-4","Now {scale|scale} Earth’s age to your own life, from birth until the opening bell on your first day of high school. {Multicellular organisms|multi} {evolve|evolve} in seventh grade; dinosaurs appear and {vanish|vanish} in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.")),
+  SheetText.vi("S4-4",'Co tuổi Trái Đất bằng đời bạn, từ lúc sinh đến tiếng chuông ngày đầu cấp 3: sinh vật đa bào tiến hóa khi bạn học lớp 7; khủng long đến rồi biến mất trong lớp 8; kỷ băng hà cuối kết thúc 16 phút trước giờ học; còn “bạn” ra đời 1,3 giây trước tiếng chuông.')),
  mount(root,done){
   const g=root.querySelector('[data-life]'),X=[36,120,200,262,292];let cur=-1;
   const kid=(x,y,s)=>C(x,y-30*s,9*s,'#f2c58a')+P(`M${x} ${y-20*s}v${14*s}l${-7*s} ${14*s}M${x} ${y-6*s}l${7*s} ${14*s}M${x-10*s} ${y-12*s}l${10*s} ${-6*s}l${10*s} ${6*s}`,'none',L('#9fd3ff',4*s));
@@ -468,27 +471,28 @@ const STOPS=[
      kid(x,194,cur<0?.7:.7+cur*.12)+txt(x,228,cur<0?'start':['birth','grade 7','grade 8','−16 minutes','−1.3 seconds'][cur],{c:'#ffcf5a'});};
   draw();
   discover(root,[
-   {chip:'Birth',title:'Earth forms',when:'your birth',text:'Your timeline starts here.',odo:['Your birth','4.5 billion years ago']},
-   {chip:'Grade 7',title:'Many-celled life',when:'seventh grade',text:'Organisms with many cells evolve.',odo:['Grade 7','about 600 million years ago']},
-   {chip:'Grade 8',title:'Dinosaurs',when:'eighth grade',text:'They appear and vanish.',odo:['Grade 8','230 to 66 million years ago']},
-   {chip:'−16 min',title:'Ice age ends',when:'16 minutes before class',text:'The last ice age is over.',odo:['−16 minutes','about 11,700 years ago']},
-   {chip:'−1.3 s',title:'You are born',when:'1.3 seconds before the bell',text:'Your whole real life fits here.',odo:['−1.3 seconds','your own birth']}],
+   {chip:'Birth',title:SheetText.t("S4-5",'Earth forms'),when:SheetText.t("S4-6",'your birth'),text:SheetText.t("S4-7",'Your timeline starts here.'),odo:['Your birth','4.5 billion years ago']},
+   {chip:'Grade 7',title:SheetText.t("S4-8",'Many-celled life'),when:SheetText.t("S4-9",'seventh grade'),text:SheetText.t("S4-10",'Organisms with many cells evolve.'),odo:['Grade 7','about 600 million years ago']},
+   {chip:'Grade 8',title:SheetText.t("S4-11",'Dinosaurs'),when:SheetText.t("S4-12",'eighth grade'),text:SheetText.t("S4-13",'They appear and vanish.'),odo:['Grade 8','230 to 66 million years ago']},
+   {chip:'−16 min',title:SheetText.t("S4-14",'Ice age ends'),when:SheetText.t("S4-15",'16 minutes before class'),text:SheetText.t("S4-16",'The last ice age is over.'),odo:['−16 minutes','about 11,700 years ago']},
+   {chip:'−1.3 s',title:SheetText.t("S4-17",'You are born'),when:SheetText.t("S4-18",'1.3 seconds before the bell'),text:SheetText.t("S4-19",'Your whole real life fits here.'),odo:['−1.3 seconds','your own birth']}],
    done,i=>{cur=i;draw();if(i===4)sfx.bell();});
  }},
 /* ---- Summary ---- */
 {summary:true,odo:['4.5 billion','three ways to see it'],
- html:`<div class="sum"><div class="kick">Summary</div><h2 tabindex="-1">Three ways to picture Earth’s age</h2>
+ html:`<div class="sum"><div class="kick">${SheetText.t("SUM-1","Summary")}</div><h2 tabindex="-1">${SheetText.t("SUM-2","Three ways to picture Earth’s age")}</h2>
   <div class="trio">
-   <article>${ic('calendar',72)}<div><b>1 · One calendar year</b><s>Time becomes dates</s><span>Jan 1 Earth · Mar 3 bacteria · Dec 10 dinosaurs · last seconds: us</span></div></article>
-   <article>${ic('book',72)}<div><b>2 · One enormous book</b><s>Time becomes height</s><span>145 miles of pages · Lucy at mile 144 · modern history under ½ inch</span></div></article>
-   <article>${ic('school',72)}<div><b>3 · Your first school day</b><s>Time becomes your life</s><span>Many-celled life in grade 7 · you: 1.3 seconds before the bell</span></div></article>
+   <article>${ic('calendar',72)}<div><b>${SheetText.t("SUM-3","1 · One calendar year")}</b><s>${SheetText.t("SUM-4","Time becomes dates")}</s><span>${SheetText.t("SUM-5","Jan 1 Earth · Mar 3 bacteria · Dec 10 dinosaurs · last seconds: us")}</span></div></article>
+   <article>${ic('book',72)}<div><b>${SheetText.t("SUM-6","2 · One enormous book")}</b><s>${SheetText.t("SUM-7","Time becomes height")}</s><span>${SheetText.t("SUM-8","145 miles of pages · Lucy at mile 144 · modern history under ½ inch")}</span></div></article>
+   <article>${ic('school',72)}<div><b>${SheetText.t("SUM-9","3 · Your first school day")}</b><s>${SheetText.t("SUM-10","Time becomes your life")}</s><span>${SheetText.t("SUM-11","Many-celled life in grade 7 · you: 1.3 seconds before the bell")}</span></div></article>
   </div>
-  ${say('calm','Three pictures, one secret: for most of my life there were only tiny cells. You have only just arrived.')}
-  <p class="vi" lang="vi">Ba hình ảnh, một ý chính: phần lớn lịch sử Trái Đất chỉ có sinh vật đơn bào; con người mới xuất hiện trong khoảnh khắc cuối.</p></div>`}
+  ${say('calm',SheetText.t("SUM-13",'Three pictures, one secret: for most of my life there were only tiny cells. You have only just arrived.'))}
+  <p class="vi" lang="vi">${SheetText.vi("SUM-12","Ba hình ảnh, một ý chính: phần lớn lịch sử Trái Đất chỉ có sinh vật đơn bào; con người mới xuất hiện trong khoảnh khắc cuối.")}</p></div>`}
 ];
 
 /* ================= review: 5 events (0.8 each) + 8 gaps (2 each) = 20, stamp at 14 ================= */
 const ORDER=['Earth forms','Single-celled bacteria appear','The Cambrian Explosion','Dinosaurs arrive','Columbus sets sail'];
+SheetText.texts(ORDER,'ORDER-');
 const OIC=['volcano','microbe','trilobite','dino','ship'];
 const GAPS=[
  ['Scientists ___ that Earth is about 4.5 billion years old.','estimate',['estimate','vanish','occupy','squeeze']],
@@ -500,13 +504,14 @@ const GAPS=[
  ['Multicellular organisms ___ in seventh grade on this timeline.','evolve',['evolve','estimate','occupy','squeeze']],
  ['Lucy is a famous ___ fossil.','hominid',['hominid','dinosaur','bacteria','isotope']]
 ];
+SheetText.gaps(GAPS,'GAP-');
 let rev={r1:0,r2:0};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function reviewStops(){
   rev={r1:0,r2:0};let ok1=false,ok2=false,fin=false;
   return [
   {review:true,odo:['Review','20 points · stamp at 14'],done:()=>ok1,
-   html:`<div class="kick">Review · Round 1 of 2 · 0.8 point each</div><h2 tabindex="-1">Oldest first</h2><p>Tap the events in order, from the oldest to the newest.</p><p class="vi" lang="vi">Chạm các sự kiện theo thứ tự từ xa xưa nhất đến gần nhất.</p><div class="opts" data-seq></div><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
+   html:`<div class="kick">${SheetText.t("REV-1","Review · Round 1 of 2 · 0.8 point each")}</div><h2 tabindex="-1">${SheetText.t("REV-2","Oldest first")}</h2><p>${SheetText.t("REV-3","Tap the events in order, from the oldest to the newest.")}</p><p class="vi" lang="vi">${SheetText.vi("REV-3","Chạm các sự kiện theo thứ tự từ xa xưa nhất đến gần nhất.")}</p><div class="opts" data-seq></div><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
    mount(root,done){
     const seq=root.querySelector('[data-seq]'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('.fb');let at=0,tries=0;
     shuffle(ORDER).forEach(t=>{const c=el(`<button type="button" class="chip pic">${ic(OIC[ORDER.indexOf(t)],24)}<span>${t}</span></button>`);
@@ -516,7 +521,7 @@ function reviewStops(){
       chips.appendChild(c);});
    }},
   {review:true,odo:['Review','20 points · stamp at 14'],done:()=>ok2,
-   html:`<div class="kick" data-n></div><h2 tabindex="-1">Fill the gap</h2><p data-s style="font-size:17px"></p><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
+   html:`<div class="kick" data-n></div><h2 tabindex="-1">${SheetText.t("REV-4","Fill the gap")}</h2><p data-s style="font-size:17px"></p><div class="chips" data-chips></div><p class="fb" role="status"></p>`,
    mount(root,done){
     let i=0;const n=root.querySelector('[data-n]'),s=root.querySelector('[data-s]'),chips=root.querySelector('[data-chips]'),fb=root.querySelector('.fb');
     const q=()=>{const [sent,ans,opts]=GAPS[i];let tries=0;n.textContent=`Review · Round 2 of 2 · ${i+1}/${GAPS.length} · 2 points each`;s.textContent=sent.replace('___','_____');chips.innerHTML='';fb.textContent='';fb.className='fb';
@@ -536,7 +541,7 @@ function reviewStops(){
     const f=root.querySelector('[data-fin]');f.className='col';
     f.innerHTML=`<div class="kick">Journey complete</div><h2 tabindex="-1">${stamp?'Stamp earned!':'Nearly there'}</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3-stars)}</span></div>
      <p><b>Review score: ${score} / 20</b> · ${stamp?'🏅 Stamp earned':'You need 14 points for a stamp.'}</p>
-     <p>Out of 4.5 billion years, recorded human history is a split second at the very end.</p><p class="vi" lang="vi">Trong 4,5 tỉ năm, lịch sử được ghi chép của loài người chỉ là một khoảnh khắc ở cuối.</p>
+     <p>${SheetText.t("REV-5","Out of 4.5 billion years, recorded human history is a split second at the very end.")}</p><p class="vi" lang="vi">${SheetText.vi("REV-5","Trong 4,5 tỉ năm, lịch sử được ghi chép của loài người chỉ là một khoảnh khắc ở cuối.")}</p>
      <div class="chips"><button type="button" class="go" data-a="rev">Try the review again</button><button type="button" class="btn" data-a="all">Start the journey again</button>${PREVIEW?'':'<a class="btn" href="/" target="_top">Back to library</a>'}</div>`;
     f.querySelector('[data-a=rev]').onclick=restartReview;
     f.querySelector('[data-a=all]').onclick=()=>go(0);
@@ -623,7 +628,7 @@ function start(){
   track.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||Math.abs(e.deltaY)<20)return;e.preventDefault();
     if(Date.now()-(track.wheelAt||0)>600){track.wheelAt=Date.now();go(cur+(e.deltaY>0?1:-1));}},{passive:false});
   addEventListener('resize',()=>{track.scrollLeft=cur*track.clientWidth;});
-  if(!PREVIEW)fetch(`${API}?${new URLSearchParams({action:'getPassageExperience',passageCode:PASSAGE,learnerId:LEARNER})}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  if(!PREVIEW)post('getPassageExperience',{passageCode:PASSAGE,learnerId:LEARNER}).then(r=>r.json()).then(j=>{
     let d=j&&j.mode==='sheet'&&j.data?j.data:j;d=d&&d.data;if(!d)return;
     (d.checkpointProgress||[]).forEach(r=>{const p=r.Passed??r.passed;if(p===true||String(p).toUpperCase()==='Y')passed.add(String(r.CheckpointID||r.checkpointId||'').replace(PASSAGE+'-',''));});
     cache();unlock();
@@ -648,5 +653,7 @@ else{
 window.__sci={go,get cur(){return cur},get limit(){return limit},get stops(){return stops},nodes:()=>nodes};
 })();
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('SCI03');</script>
 </body>
 </html>

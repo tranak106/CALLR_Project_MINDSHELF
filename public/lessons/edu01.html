@@ -172,7 +172,7 @@ svg.curve{width:100%;height:78px;margin-top:6px}
 </div>
 <div id="tip" role="tooltip" hidden></div>
 
-<script type="module">
+<script type="text/plain" id="lesson-code" data-module>
 let THREE=null;
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');}catch(e){console.warn('3D library unavailable',e.message);}
 const $=id=>document.getElementById(id);
@@ -216,7 +216,7 @@ function complete(score,stamp){
     score:pct,scorePercent:pct,quiz_score:pct,reviewScore:score,stamp:stamp?'Y':'N',stampDate:stamp?new Date().toISOString():'',completed:stamp}).catch(e=>console.warn('Score not saved:',e.message));
 }
 if(!PREVIEW&&SIGNED){
-  fetch(`${API}?${new URLSearchParams({action:'getPassageExperience',passageCode:PASSAGE,learnerId:LEARNER})}`,{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  post('getPassageExperience',{passageCode:PASSAGE,learnerId:LEARNER}).then(r=>r.json()).then(j=>{
     if(j&&j.mode==='sheet')j=j.data;const d=j&&j.data;if(!d)return;const pre=new RegExp('^'+PASSAGE+'-','i');
     (d.sceneProgress||[]).forEach(r=>{if(String(r.Status||r.status||'').toLowerCase()==='completed')doneScenes.add(String(r.SceneID||r.sceneId||'').replace(pre,''));});
     (d.checkpointProgress||[]).forEach(r=>{const p=r.Passed??r.passed;if(p===true||String(p).toUpperCase()==='Y')passed.add(String(r.CheckpointID||r.checkpointId||'').replace(pre,''));});
@@ -259,6 +259,7 @@ const GL={
  interleaving:['interleaving','/ˌɪntəˈliːvɪŋ/','học xen kẽ','Mixing different kinds of problems in one practice.'],
  'spaced practice':['spaced practice','/speɪst ˈpræktɪs/','luyện tập giãn cách','Spreading practice over time.']
 };
+SheetText.words(GL,{0:'English',1:'Pronunciation',2:'Vietnamese',3:'Meaning'});
 const tip=$('tip');
 function showTip(el){
   const g=GL[el.dataset.k];if(!g)return;Cap.held=true;
@@ -301,6 +302,7 @@ const PARTS={
  basal:{name:'Basal ganglia',color:'#8b67bd',info:'Deep cell groups near the centre. With practice they help actions become automatic.',vi:'Các nhóm tế bào sâu gần trung tâm, giúp hành động dần trở nên tự động.'},
  cerebellum:{name:'Cerebellum',color:'#27a596',info:'The finely ridged part at the back. It corrects timing and accuracy while you practise a movement.',vi:'Phần nhiều rãnh mịn ở phía sau, chỉnh nhịp và độ chính xác khi luyện động tác.'}
 };
+for(const k in PARTS)SheetText.over(PARTS[k],'PART-'+k,{info:'English',vi:'Vietnamese'});
 const S3={ok:false,view:'lab',yaw:0,pitch:.3,dist:12,zoom:1,target:[0,0,0],goal:null,labels:true,onPick:null,sel:null,hi:[],slice:0,clock:0};
 let R,scene,cam,groups={},pickables=[],tagList=[];
 function mat(c,o={}){return new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.02,...o});}
@@ -503,6 +505,7 @@ const KEY={
  CP3:['C','The training time was the same. Spreading it over four weeks gave the brain time between sessions, including sleep, which may help lock in the skill.'],
  CP4:['B','Struggling to recall activates related knowledge, so the brain connects the correct answer more deeply when you see it.']
 };
+for(const id in CHECK){const c=CHECK[id],[,q,o,key,why]=SheetText.cpLetter(id,c.q,c.o.map(x=>x.replace(/^[A-D]\. /,'')),...KEY[id]);c.q=q;c.o=o.map((x,i)=>'ABCD'[i]+'. '+x);KEY[id]=[key,why];}
 function compact(on){$('app').classList.toggle('compact',on);}
 function checkpoint(id,done){
   compact(true);
@@ -527,13 +530,14 @@ function checkpoint(id,done){
 }
 
 const SCENES=['The research group','One month later','Inside the brain','Making it last'];
+SheetText.texts(SCENES,'TITLE-');
 /* each step: s=scene, t=title, cap/vi, view, run(done) ; req = must be completed before Next */
 const STEPS=[
 {s:0,t:'A question about practice',view:'lab',
  cap:'In 2006, a research group asked a simple question. If two {trainees|trainee} practise for the same time, does the schedule still matter?',
  vi:'Năm 2006, một nhóm nghiên cứu đặt câu hỏi: nếu hai người học luyện tập cùng số giờ, lịch luyện tập có còn quan trọng không?',
  run(){
-  const info={'The researchers':'Carol-Anne Moulton and colleagues. Their report appeared in Annals of Surgery in 2006.','The learners':'38 junior surgical residents, doctors early in their training.','The skill':'Joining two very small blood vessels, so they had to stitch an artery-like tube without leaks.'};
+  const info={'The researchers':SheetText.t("S1-5",'Carol-Anne Moulton and colleagues. Their report appeared in Annals of Surgery in 2006.'),'The learners':SheetText.t("S1-6",'38 junior surgical residents, doctors early in their training.'),'The skill':SheetText.t("S1-7",'Joining two very small blood vessels, so they had to stitch an artery-like tube without leaks.')};
   const b=el(`<h3>Meet the study</h3><div class="chips">${Object.keys(info).map(k=>`<button class="chip">${k}</button>`).join('')}</div><div class="card" hidden></div>`);
   b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sfx.pop();b.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));const d=b.querySelector('.card');d.hidden=false;d.textContent=info[c.textContent];});
  }},
@@ -541,7 +545,7 @@ const STEPS=[
  cap:'The {residents|resident} were placed into two groups at random. Every one of them would learn to {stitch} a tiny {artery}.',
  vi:'Các bác sĩ nội trú được chia ngẫu nhiên thành hai nhóm. Tất cả đều học khâu một động mạch rất nhỏ.',
  run(done){
-  const b=el('<button class="btn main">Split the group</button><p class="note">Random groups make it fair: the main difference between them is the schedule.</p>');
+  const b=el(`<button class="btn main">Split the group</button><p class="note">${SheetText.t("S1-1","Random groups make it fair: the main difference between them is the schedule.")}</p>`);
   const btn=b.querySelector('button'),go=()=>{setSplit(true);btn.disabled=true;done();};
   if(split)go();btn.onclick=()=>{sfx.pop();go();};
  }},
@@ -551,7 +555,7 @@ const STEPS=[
  hint:'Tap the four week blocks',
  run(done){
   setSplit(true);
-  const b=el(`<div class="card"><b>Group A</b><div class="chips"><span class="chip sel">Day 1 · all 4 lessons</span></div></div><div class="card"><b>Group B</b><div class="chips">${[0,1,2,3].map(i=>`<button class="chip" data-i="${i}">Week ${i+1}</button>`).join('')}</div><p class="fb" role="status"></p></div>`);
+  const b=el(`<div class="card"><b>${SheetText.t("S1-2","Group A")}</b><div class="chips"><span class="chip sel">Day 1 · all 4 lessons</span></div></div><div class="card"><b>${SheetText.t("S1-3","Group B")}</b><div class="chips">${[0,1,2,3].map(i=>`<button class="chip" data-i="${i}">Week ${i+1}</button>`).join('')}</div><p class="fb" role="status"></p></div>`);
   const chips=[...b.querySelectorAll('button')],paint=()=>{chips.forEach(c=>{const on=picked.has(+c.dataset.i);c.classList.toggle('sel',on);c.textContent=`Week ${+c.dataset.i+1}${on?' · 1 lesson':''}`;});const f=b.querySelector('.fb');if(picked.size===4){f.className='fb good';f.textContent='Same number of lessons, spread over four weeks.';done();}else f.textContent=`${picked.size} of 4 lessons placed`;};
   const add=i=>{if(!picked.has(i)){picked.add(i);sfx.pop();paint();}};
   chips.forEach(c=>c.onclick=()=>add(+c.dataset.i));S3.onPick=h=>{if(h.week!==undefined)add(h.week);};paint();
@@ -561,8 +565,8 @@ const STEPS=[
  vi:'Hai nhóm luyện tập tổng thời gian bằng nhau. Một tháng sau, nhóm nào sẽ làm tốt hơn?',
  run(done){
   setSplit(true);
-  const o=['Group A: everything in one day, while it is fresh','Group B: one lesson a week','No difference: the hours are the same'];
-  const b=el(`<div class="opts">${o.map(x=>`<button class="opt">${x}</button>`).join('')}</div><p class="note">This is a guess, so it is not scored.</p>`);
+  const o=[SheetText.t("S1-8",'Group A: everything in one day, while it is fresh'),SheetText.t("S1-9",'Group B: one lesson a week'),SheetText.t("S1-10",'No difference: the hours are the same')];
+  const b=el(`<div class="opts">${o.map(x=>`<button class="opt">${x}</button>`).join('')}</div><p class="note">${SheetText.t("S1-4","This is a guess, so it is not scored.")}</p>`);
   const bs=[...b.querySelectorAll('.opt')];
   bs.forEach((x,i)=>{x.classList.toggle('sel',guess===i);x.onclick=()=>{guess=i;sfx.tap();bs.forEach(y=>y.classList.toggle('sel',y===x));done();};});
   if(guess!==null)done();
@@ -576,14 +580,14 @@ const STEPS=[
   btn.onclick=()=>{
     btn.disabled=true;let n=0;const t=setInterval(()=>{showStitches(++n);sfx.tap();if(n>=10){clearInterval(t);
       const r=guess===null?'':guess===1?'Your prediction was right. ':'A surprise? Many learners would guess differently. ';
-      b.querySelector('.res').innerHTML=`<div class="card"><b>Group B did better.</b><p>${r}The weekly group remembered the skill better and used it better on the new model.</p><p class="note">The stitches in the picture are an illustration, not real results from the study.</p></div>`;sfx.good();done();}},reduced?20:170);
+      b.querySelector('.res').innerHTML=`<div class="card"><b>${SheetText.t("S2-1","Group B did better.")}</b><p>${r}${SheetText.t("S2-4","The weekly group remembered the skill better and used it better on the new model.")}</p><p class="note">${SheetText.t("S2-2","The stitches in the picture are an illustration, not real results from the study.")}</p></div>`;sfx.good();done();}},reduced?20:170);
     cleanup=()=>clearInterval(t);
   };
  }},
 {s:1,t:'Same hours, different result',view:'vessel',req:true,cp:true,
  cap:'The winners did not work longer. They simply did not {cram}. The gaps also gave their brains time, including sleep, which may help {lock in} a skill.',
  vi:'Nhóm thắng không học lâu hơn, họ chỉ không học dồn. Khoảng nghỉ còn cho não thời gian, gồm cả giấc ngủ, điều có thể giúp khắc sâu kỹ năng.',
- run(done){showStitches(10);checkpoint('CP3',done);el('<p class="note">The study compared schedules. It did not measure sleep, so sleep is a likely explanation from other memory research.</p>');}},
+ run(done){showStitches(10);checkpoint('CP3',done);el(`<p class="note">${SheetText.t("S2-3","The study compared schedules. It did not measure sleep, so sleep is a likely explanation from other memory research.")}</p>`);}},
 {s:2,t:'Five places to know',view:'brain',req:true,
  cap:'To see why time helps, look inside. Explore the {neocortex}, the {hippocampus}, the {motor cortex}, the {basal ganglia} and the {cerebellum}.',
  vi:'Để hiểu vì sao thời gian giúp ích, hãy nhìn vào bên trong não: vỏ não mới, hồi hải mã, vỏ não vận động, hạch nền và tiểu não.',
@@ -601,7 +605,7 @@ const STEPS=[
  vi:'Biết từ "artery" và biết cách khâu động mạch là hai loại trí nhớ khác nhau. Hãy phân loại từng ví dụ.',
  run(done){
   setSlice(85);
-  const items=[['The meaning of the word "artery"',0],['Tying a knot with surgical thread',1],['What you learned in class yesterday',0],['Riding a bicycle',1]];
+  const items=[[SheetText.t("S3-3",'The meaning of the word "artery"'),0],[SheetText.t("S3-4",'Tying a knot with surgical thread'),1],[SheetText.t("S3-5",'What you learned in class yesterday'),0],[SheetText.t("S3-6",'Riding a bicycle'),1]];
   const b=el('<div class="card"></div><p class="fb" role="status"></p>'),card=b.querySelector('.card'),fb=b.querySelector('.fb');let i=0;
   const route=[['hippocampus','neocortex'],['motor','basal','cerebellum']];
   const show=()=>{
@@ -610,7 +614,7 @@ const STEPS=[
       if(k!==items[i][1]){sfx.bad();o.classList.add('no');fb.className='fb bad';fb.textContent=k?'Can you put it into words? Then try again.':'Is it something your body does? Try again.';return;}
       sfx.good();S3.hi=route[k];setSlice(k?70:85);fb.className='fb good';
       fb.textContent=k?'Skill: motor cortex, basal ganglia and cerebellum work together.':'Fact or event: the hippocampus first, then the neocortex over time.';
-      if(++i<items.length)show();else{card.innerHTML='<b>Two main routes</b><p>Facts and events lean on the hippocampus and neocortex. Skills lean on the motor cortex, basal ganglia and cerebellum. Real tasks, like surgery, use both.</p>';done();}
+      if(++i<items.length)show();else{card.innerHTML=`<b>${SheetText.t("S3-1","Two main routes")}</b><p>${SheetText.t("S3-2","Facts and events lean on the hippocampus and neocortex. Skills lean on the motor cortex, basal ganglia and cerebellum. Real tasks, like surgery, use both.")}</p>`;done();}
     });
   };show();
  }},
@@ -640,7 +644,7 @@ const STEPS=[
  vi:'Đọc lại thì dễ nên dễ tạo cảm giác đã thành thạo. Tự nhớ lại khó hơn, và chính nỗ lực đó làm đường dẫn truyền mạnh lên.',
  run(done){
   setSlice(70);netOn=true;setStrength(.4);
-  const b=el('<div class="chips"><button class="chip">Reread the page</button><button class="chip">Quiz yourself</button></div><div class="card" hidden><p>Feels like I know it</p><div class="meter"><i></i></div><p>Can recall it later</p><div class="meter"><i></i></div></div><p class="note">Bars are an illustration, not measured data.</p>');
+  const b=el(`<div class="chips"><button class="chip">Reread the page</button><button class="chip">Quiz yourself</button></div><div class="card" hidden><p>${SheetText.t("S4-1","Feels like I know it")}</p><div class="meter"><i></i></div><p>${SheetText.t("S4-2","Can recall it later")}</p><div class="meter"><i></i></div></div><p class="note">${SheetText.t("S4-3","Bars are an illustration, not measured data.")}</p>`);
   const tried=new Set(),q=document.createElement('div');$('act').appendChild(q);
   b.querySelectorAll('button').forEach((c,k)=>c.onclick=()=>{
     sfx.pop();b.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===c));b.querySelector('.card').hidden=false;
@@ -669,6 +673,7 @@ const STEPS=[
   });draw();
  }}
 ];
+STEPS.forEach((s,i)=>{const id='STEP-'+(i+1);SheetText.over(s,id+'-title',{t:'English'});SheetText.over(s,id,{cap:'English',vi:'Vietnamese'});SheetText.over(s,id+'-hint',{hint:'English'});});
 
 /* ---------- review ---------- */
 const FIND=['hippocampus','neocortex','cerebellum','basal','motor'];
@@ -682,13 +687,14 @@ const GAPS=[
  ['Spreading practice over days is ___ practice.','spaced',['spaced','massed','temporary']],
  ['The weekly group did not study longer. They changed the ___.','schedule',['schedule','hours','teacher']]
 ];
+SheetText.gaps(GAPS,'GAP-');
 let rev=null;
 const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 function startReview(){
   clearStep();step=STEPS.length;rev={find:shuffle(FIND.slice()),i:0,r1:0,r2:0,tries:0};
   paintDots();$('title').textContent='Review time';$('count').textContent='20 points · stamp at 14';
   $('nav').hidden=true;setView('brain');S3.labels=false;S3.hideNames=true;setSlice(70);$('names').setAttribute('aria-pressed','false');
-  say('Show what you know. First, find five parts of the brain. Then fill eight gaps.','Hãy kiểm tra lại: tìm năm phần của não, sau đó điền tám chỗ trống.');
+  say(SheetText.t("REV-1",'Show what you know. First, find five parts of the brain. Then fill eight gaps.'),SheetText.vi("REV-1",'Hãy kiểm tra lại: tìm năm phần của não, sau đó điền tám chỗ trống.'));
   findQ();
 }
 function findQ(){
@@ -723,7 +729,7 @@ function finishReview(){
   const tenths=rev.r1*8+rev.r2*20,score=tenths/10,stamp=tenths>=140,stars=score>=17?3:score>=12?2:1;
   sfx.star();complete(score,stamp);S3.hideNames=false;S3.labels=true;$('names').setAttribute('aria-pressed','true');
   $('title').textContent=stamp?'Stamp earned!':'Nearly there';$('count').textContent='';
-  say(stamp?'You can explain why spreading practice out helps memories last.':'Look at the four scenes again, then retry the review for your stamp.',stamp?'Bạn đã giải thích được vì sao giãn cách giúp nhớ lâu.':'Xem lại bốn cảnh rồi làm lại phần ôn tập để nhận dấu.');
+  say(stamp?SheetText.t("REV-2",'You can explain why spreading practice out helps memories last.'):SheetText.t("REV-3",'Look at the four scenes again, then retry the review for your stamp.'),stamp?SheetText.vi("REV-2",'Bạn đã giải thích được vì sao giãn cách giúp nhớ lâu.'):SheetText.vi("REV-3",'Xem lại bốn cảnh rồi làm lại phần ôn tập để nhận dấu.'));
   $('act').innerHTML='';
   const b=el(`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<span style="opacity:.25">${'★'.repeat(3-stars)}</span></div><p style="text-align:center"><b>Review score: ${score} / 20</b><br>${stamp?'🏅 Stamp earned':'You need 14 points for a stamp.'}</p><div class="chips" style="justify-content:center"><button class="btn main" data-a="rev">Try the review again</button><button class="btn" data-a="all">Start the lesson again</button>${PREVIEW?'':'<a class="btn" href="/" target="_top">Back to library</a>'}</div>`);
   b.querySelector('[data-a=rev]').onclick=startReview;
@@ -789,15 +795,17 @@ function intro(){
   $('crumb').textContent='EDU01 · Education';$('count').textContent='About 8 minutes';$('nav').hidden=true;
   $('title').textContent='Discover the Secrets of Learning';
   if(!SIGNED){
-    say('Sign in to start this lesson. Only signed-in learners can answer checkpoints and save progress.','Hãy đăng nhập để bắt đầu bài học.');
+    say(SheetText.t("START-1",'Sign in to start this lesson. Only signed-in learners can answer checkpoints and save progress.'),SheetText.vi("START-1",'Hãy đăng nhập để bắt đầu bài học.'));
     el('<div class="chips"><a class="btn main" href="/login" target="_top">Sign in or create account</a><a class="btn" href="/" target="_top">Back to library</a></div>');return;
   }
-  say('Two groups of {trainee|trainee} surgeons, the same hours of practice, and very different results. Why?','Hai nhóm bác sĩ tập sự, cùng số giờ luyện tập, kết quả lại rất khác. Vì sao?');
-  const b=el('<div class="card"><b>Part 1</b><p>Follow a research group and predict its result.</p></div><div class="card"><b>Part 2</b><p>Explore the brain and see how long-term memories form.</p></div><button class="btn main" style="width:100%;margin-top:12px">Start the lesson</button>');
+  say(SheetText.t("START-2",'Two groups of {trainee|trainee} surgeons, the same hours of practice, and very different results. Why?'),SheetText.vi("START-2",'Hai nhóm bác sĩ tập sự, cùng số giờ luyện tập, kết quả lại rất khác. Vì sao?'));
+  const b=el(`<div class="card"><b>${SheetText.t("START-3","Part 1")}</b><p>${SheetText.t("START-4","Follow a research group and predict its result.")}</p></div><div class="card"><b>${SheetText.t("START-5","Part 2")}</b><p>${SheetText.t("START-6","Explore the brain and see how long-term memories form.")}</p></div><button class="btn main" style="width:100%;margin-top:12px">Start the lesson</button>`);
   b.querySelector('button').onclick=()=>{sfx.good();go(0);};
 }
 intro();
 window.__edu={go,startReview,S3,STEPS};
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('EDU01');</script>
 </body>
 </html>
