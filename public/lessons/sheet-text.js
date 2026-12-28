@@ -1,7 +1,8 @@
 /*
  * Lesson text from MINDSHELF-MASTER_SHEET. Every lesson reads one tab: "LessonText".
  *
- * EDU02, HIS01 and SOC01 call SheetText.lesson(code), which returns the whole lesson.
+ * EDU02, HIS01 and SOC01 call SheetText.lesson(code), which returns the whole lesson. Their activity text and
+ * picture labels are read with t(), like in the other lessons, once the tab has loaded.
  *
  * The other lessons keep their code in <script type="text/plain" id="lesson-code"> and end with
  * SheetText.start('ENV01'). That reads the tab first, then runs the lesson, so the text is ready before
@@ -48,6 +49,8 @@ window.SheetText = (() => {
 
   const t = (id, own) => cell(id, 'English') || own;
   const vi = (id, own) => cell(id, 'Vietnamese') || own;
+  /* For text that goes inside an HTML attribute, such as aria-label="…". */
+  const attr = v => String(v).replace(/<[^>]*>/g, '').replace(/"/g, '&quot;');
   /* Puts the row's cells into an object or array: fields = {property: column}. */
   function over(item, id, fields) {
     for (const k in fields) { const v = cell(id, fields[k]); if (v) item[k] = v; }
@@ -122,5 +125,5 @@ window.SheetText = (() => {
     document.body.appendChild(run);
   }
 
-  return { start, lesson, t, vi, over, words, each, texts, gaps, sentences, cp, cpLetter, cpOrder };
+  return { start, lesson, t, vi, attr, over, words, each, texts, gaps, sentences, cp, cpLetter, cpOrder };
 })();

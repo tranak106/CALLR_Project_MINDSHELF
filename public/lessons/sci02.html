@@ -168,13 +168,13 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div id="start">
     <div>
       <h1>Can a football<br>defy physics?</h1>
-      <p>A 3D interactive video. Take a free kick, watch the air around a spinning ball and find the speed that scores. Gold words show their meaning in Vietnamese. Sound on, please.</p>
+      <p data-text-id="INTRO">A 3D interactive video. Take a free kick, watch the air around a spinning ball and find the speed that scores. Gold words show their meaning in Vietnamese. Sound on, please.</p>
       <button class="btn primary" id="go">▶ Start</button>
     </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
+<script type="text/plain" id="lesson-code">
 "use strict";
 // ---------- AUDIO: everything is synthesised (WebAudio), nothing is loaded ----------
 const Snd = (() => {
@@ -632,6 +632,7 @@ const GL = {
   'invisible': { w: 'invisible', ipa: '/ɪnˈvɪzəbl/', vi: 'vô hình', df: 'Something you cannot see.' },
   'defender': { w: 'defender', ipa: '/dɪˈfendə/', vi: 'hậu vệ', df: 'A player who tries to stop the other team from scoring.' },
 };
+SheetText.words(GL,{w:'English',ipa:'Pronunciation',vi:'Vietnamese',df:'Meaning'});
 const PARTS = {
   'ball': { en: 'A football weighs about 430 grams. Its spin is the secret.', vi: 'Quả bóng nặng khoảng 430 gam. Bí mật nằm ở độ xoáy của nó.', snd: () => Snd.sfx.bounce(1) },
   'wall': { en: 'Defenders stand 9.15 metres away to block a straight shot.', vi: 'Các hậu vệ đứng cách 9,15 m để chắn cú sút thẳng.', snd: () => Snd.sfx.wall() },
@@ -639,6 +640,7 @@ const PARTS = {
   'free kick': { en: 'The ball waits on the spot. Only the kicker can move it.', vi: 'Quả bóng nằm yên trên chấm đá phạt, chỉ người sút mới được chạm vào.', snd: () => Snd.sfx.whistle() },
   'goalkeeper': { en: 'The last defender. He can use his hands.', vi: 'Người bảo vệ cuối cùng, được dùng tay.', snd: () => Snd.sfx.pop() },
 };
+for(const k in PARTS)SheetText.over(PARTS[k],'PART-'+k,{en:'English',vi:'Vietnamese'});
 
 // ---------- timeline + control state ----------
 const Run = { paused: false, held: false, timers: [], tok: 0, scene: -1, narrate: false, vi: false };
@@ -740,8 +742,8 @@ const setSeg = (root, attr, val) => root.querySelectorAll('[' + attr + ']').forE
 function actExplore() {
   return new Promise(res => {
     const need = ['ball', 'wall', 'goal', 'free kick'], got = new Set(); let fin = false;
-    showCard(cardHead('Interact 1 of 7', 'Explore the pitch', 'Click or tap things in the 3D stadium. Find at least <b>3</b>.') + '<ul class="chk">' + need.map(n => '<li data-n="' + n + '">' + (n === 'free kick' ? 'the free-kick spot' : 'the ' + n) + '</li>').join('') + '</ul>' + SKIP);
-    Act.cur = { keepPart: true, onPart(name) { if (!need.includes(name) || got.has(name)) return; got.add(name); $('card').querySelector('[data-n="' + name + '"]').classList.add('ok'); Snd.sfx.good(); if (got.size >= 3 && !fin) { fin = true; toast('Nice! You know the scene.'); endAct(res, 2000); } } };
+    showCard(cardHead('Interact 1 of 7', SheetText.t("S1-1",'Explore the pitch'), SheetText.t("S1-2",'Click or tap things in the 3D stadium. Find at least <b>3</b>.')) + '<ul class="chk">' + need.map(n => '<li data-n="' + n + '">' + (n === 'free kick' ? SheetText.t('S1-pic-1','the free-kick spot') : 'the ' + n) + '</li>').join('') + '</ul>' + SKIP);
+    Act.cur = { keepPart: true, onPart(name) { if (!need.includes(name) || got.has(name)) return; got.add(name); $('card').querySelector('[data-n="' + name + '"]').classList.add('ok'); Snd.sfx.good(); if (got.size >= 3 && !fin) { fin = true; toast(SheetText.t('S1-res-1','Nice! You know the scene.')); endAct(res, 2000); } } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
 }
@@ -749,8 +751,8 @@ function actExplore() {
 function actStraight() {
   return new Promise(res => {
     let fin = false, busy = false; Object.assign(SS, { spin: 0, speed: 36, loft: 11, aim: 0, straight: 1, wall: 1, keeper: 1 }); Stage.resetBall(); Stage.setCam('kick'); kbUI(true);
-    showCard(cardHead('Interact 2 of 7', 'A kick with no spin', 'Press <b>KICK</b>. This ball has <b>no spin</b>. The dashed line shows a straight path.') + SKIP);
-    Act.cur = { onKick() { if (busy || fin) return; busy = true; doKick({ aim: 0, spin: 0 }, true).then((info) => { busy = false; fin = true; toast(info.result === 'goal' ? 'A goal? The wall was not in the way!' : 'Blocked by the wall. The ball went straight.', 2800); Stage.setCam('wall'); endAct(res, 2600); }); } };
+    showCard(cardHead('Interact 2 of 7', SheetText.t("S1-3",'A kick with no spin'), SheetText.t("S1-4",'Press <b>KICK</b>. This ball has <b>no spin</b>. The dashed line shows a straight path.')) + SKIP);
+    Act.cur = { onKick() { if (busy || fin) return; busy = true; doKick({ aim: 0, spin: 0 }, true).then((info) => { busy = false; fin = true; toast(info.result === 'goal' ? SheetText.t('S1-res-2','A goal? The wall was not in the way!') : SheetText.t('S1-res-3','Blocked by the wall. The ball went straight.'), 2800); Stage.setCam('wall'); endAct(res, 2600); }); } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
 }
@@ -763,18 +765,18 @@ async function playCarlos(S) {
 function actSpin() {
   return new Promise(res => {
     const seen = { a: 0, b: 0, c: 0 }; let fin = false; Object.assign(SS, { tunnel: 1, flow: 1, spin: 0, label: 0, forces: 0 }); Stage.resetBall(); Stage.setCam('ball');
-    showCard(cardHead('Interact 3 of 7', 'Spin the ball in moving air', 'Choose a spin. Watch the air. Try <b>both</b> directions, then show the pressure.') +
+    showCard(cardHead('Interact 3 of 7', SheetText.t("S2-1",'Spin the ball in moving air'), SheetText.t("S2-2",'Choose a spin. Watch the air. Try <b>both</b> directions, then show the pressure.')) +
       '<div class="seg" id="sg"><button data-s="1">↺ Spin left<small>anticlockwise</small></button><button data-s="0" class="on">No spin</button><button data-s="-1">↻ Spin right<small>clockwise</small></button></div>' +
-      '<div class="ro"><span>Spin rate</span><b id="rate">10 turns / s</b></div><input type="range" id="rt" min="2" max="14" step="1" value="10" aria-label="Spin rate">' +
+      '<div class="ro"><span>'+SheetText.t('S2-pic-1','Spin rate')+'</span><b id="rate">10 turns / s</b></div><input type="range" id="rt" min="2" max="14" step="1" value="10" aria-label="'+SheetText.attr(SheetText.t('S2-pic-1','Spin rate'))+'">' +
       '<div class="row"><button class="btn" id="bp" aria-pressed="false">Show pressure: OFF</button><button class="btn" id="bf" aria-pressed="false">Show force: OFF</button></div>' +
-      '<ul class="chk"><li data-k="a">Spin it left ↺</li><li data-k="b">Spin it right ↻</li><li data-k="c">Show the pressure</li></ul>' + SKIP);
+      '<ul class="chk"><li data-k="a">'+SheetText.t('S2-act-1','Spin it left ↺')+'</li><li data-k="b">'+SheetText.t('S2-act-2','Spin it right ↻')+'</li><li data-k="c">'+SheetText.t('S2-act-3','Show the pressure')+'</li></ul>' + SKIP);
     let dir = 0, rate = 10; const apply = () => { SS.spin = dir * rate; setSeg($('card'), 'data-s', dir); $('rate').textContent = rate + ' turns / s'; };
     const mark = (k) => { if (seen[k]) return; seen[k] = 1; $('card').querySelector('[data-k="' + k + '"]').classList.add('ok'); Snd.sfx.good(); };
     $('card').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { dir = +b.dataset.s; apply(); Snd.sfx.pop(); if (dir === 1) mark('a'); if (dir === -1) mark('b'); });
     $('rt').oninput = (e) => { rate = +e.target.value; apply(); };
     const tg = (id, key, txt) => { const b = $(id); b.onclick = () => { SS[key] = SS[key] ? 0 : 1; b.textContent = txt + ': ' + (SS[key] ? 'ON' : 'OFF'); b.classList.toggle('on', !!SS[key]); b.setAttribute('aria-pressed', !!SS[key]); Snd.sfx.pop(); if (key === 'label' && SS.label && dir) mark('c'); }; };
     tg('bp', 'label', 'Show pressure'); tg('bf', 'forces', 'Show force');
-    Act.cur = { update() { if (SS.label && dir && !seen.c) mark('c'); if (!fin && seen.a && seen.b && seen.c) { fin = true; toast('The ball is pushed to the low-pressure side.', 3000); endAct(res, 2600); } } };
+    Act.cur = { update() { if (SS.label && dir && !seen.c) mark('c'); if (!fin && seen.a && seen.b && seen.c) { fin = true; toast(SheetText.t('S2-res-1','The ball is pushed to the low-pressure side.'), 3000); endAct(res, 2600); } } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
 }
@@ -782,13 +784,13 @@ function actSpin() {
 function actCurve() {
   return new Promise(res => {
     let fin = false, busy = false, tries = 0, dir = 0; Object.assign(SS, { tunnel: 0, label: 0, forces: 0, straight: 1, wall: 1, keeper: 1, spin: 0, slow: 1 }); Stage.resetBall(); Stage.setCam('kick'); kbUI(true);
-    showCard(cardHead('Interact 4 of 7', 'Bend it into the goal', 'The wall blocks the straight way. Choose the spin that curves the ball <b>around the wall</b> into the goal.') +
-      '<div class="seg" id="sg"><button data-s="1">↺ Spin left<small>curves left</small></button><button data-s="-1">↻ Spin right<small>curves right</small></button></div><div class="ro"><span id="msg">Pick a spin, then press KICK.</span></div>' + SKIP);
+    showCard(cardHead('Interact 4 of 7', SheetText.t("S2-3",'Bend it into the goal'), SheetText.t("S2-4",'The wall blocks the straight way. Choose the spin that curves the ball <b>around the wall</b> into the goal.')) +
+      '<div class="seg" id="sg"><button data-s="1">↺ Spin left<small>curves left</small></button><button data-s="-1">↻ Spin right<small>curves right</small></button></div><div class="ro"><span id="msg">'+SheetText.t('S3-act-1','Pick a spin, then press KICK.')+'</span></div>' + SKIP);
     $('card').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { dir = +b.dataset.s; setSeg($('card'), 'data-s', dir); SS.spin = dir * 12; Snd.sfx.pop(); });
     Act.cur = { onKick() {
       if (busy || fin) return; if (!dir) { toast('Choose a spin first.'); return; } busy = true; tries++;
       Stage.resetBall(); doKick({ speed: PRE.speed, loft: PRE.loft, aim: PRE.aim, spin: dir * 12 }, true).then((info) => { busy = false; Stage.setCam('kick');
-        if (info.result === 'goal') { fin = true; toast('GOAL! Left spin bends the ball left, around the wall.', 3200); endAct(res, 3000); }
+        if (info.result === 'goal') { fin = true; toast(SheetText.t('S3-res-1','GOAL! Left spin bends the ball left, around the wall.'), 3200); endAct(res, 3000); }
         else { Snd.sfx.bad(); $('msg').textContent = info.result === 'blocked' ? 'Blocked by the wall. Try again.' : dir < 0 ? 'The spin pushed it the wrong way. Try the other spin!' : 'Not this time. Try again!'; }
       }); } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
@@ -799,16 +801,16 @@ function actBalance() {
   return new Promise(res => {
     let fin = false, busy = false, tries = 0, shown = false; Object.assign(SS, { tunnel: 0, straight: 0, wall: 1, keeper: 1, spin: 12, slow: 1, speed: 33 }); Stage.resetBall(); Stage.setCam('kick'); kbUI(true);
     const kmh = (v) => Math.round(v * 3.6);
-    showCard(cardHead('Interact 5 of 7', 'Find the perfect speed', 'The spin is fixed. Only the <b>speed</b> changes. Score past the wall and the keeper.') +
-      '<div class="ro"><span>Kick speed</span><b id="sp">' + kmh(SS.speed) + ' km/h</b></div><input type="range" id="spd" min="100" max="170" step="1" value="' + kmh(SS.speed) + '" aria-label="Kick speed in kilometres per hour"><div class="mini" id="rbx"></div><div class="row"><button class="btn" id="bs" aria-pressed="false">Slow motion: OFF</button></div><div class="ro"><span id="msg">Try a speed, then press KICK.</span></div>' + SKIP);
+    showCard(cardHead('Interact 5 of 7', SheetText.t("S3-1",'Find the perfect speed'), SheetText.t("S3-2",'The spin is fixed. Only the <b>speed</b> changes. Score past the wall and the keeper.')) +
+      '<div class="ro"><span>'+SheetText.t('S4-pic-1','Kick speed')+'</span><b id="sp">' + kmh(SS.speed) + ' km/h</b></div><input type="range" id="spd" min="100" max="170" step="1" value="' + kmh(SS.speed) + '" aria-label="'+SheetText.attr(SheetText.t('S4-pic-2','Kick speed in kilometres per hour'))+'"><div class="mini" id="rbx"></div><div class="row"><button class="btn" id="bs" aria-pressed="false">Slow motion: OFF</button></div><div class="ro"><span id="msg">'+SheetText.t('S4-act-1','Try a speed, then press KICK.')+'</span></div>' + SKIP);
     $('spd').oninput = (e) => { SS.speed = +e.target.value / 3.6; $('sp').textContent = e.target.value + ' km/h'; if (shown) mark(); };
-    const mark = () => { const f = (+$('spd').value - 100) / 70; $('rbx').innerHTML = '<div class="resbar"><i style="left:' + (f * 100) + '%"></i></div><div class="ro"><span>too slow</span><span>just right</span><span>too fast</span></div>'; };
+    const mark = () => { const f = (+$('spd').value - 100) / 70; $('rbx').innerHTML = '<div class="resbar"><i style="left:' + (f * 100) + '%"></i></div><div class="ro"><span>'+SheetText.t('S4-pic-3','too slow')+'</span><span>'+SheetText.t('S4-pic-4','just right')+'</span><span>'+SheetText.t('S4-pic-5','too fast')+'</span></div>'; };
     $('bs').onclick = () => { SS.slow = SS.slow < 1 ? 1 : 0.35; $('bs').textContent = 'Slow motion: ' + (SS.slow < 1 ? 'ON' : 'OFF'); $('bs').classList.toggle('on', SS.slow < 1); $('bs').setAttribute('aria-pressed', SS.slow < 1); Snd.sfx.pop(); };
     Act.cur = { onKick() {
       if (busy || fin) return; busy = true; tries++; Stage.resetBall();
       doKick({ spin: 12, loft: PRE.loft, aim: PRE.aim, speed: SS.speed }, true).then((info) => { busy = false; Stage.setCam('kick'); shown = true; mark();
         const m = $('msg');
-        if (info.result === 'goal') { fin = true; SS.slow = 1; toast('Perfect balance! The ball curved at just the right moment.', 3200); endAct(res, 3000); }
+        if (info.result === 'goal') { fin = true; SS.slow = 1; toast(SheetText.t('S4-res-1','Perfect balance! The ball curved at just the right moment.'), 3200); endAct(res, 3000); }
         else { Snd.sfx.bad(); const slow = info.result === 'wide' || (info.x != null && info.x < -3.4), fast = info.result === 'over' || (info.y != null && info.y > 2.2); m.innerHTML = fast ? '<b class="badc">Too fast.</b> It curves too late and hits the bar or flies over.' : slow ? '<b class="badc">Too slow.</b> The ball hooks too early and misses the post.' : info.result === 'blocked' ? '<b class="badc">Blocked.</b> It curved too late and hit the wall.' : '<b class="badc">Not quite.</b> Change the speed a little.'; }
       }); } };
     skipBtn(() => { if (!fin) { fin = true; SS.slow = 1; endAct(res, 0); } });
@@ -818,16 +820,16 @@ function actBalance() {
 function actBoomerang() {
   return new Promise(res => {
     const did = { 1: 0, 5: 0, 15: 0 }; let fin = false, busy = false, mult = 1; Object.assign(SS, { free: 1, wall: 0, keeper: 0, straight: 0, spin: 12, speed: 30, loft: 0, aim: 0, slow: 2, tunnel: 0, forces: 0 }); Stage.resetBall(); Stage.setCam('top'); kbUI(true);
-    showCard(cardHead('Interact 6 of 7', 'Could it boomerang back?', 'Top view. Imagine the ball floating. Choose a spin, press <b>KICK</b> and watch the path.') +
+    showCard(cardHead('Interact 6 of 7', SheetText.t("S4-1",'Could it boomerang back?'), SheetText.t("S4-2",'Top view. Imagine the ball floating. Choose a spin, press <b>KICK</b> and watch the path.')) +
       '<div class="seg" id="sg"><button data-m="1" class="on">Spin ×1<small>Carlos’s kick</small></button><button data-m="5">Spin ×5</button><button data-m="15">Spin ×15<small>time-lapse</small></button></div>' +
-      '<ul class="chk"><li data-d="1">Try ×1</li><li data-d="5">Try ×5</li><li data-d="15">Try ×15 and wait</li></ul><div class="ro"><span id="msg">Pick a spin, then KICK.</span></div>' + SKIP);
+      '<ul class="chk"><li data-d="1">'+SheetText.t('S4-act-3','Try ×1')+'</li><li data-d="5">'+SheetText.t('S4-act-4','Try ×5')+'</li><li data-d="15">'+SheetText.t('S4-act-5','Try ×15 and wait')+'</li></ul><div class="ro"><span id="msg">'+SheetText.t('S4-act-2','Pick a spin, then KICK.')+'</span></div>' + SKIP);
     const pick = (m) => { mult = m; SS.spin = 12 * m; setSeg($('card'), 'data-m', m); };
     $('card').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { pick(+b.dataset.m); Snd.sfx.pop(); });
     Act.cur = { onKick() {
-      if (busy || fin) return; busy = true; const m = mult; SS.slow = m === 15 ? 8 : 2; Stage.resetBall(); Stage.setCam('top'); $('msg').textContent = m === 15 ? 'Time-lapse ×8… watch the loop.' : 'Watching the path…';
+      if (busy || fin) return; busy = true; const m = mult; SS.slow = m === 15 ? 8 : 2; Stage.resetBall(); Stage.setCam('top'); $('msg').textContent = m === 15 ? SheetText.t('S4-res-2','Time-lapse ×8… watch the loop.') : SheetText.t('S4-res-3','Watching the path…');
       doKick({ spin: 12 * m, speed: 30, loft: 0, aim: 0 }, false).then((info) => { busy = false; did[m] = 1; $('card').querySelector('[data-d="' + m + '"]').classList.add('ok'); Snd.sfx.good();
-        $('msg').textContent = m === 15 ? 'It curls in a big loop, loses speed and stops. It never comes back.' : m === 5 ? 'More spin, a stronger curve. Now try ×15.' : 'A gentle curve. Try more spin.';
-        if (did[1] && did[5] && did[15] && !fin) { fin = true; toast('It never comes back like a boomerang: it just slows to a stop.', 3600); endAct(res, 3400); } }); } };
+        $('msg').textContent = m === 15 ? SheetText.t('S4-res-4','It curls in a big loop, loses speed and stops. It never comes back.') : m === 5 ? 'More spin, a stronger curve. Now try ×15.' : 'A gentle curve. Try more spin.';
+        if (did[1] && did[5] && did[15] && !fin) { fin = true; toast(SheetText.t('S4-res-5','It never comes back like a boomerang: it just slows to a stop.'), 3600); endAct(res, 3400); } }); } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
 }
@@ -853,48 +855,49 @@ async function transition(no, title) { $('wipeNo').textContent = no; $('wipeT').
 const SCENES = [
   { title: 'The “impossible” goal', mood: 1, async run(S) {
       Stage.setCam('stadium', true); await S(sleep(0.8)); Stage.setCam('kick');
-      await S(say('Brazil against France, 1997. Brazil has a {free kick|free kick}, 35 metres from the goal.', 'Brazil gặp Pháp năm 1997. Brazil được hưởng một quả đá phạt cách khung thành 35 mét.'));
-      Stage.setCam('wall'); await S(say('A {wall} of {defenders|defender} stands in the way. The {goalkeeper} waits. A straight shot has no chance.', 'Hàng rào hậu vệ chắn đường, thủ môn đã sẵn sàng. Sút thẳng thì không có cơ hội.'));
+      await S(say(SheetText.t("S1-5",'Brazil against France, 1997. Brazil has a {free kick|free kick}, 35 metres from the goal.'), SheetText.vi("S1-5",'Brazil gặp Pháp năm 1997. Brazil được hưởng một quả đá phạt cách khung thành 35 mét.')));
+      Stage.setCam('wall'); await S(say(SheetText.t("S1-6",'A {wall} of {defenders|defender} stands in the way. The {goalkeeper} waits. A straight shot has no chance.'), SheetText.vi("S1-6",'Hàng rào hậu vệ chắn đường, thủ môn đã sẵn sàng. Sút thẳng thì không có cơ hội.')));
       Stage.setCam('kick'); await S(actExplore()); hideCap();
-      await S(say('First, let’s try a normal kick, with no tricks.', 'Trước hết, hãy thử một cú sút bình thường, không mẹo gì cả.'));
+      await S(say(SheetText.t("S1-7",'First, let’s try a normal kick, with no tricks.'), SheetText.vi("S1-7",'Trước hết, hãy thử một cú sút bình thường, không mẹo gì cả.')));
       await S(actStraight()); hideCap(); Stage.resetBall(); SS.straight = 0;
-      await S(say('The ball flew straight, so the wall stopped it. This is {Newton’s first law|newton\'s first law}: an object moves in a straight line unless a {force} acts on it.', 'Bóng bay thẳng nên bị hàng rào chặn. Đó là định luật I Newton: vật chuyển động thẳng nếu không có lực tác dụng.'));
-      await S(say('But Roberto Carlos kicked it differently. Watch.', 'Nhưng Roberto Carlos sút theo cách khác. Hãy xem.'));
+      await S(say(SheetText.t("S1-8",'The ball flew straight, so the wall stopped it. This is {Newton’s first law|newton\'s first law}: an object moves in a straight line unless a {force} acts on it.'), SheetText.vi("S1-8",'Bóng bay thẳng nên bị hàng rào chặn. Đó là định luật I Newton: vật chuyển động thẳng nếu không có lực tác dụng.')));
+      await S(say(SheetText.t("S1-9",'But Roberto Carlos kicked it differently. Watch.'), SheetText.vi("S1-9",'Nhưng Roberto Carlos sút theo cách khác. Hãy xem.')));
       hideCap(); const info = await S(playCarlos(S)); Stage.setCam('goal'); await S(sleep(1.2)); Stage.setCam('kick'); SS.straight = 0;
-      await S(say('The ball started wide to the right, then bent left into the net. Its {trajectory} was a {curve}.', 'Bóng bay lệch sang phải rồi uốn trái vào lưới. Quỹ đạo của nó là một đường cong.'));
-      await S(say('A curve means a {force} bent it. What {invisible} force was acting on the ball?', 'Đường cong nghĩa là có một lực làm bóng đổi hướng. Lực vô hình nào đã tác động lên quả bóng?'));
-      await S(mcq('Checkpoint 1', 'What does the curved path prove?', ['The ball is lighter than normal', 'An outside force acted on the ball', 'The wall pushed the ball', 'The ball can break Newton’s law'], 1, 'A ball only leaves a straight line when an external force acts on it.'));
+      await S(say(SheetText.t("S1-10",'The ball started wide to the right, then bent left into the net. Its {trajectory} was a {curve}.'), SheetText.vi("S1-10",'Bóng bay lệch sang phải rồi uốn trái vào lưới. Quỹ đạo của nó là một đường cong.')));
+      await S(say(SheetText.t("S1-11",'A curve means a {force} bent it. What {invisible} force was acting on the ball?'), SheetText.vi("S1-11",'Đường cong nghĩa là có một lực làm bóng đổi hướng. Lực vô hình nào đã tác động lên quả bóng?')));
+      await S(mcq('Checkpoint 1', ...SheetText.cp('CP1','What does the curved path prove?', ['The ball is lighter than normal', 'An outside force acted on the ball', 'The wall pushed the ball', 'The ball can break Newton’s law'], 1, 'A ball only leaves a straight line when an external force acts on it.')));
     } },
   { title: 'Spin and uneven air', mood: 1, async run(S) {
       Object.assign(SS, { spin: 12 }); Stage.setCam('ballSide', true); await S(sleep(0.9));
-      await S(say('Carlos struck the lower right of the ball. That gave it very fast {spin|spin}.', 'Carlos sút vào phần dưới bên phải quả bóng, khiến nó xoáy rất nhanh.'));
-      await S(say('Let’s look at the air around the ball as it flies. Spin it and see.', 'Hãy nhìn không khí quanh quả bóng khi bay. Hãy cho nó xoáy và quan sát.'));
+      await S(say(SheetText.t("S2-5",'Carlos struck the lower right of the ball. That gave it very fast {spin|spin}.'), SheetText.vi("S2-5",'Carlos sút vào phần dưới bên phải quả bóng, khiến nó xoáy rất nhanh.')));
+      await S(say(SheetText.t("S2-6",'Let’s look at the air around the ball as it flies. Spin it and see.'), SheetText.vi("S2-6",'Hãy nhìn không khí quanh quả bóng khi bay. Hãy cho nó xoáy và quan sát.')));
       await S(actSpin()); hideCap(); Object.assign(SS, { tunnel: 1, flow: 1, spin: 10, label: 1 }); Stage.setCam('ball');
-      await S(say('On one side, the spinning surface moves against the oncoming {airflow}. The {pressure} there is higher.', 'Ở một bên, bề mặt xoáy ngược chiều dòng không khí tới, nên áp suất cao hơn.'));
-      await S(say('On the other side, the surface moves with the air. The pressure is lower.', 'Ở bên kia, bề mặt chuyển động cùng chiều không khí, nên áp suất thấp hơn.'));
-      SS.forces = 1; await S(say('The ball is pushed from high pressure to low pressure. This is the {Magnus effect}.', 'Bóng bị đẩy từ vùng áp suất cao sang vùng áp suất thấp. Đó là hiệu ứng Magnus.'));
+      await S(say(SheetText.t("S2-7",'On one side, the spinning surface moves against the oncoming {airflow}. The {pressure} there is higher.'), SheetText.vi("S2-7",'Ở một bên, bề mặt xoáy ngược chiều dòng không khí tới, nên áp suất cao hơn.')));
+      await S(say(SheetText.t("S2-8",'On the other side, the surface moves with the air. The pressure is lower.'), SheetText.vi("S2-8",'Ở bên kia, bề mặt chuyển động cùng chiều không khí, nên áp suất thấp hơn.')));
+      SS.forces = 1; await S(say(SheetText.t("S2-9",'The ball is pushed from high pressure to low pressure. This is the {Magnus effect}.'), SheetText.vi("S2-9",'Bóng bị đẩy từ vùng áp suất cao sang vùng áp suất thấp. Đó là hiệu ứng Magnus.')));
       SS.forces = 0; SS.tunnel = 0; SS.label = 0; await S(actCurve()); hideCap(); SS.spin = 0;
-      await S(mcq('Checkpoint 2', 'Which way does a spinning ball curve?', ['Toward the higher-pressure side', 'Straight, ignoring the spin', 'Toward the lower-pressure side, where the spin moves with the airflow', 'Always upwards'], 2, 'The surface that moves with the air makes lower pressure, so the ball is pushed that way.'));
+      await S(mcq('Checkpoint 2', ...SheetText.cp('CP2','Which way does a spinning ball curve?', ['Toward the higher-pressure side', 'Straight, ignoring the spin', 'Toward the lower-pressure side, where the spin moves with the airflow', 'Always upwards'], 2, 'The surface that moves with the air makes lower pressure, so the ball is pushed that way.')));
     } },
   { title: 'A razor-thin balance', mood: 2, async run(S) {
       Stage.setCam('kick', true); await S(sleep(0.6));
-      await S(say('This is the “banana kick”. Isaac Newton described the same physics in a tennis match in 1670.', 'Đây là cú sút “quả chuối”. Isaac Newton đã mô tả hiện tượng này trong một trận tennis năm 1670.'));
-      await S(say('It also curves baseballs, frisbees and corner kicks. But the {balance|trajectory} is razor-thin.', 'Nó cũng làm cong bóng chày, đĩa bay và các quả phạt góc. Nhưng sự cân bằng này rất mong manh.'));
-      await S(say('Too slow, and the ball hooks too early. Too fast, and it curves too late. Find the speed that scores.', 'Quá chậm, bóng cong quá sớm. Quá nhanh, bóng cong quá muộn. Hãy tìm tốc độ ghi bàn.'));
+      await S(say(SheetText.t("S3-3",'This is the “banana kick”. Isaac Newton described the same physics in a tennis match in 1670.'), SheetText.vi("S3-3",'Đây là cú sút “quả chuối”. Isaac Newton đã mô tả hiện tượng này trong một trận tennis năm 1670.')));
+      await S(say(SheetText.t("S3-4",'It also curves baseballs, frisbees and corner kicks. But the {balance|trajectory} is razor-thin.'), SheetText.vi("S3-4",'Nó cũng làm cong bóng chày, đĩa bay và các quả phạt góc. Nhưng sự cân bằng này rất mong manh.')));
+      await S(say(SheetText.t("S3-5",'Too slow, and the ball hooks too early. Too fast, and it curves too late. Find the speed that scores.'), SheetText.vi("S3-5",'Quá chậm, bóng cong quá sớm. Quá nhanh, bóng cong quá muộn. Hãy tìm tốc độ ghi bàn.')));
       await S(actBalance()); hideCap();
-      await S(say('Spin, speed and air all work together. A small change decides between a goal and a miss.', 'Độ xoáy, tốc độ và không khí cùng tác động. Chỉ một thay đổi nhỏ quyết định bàn thắng hay trượt.'));
+      await S(say(SheetText.t("S3-6",'Spin, speed and air all work together. A small change decides between a goal and a miss.'), SheetText.vi("S3-6",'Độ xoáy, tốc độ và không khí cùng tác động. Chỉ một thay đổi nhỏ quyết định bàn thắng hay trượt.')));
     } },
   { title: 'Could it boomerang back?', mood: 2, async run(S) {
       Object.assign(SS, { free: 1, wall: 0, keeper: 0 }); Stage.setCam('top', true); await S(sleep(0.7));
-      await S(say('Some fans ask: with enough spin, could the ball curve all the way back, like a boomerang?', 'Một số người hỏi: nếu xoáy đủ mạnh, bóng có thể cong ngược trở lại như boomerang không?'));
-      await S(say('We can test it. Here is the ball from above, with more and more spin.', 'Ta có thể thử. Đây là quả bóng nhìn từ trên xuống, với độ xoáy tăng dần.'));
+      await S(say(SheetText.t("S4-3",'Some fans ask: with enough spin, could the ball curve all the way back, like a boomerang?'), SheetText.vi("S4-3",'Một số người hỏi: nếu xoáy đủ mạnh, bóng có thể cong ngược trở lại như boomerang không?')));
+      await S(say(SheetText.t("S4-4",'We can test it. Here is the ball from above, with more and more spin.'), SheetText.vi("S4-4",'Ta có thể thử. Đây là quả bóng nhìn từ trên xuống, với độ xoáy tăng dần.')));
       await S(actBoomerang()); hideCap();
-      await S(say('No. {Air resistance|air resistance} keeps slowing the ball down. Its path curls into a loop, and the ball stops long before it can return.', 'Không. Lực cản không khí liên tục làm bóng chậm lại. Đường bay cuộn thành một vòng, và bóng dừng hẳn trước khi kịp quay về.'));
-      await S(say('It would need over fifteen times the spin of Carlos’s kick, and it still would not come back.', 'Nó cần xoáy gấp hơn mười lăm lần cú sút của Carlos, mà vẫn không quay lại.'));
+      await S(say(SheetText.t("S4-5",'No. {Air resistance|air resistance} keeps slowing the ball down. Its path curls into a loop, and the ball stops long before it can return.'), SheetText.vi("S4-5",'Không. Lực cản không khí liên tục làm bóng chậm lại. Đường bay cuộn thành một vòng, và bóng dừng hẳn trước khi kịp quay về.')));
+      await S(say(SheetText.t("S4-6",'It would need over fifteen times the spin of Carlos’s kick, and it still would not come back.'), SheetText.vi("S4-6",'Nó cần xoáy gấp hơn mười lăm lần cú sút của Carlos, mà vẫn không quay lại.')));
       SS.free = 0; SS.wall = 1; SS.keeper = 1; SS.slow = 1; Stage.resetBall(); Stage.setCam('kick');
-      await S(mcq('Checkpoint 3', 'Why can’t the ball boomerang back?', ['The goalkeeper stops it', 'Air drag keeps slowing it until it stops, long before it can come back', 'Gravity pulls it straight down', 'The spin disappears at once'], 1, 'Air resistance keeps stealing the ball’s speed, so it stops before it can return.'));
+      await S(mcq('Checkpoint 3', ...SheetText.cp('CP3','Why can’t the ball boomerang back?', ['The goalkeeper stops it', 'Air drag keeps slowing it until it stops, long before it can come back', 'Gravity pulls it straight down', 'The spin disappears at once'], 1, 'Air resistance keeps stealing the ball’s speed, so it stops before it can return.')));
     } },
 ];
+SheetText.each(SCENES,'TITLE-',{title:'English'});
 
 // ---------- review ----------
 const WORDS = ['free kick', "newton's first law", 'spin', 'magnus effect', 'air resistance', 'trajectory'];
@@ -910,12 +913,12 @@ function clipSetup(w) {
 }
 async function review(S) {
   hideCap(); Object.assign(SS, { free: 0, wall: 1, keeper: 1 }); Stage.resetBall(); Stage.setCam('stadium', true); await S(sleep(0.4));
-  await S(mcq('Final checkpoint', 'Can a football really defy the laws of physics?', ['Yes, it breaks Newton’s laws', 'No, its spin makes an air-pressure force (the Magnus effect) that bends its path', 'Yes, the wind inside the stadium bends it', 'No, the referee decides where it goes'], 1, 'Nothing is broken. Spin makes unequal air pressure, and that force bends the path.'));
-  modal('<div class="kicker">Review · Round 1</div><h2>Name what you see</h2><p>A short 3D clip plays. Pick the word that matches it.</p><button class="btn" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
+  await S(mcq('Final checkpoint', ...SheetText.cp('CP4','Can a football really defy the laws of physics?', ['Yes, it breaks Newton’s laws', 'No, its spin makes an air-pressure force (the Magnus effect) that bends its path', 'Yes, the wind inside the stadium bends it', 'No, the referee decides where it goes'], 1, 'Nothing is broken. Spin makes unequal air pressure, and that force bends the path.')));
+  modal('<div class="kicker">Review · Round 1</div><h2>'+SheetText.t('REV-act-1','Name what you see')+'</h2><p>'+SheetText.t('REV-act-2','A short 3D clip plays. Pick the word that matches it.')+'</p><button class="btn" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
   const order = WORDS.slice().sort(() => Math.random() - 0.5); let r1 = 0;
   for (const w of order) {
     let tries = 0, tick = 0, kicked = false, p = clipSetup(w), idle = 0; const opts = [w].concat(WORDS.filter(x => x !== w).sort(() => Math.random() - 0.5).slice(0, 3)).sort(() => Math.random() - 0.5);
-    showCard('<div class="step">Review · Round 1 · ' + (order.indexOf(w) + 1) + ' / ' + order.length + '</div><h3>Which word is it?</h3><div class="seg" id="ropt" style="flex-direction:column">' + opts.map(o => '<button data-w="' + o + '">' + GL[o].w + '</button>').join('') + '</div><div class="ro"><span id="msg">Watch the clip.</span><button class="btn" id="rep">↻ Replay</button></div>');
+    showCard('<div class="step">Review · Round 1 · ' + (order.indexOf(w) + 1) + ' / ' + order.length + '</div><h3>Which word is it?</h3><div class="seg" id="ropt" style="flex-direction:column">' + opts.map(o => '<button data-w="' + o + '">' + GL[o].w + '</button>').join('') + '</div><div class="ro"><span id="msg">'+SheetText.t('REV-act-3','Watch the clip.')+'</span><button class="btn" id="rep">↻ Replay</button></div>');
     const play = () => { p = clipSetup(w); kicked = false; idle = 0; if (p) { kicked = true; Stage.kick(p, () => { idle = 0; }); } };
     $('rep').onclick = play; play(); Stage.pulse('ball');
     await S(new Promise(res => { Act.cur = { update(dt) { if (Stage.ball.state === 'done' || (!kicked && w === 'free kick')) { idle += dt; if (idle > 3.5) play(); } }, onDone: res };
@@ -931,9 +934,10 @@ async function review(S) {
     ['___ slows the ball and makes its curve a smaller and smaller spiral.', 'Air resistance', ['Air resistance', 'Spin', 'Newton’s first law', 'Free kick']],
     ['The curved path of the ball through the air is its ___.', 'trajectory', ['trajectory', 'spin', 'pressure', 'free kick']],
   ];
+SheetText.gaps(SENT,'GAP-');
   let ok2 = 0;
   for (let i = 0; i < SENT.length; i++) {
-    const [s, ans, opts] = SENT[i], sh2 = modal('<div class="kicker">Review · Round 2 · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>Fill the gap</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
+    const [s, ans, opts] = SENT[i], sh2 = modal('<div class="kicker">Review · Round 2 · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>'+SheetText.t('REV-act-4','Fill the gap')+'</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
     let tries = 0; $('chips').innerHTML = opts.slice().sort(() => Math.random() - 0.5).map(o => '<button class="chip">' + o + '</button>').join('');
     await S(new Promise(res => { sh2.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.textContent === ans) { $('gap').textContent = ans; $('gap').classList.add('ok'); Snd.sfx.good(); if (!tries) ok2++; sh2.querySelectorAll('.chip').forEach(x => x.style.pointerEvents = 'none'); setTimeout(res, 1100); } else { tries++; b.classList.add('used'); Snd.sfx.bad(); $('fb').textContent = 'Not that one. Read the sentence again.'; } }); }));
   }
@@ -941,7 +945,7 @@ async function review(S) {
   const score = (r1 * 4) / order.length + (ok2 * 16) / SENT.length, shown = Math.floor(score * 10 + 1e-9) / 10, passed = score >= 14 - 1e-9;
   const framed = window.parent !== window;
   const pct = score / 20, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); Snd.cheer(true);
-  const fin = modal('<div class="kicker">Full time</div><h2>You can explain the physics of a free kick!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + shown + ' / 20</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need 14 points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + WORDS.map(w => '<span class="chip">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
+  const fin = modal('<div class="kicker">Full time</div><h2>'+SheetText.t('REV-res-1','You can explain the physics of a free kick!')+'</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + shown + ' / 20</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need 14 points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + WORDS.map(w => '<span class="chip">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
   try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: 20 }, location.origin); } catch (e) {}
 }
@@ -989,5 +993,7 @@ function boot() {
 boot();
 
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('SCI02');</script>
 </body>
 </html>

@@ -159,14 +159,14 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <div id="start">
     <div>
       <h1>How a trumpet<br>really works</h1>
-      <p>A 3D interactive video. Tap the brass, buzz the lips, change the pitch and press the valves. Gold words show their meaning in Vietnamese. Sound on, please.</p>
+      <p data-text-id="INTRO">A 3D interactive video. Tap the brass, buzz the lips, change the pitch and press the valves. Gold words show their meaning in Vietnamese. Sound on, please.</p>
       <button class="btn primary" id="go">▶ Start</button>
     </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>if(!window.THREE){document.getElementById('start').innerHTML='<div><h2>3D could not load</h2><p>Check your internet connection, then reload this page.</p></div>';}</script>
-<script>
+<script type="text/plain" id="lesson-code">
 "use strict";
 // ---------- AUDIO: everything is synthesised (WebAudio), nothing is loaded ----------
 const Snd = (() => {
@@ -674,6 +674,7 @@ const GL = {
   'audience': { w: 'audience', ipa: '/ˈɔːdiəns/', vi: 'khán giả', df: 'The people who listen to a show.' },
   'note': { w: 'note', ipa: '/nəʊt/', vi: 'nốt nhạc', df: 'One musical sound with a pitch.' },
 };
+SheetText.words(GL,{w:'English',ipa:'Pronunciation',vi:'Vietnamese',df:'Meaning'});
 const PARTS = {
   'mouthpiece': { en: 'The metal cup your lips press against.', vi: 'Chén kim loại mà môi bạn áp vào.', snd: () => Snd.sfx.ring(1900, 0.4) },
   'tubing': { en: 'Long brass tubes. The sound travels through them.', vi: 'Các ống đồng dài. Âm thanh đi qua chúng.', snd: () => Snd.sfx.ring(540, 1) },
@@ -681,6 +682,7 @@ const PARTS = {
   'tuning slide': { en: 'Slide it out to make the tube a little longer.', vi: 'Kéo ra để ống dài thêm một chút (chỉnh âm).', snd: () => Snd.sfx.ring(760, 0.8) },
   'bell': { en: 'The flared end that sends the sound out.', vi: 'Đầu loe ra để đưa âm thanh đi xa.', snd: () => Snd.sfx.ring(330, 1.7) },
 };
+for(const k in PARTS)SheetText.over(PARTS[k],'PART-'+k,{en:'English',vi:'Vietnamese'});
 
 // ---------- timeline + control state ----------
 const Run = { paused: false, held: false, timers: [], tok: 0, scene: -1, narrate: false, vi: false };
@@ -792,16 +794,16 @@ function hideCard() { $('card').hidden = true; Stage.setShift(0); }
 function setBlowUI(on) { Ctl.blowOK = on; $('blow').hidden = !on; if (!on) setBlow(false); }
 function cardHead(step, title, text) { return '<div class="step">' + step + '</div><h3>' + title + '</h3><p>' + text + '</p>'; }
 const SKIP = '<button class="skip" id="skip">Skip this ▸</button>';
-function lipsSeg() { return '<div class="ro"><span>Lip tension</span><b id="partialName"></b></div><input type="range" id="tens" min="0" max="3" step="1" value="' + SS.partial + '" aria-label="Lip tension"><div class="ro"><span>loose</span><span>tight</span></div>'; }
-function valvesRow() { return '<div class="ro"><span>Valves <small>(keys 1 · 2 · 3)</small></span><b id="vinfo"></b></div><div class="row" style="justify-content:center;gap:12px">' + [1, 2, 3].map(i => '<button class="vbtn" data-v="' + (i - 1) + '">' + i + '<small>' + ['−2', '−1', '−3'][i - 1] + '</small></button>').join('') + '</div>'; }
+function lipsSeg() { return '<div class="ro"><span>'+SheetText.t('S4-pic-8','Lip tension')+'</span><b id="partialName"></b></div><input type="range" id="tens" min="0" max="3" step="1" value="' + SS.partial + '" aria-label="'+SheetText.attr(SheetText.t('S4-pic-8','Lip tension'))+'"><div class="ro"><span>'+SheetText.t('S4-pic-1','loose')+'</span><span>'+SheetText.t('S4-pic-2','tight')+'</span></div>'; }
+function valvesRow() { return '<div class="ro"><span>'+SheetText.t('S4-pic-9','Valves')+' <small>(keys 1 · 2 · 3)</small></span><b id="vinfo"></b></div><div class="row" style="justify-content:center;gap:12px">' + [1, 2, 3].map(i => '<button class="vbtn" data-v="' + (i - 1) + '">' + i + '<small>' + ['−2', '−1', '−3'][i - 1] + '</small></button>').join('') + '</div>'; }
 function bindCtl(root) {
   const t = root.querySelector('#tens'); if (t) t.addEventListener('input', () => setPartial(+t.value));
   root.querySelectorAll('.vbtn').forEach(b => b.addEventListener('click', () => toggleValve(+b.dataset.v)));
 }
 function refreshCtl() {
-  const t = $('tens'); if (t && +t.value !== SS.partial) t.value = SS.partial; const pn = $('partialName'); if (pn) pn.textContent = ['1st · loose', '2nd', '3rd', '4th · tight'][SS.partial];
+  const t = $('tens'); if (t && +t.value !== SS.partial) t.value = SS.partial; const pn = $('partialName'); if (pn) pn.textContent = [SheetText.t('S4-pic-3','1st · loose'), SheetText.t('S4-pic-4','2nd'), SheetText.t('S4-pic-5','3rd'), SheetText.t('S4-pic-6','4th · tight')][SS.partial];
   document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('on', !!SS.valves[+b.dataset.v]));
-  const vi = $('vinfo'); if (vi) { const s = Stage.semis(), pct = SS.valves[0] * 13 + SS.valves[1] * 6 + SS.valves[2] * 20; vi.textContent = s ? '−' + s + ' semitone' + (s > 1 ? 's' : '') + ' · +' + pct + '% tubing' : 'open · normal road'; }
+  const vi = $('vinfo'); if (vi) { const s = Stage.semis(), pct = SS.valves[0] * 13 + SS.valves[1] * 6 + SS.valves[2] * 20; vi.textContent = s ? '−' + s + ' semitone' + (s > 1 ? 's' : '') + ' · +' + pct + '% tubing' : SheetText.t('S4-pic-7','open · normal road'); }
 }
 function endAct(res, delay) { const a = Act.cur; Act.cur = null; setTimeout(() => { hideCard(); setBlowUI(false); Ctl.valvesOK = false; Ctl.lipsOK = false; res(); }, delay == null ? 900 : delay); if (a) a.done = true; }
 
@@ -809,8 +811,8 @@ function endAct(res, delay) { const a = Act.cur; Act.cur = null; setTimeout(() =
 function actExplore() {
   return new Promise(res => {
     const need = ['mouthpiece', 'tubing', 'valve', 'tuning slide', 'bell'], got = new Set(); let fin = false;
-    showCard(cardHead('Interact 1 of 7', 'Explore the trumpet', 'Click or tap the parts of the 3D trumpet. Find at least <b>4</b>.') + '<ul class="chk">' + need.map(n => '<li data-n="' + n + '">' + n + '</li>').join('') + '</ul>' + SKIP);
-    Act.cur = { keepPart: true, onPart(name) { if (!need.includes(name) || got.has(name)) return; got.add(name); $('card').querySelector('[data-n="' + name + '"]').classList.add('ok'); Snd.sfx.good(); if (got.size >= 4 && !fin) { fin = true; toast('Great! You know the trumpet’s parts.'); endAct(res, 2200); } } };
+    showCard(cardHead('Interact 1 of 7', SheetText.t("S1-1",'Explore the trumpet'), SheetText.t("S1-2",'Click or tap the parts of the 3D trumpet. Find at least <b>4</b>.')) + '<ul class="chk">' + need.map(n => '<li data-n="' + n + '">' + n + '</li>').join('') + '</ul>' + SKIP);
+    Act.cur = { keepPart: true, onPart(name) { if (!need.includes(name) || got.has(name)) return; got.add(name); $('card').querySelector('[data-n="' + name + '"]').classList.add('ok'); Snd.sfx.good(); if (got.size >= 4 && !fin) { fin = true; toast(SheetText.t('S1-res-1','Great! You know the trumpet’s parts.')); endAct(res, 2200); } } };
     $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
   });
 }
@@ -818,7 +820,7 @@ function actExplore() {
 function actBlowAir() {
   return new Promise(res => {
     let t = 0, fin = false; SS.buzz = false; SS.air = 1; setBlowUI(true);
-    showCard(cardHead('Interact 2 of 7', 'Blow air into the trumpet', 'Hold the <b>BLOW</b> button (or the Space bar). Listen carefully.') + '<div class="bar"><i id="pb"></i></div><div class="mini">Keep blowing for a few seconds…</div>' + SKIP);
+    showCard(cardHead('Interact 2 of 7', SheetText.t("S1-3",'Blow air into the trumpet'), SheetText.t("S1-4",'Hold the <b>BLOW</b> button (or the Space bar). Listen carefully.')) + '<div class="bar"><i id="pb"></i></div><div class="mini">'+SheetText.t('S2-act-1','Keep blowing for a few seconds…')+'</div>' + SKIP);
     Act.cur = { update(dt) { if (SS.blow > 0.3 && !fin) { t += dt; $('pb').style.width = Math.min(100, t / 2.6 * 100) + '%'; if (t > 2.6) { fin = true; endAct(res, 300); } } } };
     $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
   });
@@ -827,12 +829,12 @@ function actBlowAir() {
 function actBuzz() {
   return new Promise(res => {
     let t = 0, fin = false, nag = 0; SS.buzz = false; SS.air = 1; setBlowUI(true);
-    showCard(cardHead('Interact 3 of 7', 'Make the lips buzz', 'Turn <b>lip buzz</b> ON, then hold <b>BLOW</b>. Try slow motion to see the lips move!') + '<div class="row"><button class="btn" id="bz" aria-pressed="false">Lip buzz: OFF</button><button class="btn" id="sl" aria-pressed="false">Slow motion: OFF</button></div><div class="bar"><i id="pb"></i></div>' + SKIP);
+    showCard(cardHead('Interact 3 of 7', SheetText.t("S2-1",'Make the lips buzz'), SheetText.t("S2-2",'Turn <b>lip buzz</b> ON, then hold <b>BLOW</b>. Try slow motion to see the lips move!')) + '<div class="row"><button class="btn" id="bz" aria-pressed="false">Lip buzz: OFF</button><button class="btn" id="sl" aria-pressed="false">Slow motion: OFF</button></div><div class="bar"><i id="pb"></i></div>' + SKIP);
     const bz = $('bz'), sl = $('sl');
     bz.onclick = () => { SS.buzz = !SS.buzz; bz.textContent = 'Lip buzz: ' + (SS.buzz ? 'ON' : 'OFF'); bz.classList.toggle('on', SS.buzz); bz.setAttribute('aria-pressed', SS.buzz); Snd.sfx.pop(); };
     sl.onclick = () => { SS.slow = !SS.slow; sl.textContent = 'Slow motion: ' + (SS.slow ? 'ON' : 'OFF'); sl.classList.toggle('on', SS.slow); sl.setAttribute('aria-pressed', SS.slow); Snd.sfx.pop(); };
     Act.cur = { update(dt) { if (fin) return; if (SS.blow > 0.3 && !SS.buzz) { nag += dt; if (nag > 2.2) { nag = -3; toast('Only air again! Turn lip buzz ON.'); } }
-      if (SS.blow > 0.3 && SS.buzz) { t += dt; $('pb').style.width = Math.min(100, t / 2.8 * 100) + '%'; if (t > 2.8) { fin = true; SS.slow = false; toast('A real note! The lips made it.'); endAct(res, 700); } } } };
+      if (SS.blow > 0.3 && SS.buzz) { t += dt; $('pb').style.width = Math.min(100, t / 2.8 * 100) + '%'; if (t > 2.8) { fin = true; SS.slow = false; toast(SheetText.t('S2-res-1','A real note! The lips made it.')); endAct(res, 700); } } } };
     $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
   });
 }
@@ -840,10 +842,10 @@ function actBuzz() {
 function actTension() {
   return new Promise(res => {
     const seen = new Set(); let hold = 0, fin = false; SS.buzz = true; SS.air = 1; setBlowUI(true); Ctl.lipsOK = true;
-    showCard(cardHead('Interact 4 of 7', 'Change the pitch with your lips', 'Hold <b>BLOW</b> and slide the lip tension. Find <b>3</b> different notes.') + lipsSeg() + '<ul class="chk" id="seen">' + ['C4', 'G4', 'C5', 'E5'].map((n, i) => '<li data-p="' + i + '">' + n + '</li>').join('') + '</ul>' + SKIP);
+    showCard(cardHead('Interact 4 of 7', SheetText.t("S3-1",'Change the pitch with your lips'), SheetText.t("S3-2",'Hold <b>BLOW</b> and slide the lip tension. Find <b>3</b> different notes.')) + lipsSeg() + '<ul class="chk" id="seen">' + ['C4', 'G4', 'C5', 'E5'].map((n, i) => '<li data-p="' + i + '">' + n + '</li>').join('') + '</ul>' + SKIP);
     bindCtl($('card'));
     Act.cur = { update(dt) { refreshCtl(); if (fin) return; if (SS.blow > 0.3) { hold += dt; if (hold > 0.5) { if (!seen.has(SS.partial)) { seen.add(SS.partial); $('card').querySelector('[data-p="' + SS.partial + '"]').classList.add('ok'); Snd.sfx.good(); } } } else hold = 0;
-      if (seen.size >= 3) { fin = true; toast('Higher notes need tighter lips.'); endAct(res, 1500); } if (hold > 0 && seen.size < 3 && hold < 0.05) hold = 0; } };
+      if (seen.size >= 3) { fin = true; toast(SheetText.t('S3-res-1','Higher notes need tighter lips.')); endAct(res, 1500); } if (hold > 0 && seen.size < 3 && hold < 0.05) hold = 0; } };
     const t = $('tens'); t.addEventListener('input', () => { hold = 0; });
     $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
   });
@@ -852,10 +854,10 @@ function actTension() {
 function actValves() {
   return new Promise(res => {
     const used = [0, 0, 0]; let fin = false; SS.buzz = true; SS.air = 1; setBlowUI(true); Ctl.valvesOK = true; Ctl.lipsOK = true;
-    showCard(cardHead('Interact 5 of 7', 'Press the valves', 'Hold <b>BLOW</b>, then press each valve and listen: the note goes <b>down</b>. Try all three!') + valvesRow() + '<ul class="chk" id="vs">' + [1, 2, 3].map((n, i) => '<li data-v="' + i + '">Valve ' + n + '</li>').join('') + '</ul>' + SKIP);
+    showCard(cardHead('Interact 5 of 7', SheetText.t("S4-1",'Press the valves'), SheetText.t("S4-2",'Hold <b>BLOW</b>, then press each valve and listen: the note goes <b>down</b>. Try all three!')) + valvesRow() + '<ul class="chk" id="vs">' + [1, 2, 3].map((n, i) => '<li data-v="' + i + '">Valve ' + n + '</li>').join('') + '</ul>' + SKIP);
     bindCtl($('card'));
     Act.cur = { update() { refreshCtl(); if (fin) return; for (let i = 0; i < 3; i++) if (SS.valves[i] && SS.blow > 0.3 && !used[i]) { used[i] = 1; $('card').querySelector('li[data-v="' + i + '"]').classList.add('ok'); Snd.sfx.good(); }
-      if (used[0] && used[1] && used[2]) { fin = true; toast('Longer road = lower note.'); endAct(res, 1500); } }, onPart() {} };
+      if (used[0] && used[1] && used[2]) { fin = true; toast(SheetText.t('S4-res-1','Longer road = lower note.')); endAct(res, 1500); } }, onPart() {} };
     $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
   });
 }
@@ -863,12 +865,12 @@ function actValves() {
 function actStage() {
   return new Promise(res => {
     const M = [
-      { t: 'C5', txt: 'Make a <b>high</b> note: slide the lips to <b>tight</b>.', tgt: 'C5', ctl: 'lips' },
-      { t: 'A4', txt: 'Now go <b>lower</b>: keep the lips tight and press <b>valve 3</b>.', tgt: 'A4', ctl: 'valve' }];
+      { t: 'C5', txt: ''+SheetText.t('S4-act-1','Make a <b>high</b> note: slide the lips to <b>tight</b>.')+'', tgt: 'C5', ctl: 'lips' },
+      { t: 'A4', txt: ''+SheetText.t('S4-act-2','Now go <b>lower</b>: keep the lips tight and press <b>valve 3</b>.')+'', tgt: 'A4', ctl: 'valve' }];
     let cur = 0, hold = 0, fin = false; SS.buzz = true; SS.air = 1; SS.rings = 1; SS.partial = 0; setBlowUI(true); Ctl.valvesOK = true; Ctl.lipsOK = true;
     const draw = () => {
       const m = M[cur];
-      showCard('<div class="step">Interact 6 of 7 · mission ' + (cur + 1) + ' / ' + M.length + '</div><h3>Play a <span class="tgt">' + m.tgt + '</span></h3><p>' + m.txt + '</p><p class="mini" style="display:block">Hold <b>BLOW</b> while you play.</p>' + (m.ctl === 'lips' ? lipsSeg() : valvesRow()) + SKIP);
+      showCard('<div class="step">Interact 6 of 7 · mission ' + (cur + 1) + ' / ' + M.length + '</div><h3>'+SheetText.t('S4-act-3','Play a')+' <span class="tgt">' + m.tgt + '</span></h3><p>' + m.txt + '</p><p class="mini" style="display:block">'+SheetText.t('S4-act-4','Hold <b>BLOW</b> while you play.')+'</p>' + (m.ctl === 'lips' ? lipsSeg() : valvesRow()) + SKIP);
       bindCtl($('card')); $('skip').onclick = () => { if (!fin) { fin = true; endAct(res, 0); } };
     };
     draw();
@@ -892,7 +894,7 @@ function reorder(kick, q, items, why) {
   return new Promise(res => {
     const order = items.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5); let picked = [], tries = 0;
     const sh = modal('<div class="kicker">' + kick + '</div><h2>' + q + '</h2><div class="slotrow" id="slots"></div><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
-    const draw = () => { $('slots').innerHTML = picked.map((p, n) => '<span class="chip" style="background:#e7bd62">' + (n + 1) + '. ' + p.t + '</span>').join('') || '<span class="mini" style="color:#8a7a68">Click the words in order, first to last.</span>'; $('chips').innerHTML = order.map(o => '<button class="chip' + (picked.includes(o) ? ' used' : '') + '" data-i="' + o.i + '">' + o.t + '</button>').join(''); sh.querySelectorAll('#chips .chip').forEach(b => b.onclick = () => { const o = order.find(x => x.i === +b.dataset.i); picked.push(o); Snd.sfx.hit(500 + picked.length * 90); draw(); check(); }); };
+    const draw = () => { $('slots').innerHTML = picked.map((p, n) => '<span class="chip" style="background:#e7bd62">' + (n + 1) + '. ' + p.t + '</span>').join('') || '<span class="mini" style="color:#8a7a68">'+SheetText.t('REV-act-4','Click the words in order, first to last.')+'</span>'; $('chips').innerHTML = order.map(o => '<button class="chip' + (picked.includes(o) ? ' used' : '') + '" data-i="' + o.i + '">' + o.t + '</button>').join(''); sh.querySelectorAll('#chips .chip').forEach(b => b.onclick = () => { const o = order.find(x => x.i === +b.dataset.i); picked.push(o); Snd.sfx.hit(500 + picked.length * 90); draw(); check(); }); };
     const check = () => { if (picked.length < items.length) return; if (picked.every((p, n) => p.i === n)) { Snd.sfx.good(); $('fb').innerHTML = '<b>Yes!</b> ' + why; setTimeout(() => { closeModal(); res(); }, 3000); sh.querySelectorAll('#chips .chip').forEach(x => x.style.pointerEvents = 'none'); } else { tries++; Snd.sfx.bad(); $('fb').textContent = 'Not yet. The sound starts with the lips. Try again!'; setTimeout(() => { picked = []; draw(); }, 900); } };
     draw();
   });
@@ -909,63 +911,64 @@ async function transition(no, title) {
 const SCENES = [
   { title: 'The mystery of the metal', mood: 0, async run(S) {
       Stage.setCam('overview'); SS.air = 0;
-      await S(say('Before a school concert, a shiny {musical instrument} rests on a chair.', 'Trước buổi hoà nhạc ở trường, một nhạc cụ sáng bóng nằm trên ghế.'));
-      await S(say('This is a {trumpet}. It is a long, shiny {brass} tube, bent into loops.', 'Đây là cây kèn trumpet: một ống đồng dài, sáng bóng, được uốn thành nhiều vòng.'));
-      await S(say('Look closely. It has a {mouthpiece}, three {valves|valve} and a wide {bell}.', 'Hãy nhìn kỹ: có miệng kèn, ba van và một loa kèn rộng.'));
+      await S(say(SheetText.t("S1-5",'Before a school concert, a shiny {musical instrument} rests on a chair.'), SheetText.vi("S1-5",'Trước buổi hoà nhạc ở trường, một nhạc cụ sáng bóng nằm trên ghế.')));
+      await S(say(SheetText.t("S1-6",'This is a {trumpet}. It is a long, shiny {brass} tube, bent into loops.'), SheetText.vi("S1-6",'Đây là cây kèn trumpet: một ống đồng dài, sáng bóng, được uốn thành nhiều vòng.')));
+      await S(say(SheetText.t("S1-7",'Look closely. It has a {mouthpiece}, three {valves|valve} and a wide {bell}.'), SheetText.vi("S1-7",'Hãy nhìn kỹ: có miệng kèn, ba van và một loa kèn rộng.')));
       await S(actExplore()); hideCap();
       Stage.setCam('mouthWide'); await S(sleep(1.2));
-      await S(say('Imagine a {beginner} who simply blows into it. What happens?', 'Hãy tưởng tượng một người mới học chỉ thổi hơi vào kèn. Chuyện gì xảy ra?'));
+      await S(say(SheetText.t("S1-8",'Imagine a {beginner} who simply blows into it. What happens?'), SheetText.vi("S1-8",'Hãy tưởng tượng một người mới học chỉ thổi hơi vào kèn. Chuyện gì xảy ra?')));
       await S(actBlowAir());
-      await S(say('Only air comes out. There is no note! The metal alone is silent.', 'Chỉ có hơi thoát ra, không có nốt nhạc nào! Riêng kim loại thì im lặng.'));
-      await S(say('So where does the sound come from?', 'Vậy âm thanh đến từ đâu?'));
+      await S(say(SheetText.t("S1-9",'Only air comes out. There is no note! The metal alone is silent.'), SheetText.vi("S1-9",'Chỉ có hơi thoát ra, không có nốt nhạc nào! Riêng kim loại thì im lặng.')));
+      await S(say(SheetText.t("S1-10",'So where does the sound come from?'), SheetText.vi("S1-10",'Vậy âm thanh đến từ đâu?')));
     } },
   { title: 'The answer is the lips', mood: 1, async run(S) {
       Stage.setCam('mouth'); SS.showLips = true; SS.air = 1; await S(sleep(0.8));
-      await S(say('The secret is not in the metal. It is in your {lips}.', 'Bí mật không nằm ở kim loại, mà ở đôi môi của bạn.'));
-      await S(say('When air passes through tight lips, they {vibrate} very fast, like a tiny buzzing door.', 'Khi hơi đi qua đôi môi mím chặt, môi rung rất nhanh, như một cánh cửa nhỏ đang ù ù.'));
-      await S(say('The lips open and close too fast for each {muscle|muscle} to move them. Their own {stretch} and the moving air keep them swinging.', 'Môi mở và khép quá nhanh, cơ không thể điều khiển từng lần. Độ căng đàn hồi của môi và luồng khí giữ cho môi rung.'));
-      await S(say('Each small {puff} of air passes through the cup-shaped mouthpiece.', 'Mỗi luồng hơi nhỏ đi qua miệng kèn hình chén.'));
+      await S(say(SheetText.t("S2-3",'The secret is not in the metal. It is in your {lips}.'), SheetText.vi("S2-3",'Bí mật không nằm ở kim loại, mà ở đôi môi của bạn.')));
+      await S(say(SheetText.t("S2-4",'When air passes through tight lips, they {vibrate} very fast, like a tiny buzzing door.'), SheetText.vi("S2-4",'Khi hơi đi qua đôi môi mím chặt, môi rung rất nhanh, như một cánh cửa nhỏ đang ù ù.')));
+      await S(say(SheetText.t("S2-5",'The lips open and close too fast for each {muscle|muscle} to move them. Their own {stretch} and the moving air keep them swinging.'), SheetText.vi("S2-5",'Môi mở và khép quá nhanh, cơ không thể điều khiển từng lần. Độ căng đàn hồi của môi và luồng khí giữ cho môi rung.')));
+      await S(say(SheetText.t("S2-6",'Each small {puff} of air passes through the cup-shaped mouthpiece.'), SheetText.vi("S2-6",'Mỗi luồng hơi nhỏ đi qua miệng kèn hình chén.')));
       await S(actBuzz()); hideCap();
-      await S(say('The {vibration} moves the air inside the tube. The {airflow} becomes a musical {note}!', 'Rung động làm không khí trong ống chuyển động. Luồng khí trở thành một nốt nhạc!'));
-      await S(mcq('Checkpoint 1', 'What really makes the sound in a trumpet?', ['The brass metal', 'The lips vibrating', 'The three valves', 'The wide bell'], 1, 'The lips vibrate; the trumpet makes the sound bigger and gives it a pitch.'));
+      await S(say(SheetText.t("S2-7",'The {vibration} moves the air inside the tube. The {airflow} becomes a musical {note}!'), SheetText.vi("S2-7",'Rung động làm không khí trong ống chuyển động. Luồng khí trở thành một nốt nhạc!')));
+      await S(mcq('Checkpoint 1', ...SheetText.cp('CP1','What really makes the sound in a trumpet?', ['The brass metal', 'The lips vibrating', 'The three valves', 'The wide bell'], 1, 'The lips vibrate; the trumpet makes the sound bigger and gives it a pitch.')));
     } },
   { title: 'The returning wave', mood: 1, async run(S) {
       Stage.setCam('wave'); SS.showLips = true; SS.ghost = 1; SS.wave = 1; SS.air = 1; SS.buzz = true; await S(sleep(1.2));
-      await S(say('The vibration travels along the tube and leaves through the bell. But some of it bounces back.', 'Rung động chạy dọc ống rồi thoát ra qua loa kèn. Nhưng một phần dội ngược trở lại.'));
-      await S(say('The returning {wave} meets the new vibration and makes a {standing wave}.', 'Sóng dội ngược gặp rung động mới và tạo thành sóng dừng.'));
-      await S(say('By {tightening|tighten} the lips, a player can jump to a higher note.', 'Bằng cách mím môi căng hơn, người chơi có thể nhảy lên nốt cao hơn.'));
-      await S(say('Tighter lips fit more waves inside the tube, so the {pitch} goes up.', 'Môi căng hơn khiến nhiều sóng nằm trong ống hơn, nên cao độ tăng lên.'));
+      await S(say(SheetText.t("S3-3",'The vibration travels along the tube and leaves through the bell. But some of it bounces back.'), SheetText.vi("S3-3",'Rung động chạy dọc ống rồi thoát ra qua loa kèn. Nhưng một phần dội ngược trở lại.')));
+      await S(say(SheetText.t("S3-4",'The returning {wave} meets the new vibration and makes a {standing wave}.'), SheetText.vi("S3-4",'Sóng dội ngược gặp rung động mới và tạo thành sóng dừng.')));
+      await S(say(SheetText.t("S3-5",'By {tightening|tighten} the lips, a player can jump to a higher note.'), SheetText.vi("S3-5",'Bằng cách mím môi căng hơn, người chơi có thể nhảy lên nốt cao hơn.')));
+      await S(say(SheetText.t("S3-6",'Tighter lips fit more waves inside the tube, so the {pitch} goes up.'), SheetText.vi("S3-6",'Môi căng hơn khiến nhiều sóng nằm trong ống hơn, nên cao độ tăng lên.')));
       await S(actTension()); hideCap();
-      await S(say('These notes are the {harmonic series}: one tube, many notes!', 'Những nốt này là chuỗi hoạ âm: một ống, nhiều nốt!'));
+      await S(say(SheetText.t("S3-7",'These notes are the {harmonic series}: one tube, many notes!'), SheetText.vi("S3-7",'Những nốt này là chuỗi hoạ âm: một ống, nhiều nốt!')));
     } },
   { title: 'Three valves, longer roads', mood: 2, async run(S) {
       Stage.setCam('valves'); SS.showLips = true; SS.ghost = 1; SS.wave = 0.7; SS.air = 1; SS.buzz = true; await S(sleep(1.2));
-      await S(say('Only four notes? A song needs many more. That is why a trumpet has three {valves|valve}.', 'Chỉ có bốn nốt thôi sao? Một bài hát cần nhiều hơn. Vì vậy kèn có ba van.'));
-      await S(say('Press a valve and the air takes a longer road through extra {tubing}. A longer road makes a lower note.', 'Bấm một van và luồng khí đi đường dài hơn qua ống phụ. Đường dài hơn tạo nốt thấp hơn.'));
+      await S(say(SheetText.t("S4-3",'Only four notes? A song needs many more. That is why a trumpet has three {valves|valve}.'), SheetText.vi("S4-3",'Chỉ có bốn nốt thôi sao? Một bài hát cần nhiều hơn. Vì vậy kèn có ba van.')));
+      await S(say(SheetText.t("S4-4",'Press a valve and the air takes a longer road through extra {tubing}. A longer road makes a lower note.'), SheetText.vi("S4-4",'Bấm một van và luồng khí đi đường dài hơn qua ống phụ. Đường dài hơn tạo nốt thấp hơn.')));
       await S(actValves()); hideCap();
-      await S(say('Each valve lowers the note by some {semitones|semitone}: valve 2 by one, valve 1 by two, valve 3 by three.', 'Mỗi van hạ nốt xuống vài nửa cung: van 2 hạ một, van 1 hạ hai, van 3 hạ ba.'));
-      await S(mcq('Checkpoint 2', 'Which valve sends the air on the longest road?', ['Valve 1', 'Valve 2', 'Valve 3', 'None of them'], 2, 'Valve 3 has the longest extra tubing, so it lowers the note by three semitones.'));
+      await S(say(SheetText.t("S4-5",'Each valve lowers the note by some {semitones|semitone}: valve 2 by one, valve 1 by two, valve 3 by three.'), SheetText.vi("S4-5",'Mỗi van hạ nốt xuống vài nửa cung: van 2 hạ một, van 1 hạ hai, van 3 hạ ba.')));
+      await S(mcq('Checkpoint 2', ...SheetText.cp('CP2','Which valve sends the air on the longest road?', ['Valve 1', 'Valve 2', 'Valve 3', 'None of them'], 2, 'Valve 3 has the longest extra tubing, so it lowers the note by three semitones.')));
     } },
   { title: 'On stage', mood: 2, async run(S) {
       Stage.setCam('stage'); SS.showLips = true; SS.air = 1; SS.buzz = true; SS.rings = 1; await S(sleep(1.2));
-      await S(say('Now put it all together, on the big stage.', 'Bây giờ hãy kết hợp tất cả trên sân khấu lớn.'));
-      await S(say('At a music {competition}, a {talented} {participant} controls air, lips and valves while every {judge} listens.', 'Tại một cuộc thi âm nhạc, một thí sinh tài năng điều khiển hơi, môi và van trong khi mọi giám khảo lắng nghe.'));
+      await S(say(SheetText.t("S5-1",'Now put it all together, on the big stage.'), SheetText.vi("S5-1",'Bây giờ hãy kết hợp tất cả trên sân khấu lớn.')));
+      await S(say(SheetText.t("S5-2",'At a music {competition}, a {talented} {participant} controls air, lips and valves while every {judge} listens.'), SheetText.vi("S5-2",'Tại một cuộc thi âm nhạc, một thí sinh tài năng điều khiển hơi, môi và van trong khi mọi giám khảo lắng nghe.')));
       Stage.setCam('bell'); await S(sleep(0.8));
-      await S(say('The lips buzz. The tube builds a wave. The valves choose the length. And the {bell} sends the sound to the {audience}.', 'Môi rung. Ống tạo sóng. Van chọn độ dài. Và loa kèn đưa âm thanh đến khán giả.'));
+      await S(say(SheetText.t("S5-3",'The lips buzz. The tube builds a wave. The valves choose the length. And the {bell} sends the sound to the {audience}.'), SheetText.vi("S5-3",'Môi rung. Ống tạo sóng. Van chọn độ dài. Và loa kèn đưa âm thanh đến khán giả.')));
       await S(actStage()); hideCap();
-      await S(say('Tight lips for a high {pitch}, a longer road for a lower one. That is how a trumpet plays a tune!', 'Môi căng cho âm cao, đường khí dài hơn cho âm thấp. Đó là cách kèn chơi một giai điệu!'));
-      await S(say('After the {live} {performance}, someone may {upload} a video and others ask, “How can three buttons do all that?” The buttons do not work alone!', 'Sau buổi biểu diễn trực tiếp, ai đó có thể đăng video lên mạng và người khác hỏi: “Sao ba cái nút làm được tất cả?” Các nút không làm việc một mình!'));
+      await S(say(SheetText.t("S5-4",'Tight lips for a high {pitch}, a longer road for a lower one. That is how a trumpet plays a tune!'), SheetText.vi("S5-4",'Môi căng cho âm cao, đường khí dài hơn cho âm thấp. Đó là cách kèn chơi một giai điệu!')));
+      await S(say(SheetText.t("S5-5",'After the {live} {performance}, someone may {upload} a video and others ask, “How can three buttons do all that?” The buttons do not work alone!'), SheetText.vi("S5-5",'Sau buổi biểu diễn trực tiếp, ai đó có thể đăng video lên mạng và người khác hỏi: “Sao ba cái nút làm được tất cả?” Các nút không làm việc một mình!')));
       Stage.setCam('overview'); SS.ghost = 0; SS.wave = 0; SS.rings = 0;
-      await S(reorder('Checkpoint 3', 'Put the journey of the sound in order.', ['Lips buzz', 'Mouthpiece', 'Tubing and valves', 'Bell'], 'The sound begins at the lips, travels through the tubing and leaves from the bell.'));
+      await S(reorder('Checkpoint 3', ...SheetText.cpOrder('CP3','Put the journey of the sound in order.', ['Lips buzz', 'Mouthpiece', 'Tubing and valves', 'Bell'], 'The sound begins at the lips, travels through the tubing and leaves from the bell.')));
     } },
 ];
+SheetText.each(SCENES,'TITLE-',{title:'English'});
 
 // ---------- review: find it in 3D, then fill the gap ----------
 async function review(S) {
   Stage.setCam('overview'); SS.ghost = 0; SS.wave = 0; SS.showLips = false;
   const names = ['mouthpiece', 'bell', 'valve', 'tubing', 'tuning slide'].sort(() => Math.random() - 0.5);
   hideCap(); await S(sleep(0.4));
-  const sh = modal('<div class="kicker">Review · Round 1</div><h2>Find it in 3D</h2><p>I will say a word. Click that part of the trumpet.</p><button class="btn" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
+  const sh = modal('<div class="kicker">Review · Round 1</div><h2>'+SheetText.t('REV-act-1','Find it in 3D')+'</h2><p>'+SheetText.t('REV-act-2','I will say a word. Click that part of the trumpet.')+'</p><button class="btn" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
   let r1 = 0;
   for (const n of names) {
     let tries = 0; $('prompt').hidden = false; $('prompt').innerHTML = '<small>Find the</small><b>' + GL[n].w + '</b><div class="mini">' + GL[n].ipa + ' · ' + GL[n].vi + '</div>'; speak(GL[n].w, 0.85);
@@ -979,9 +982,10 @@ async function review(S) {
     ['The wide end of the trumpet is called the ___.', 'bell', ['bell', 'mouthpiece', 'valve', 'tubing']], ['A single tube can play many notes because of the ___ series.', 'harmonic', ['harmonic', 'brass', 'valve', 'airflow']],
     ['A ___ is the smallest step between two notes.', 'semitone', ['semitone', 'volume', 'pitch', 'wave']], ['Air moving through the trumpet is called ___.', 'airflow', ['airflow', 'pitch', 'volume', 'tubing']],
   ];
+SheetText.gaps(SENT,'GAP-');
   let ok2 = 0;
   for (let i = 0; i < SENT.length; i++) {
-    const [s, ans, opts] = SENT[i], sh2 = modal('<div class="kicker">Review · Round 2 · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>Fill the gap</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
+    const [s, ans, opts] = SENT[i], sh2 = modal('<div class="kicker">Review · Round 2 · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>'+SheetText.t('REV-act-3','Fill the gap')+'</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="chips" id="chips"></div><div class="fb" id="fb"></div>');
     let tries = 0; const shuf = opts.slice().sort(() => Math.random() - 0.5); $('chips').innerHTML = shuf.map(o => '<button class="chip">' + o + '</button>').join('');
     await S(new Promise(res => { sh2.querySelectorAll('.chip').forEach(b => b.onclick = () => { if (b.textContent === ans) { $('gap').textContent = ans; $('gap').classList.add('ok'); Snd.sfx.good(); if (!tries) ok2++; sh2.querySelectorAll('.chip').forEach(x => x.style.pointerEvents = 'none'); setTimeout(res, 1100); } else { tries++; b.classList.add('used'); Snd.sfx.bad(); $('fb').textContent = 'Not that one. Read the sentence again.'; } }); }));
   }
@@ -991,7 +995,7 @@ async function review(S) {
   reportDone();
   const words = ['mouthpiece', 'vibrate', 'airflow', 'pitch', 'harmonic series', 'valve', 'tighten', 'puff', 'beginner', 'participant'];
   const framed = window.parent !== window;
-  const fin = modal('<div class="kicker">Well played</div><h2>You can explain how a trumpet works!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + score + ' / ' + MAX + '</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need ' + PASS + ' points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + words.map(w => '<span class="chip" title="' + GL[w].vi + '">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button><button class="btn" id="redo">Retry review</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
+  const fin = modal('<div class="kicker">Well played</div><h2>'+SheetText.t('REV-res-1','You can explain how a trumpet works!')+'</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center"><b>Review score: ' + score + ' / ' + MAX + '</b><br>' + (passed ? '🏅 Stamp earned!' : 'You need ' + PASS + ' points for a stamp.') + '</p><div class="chips" style="justify-content:center">' + words.map(w => '<span class="chip" title="' + GL[w].vi + '">' + GL[w].w + ' · ' + GL[w].vi + '</span>').join('') + '</div><div class="row" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" id="again">↻ Watch again</button><button class="btn" id="redo">Retry review</button>' + (framed ? '<a class="btn" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { closeModal(); startScene(0); };
   $('redo').onclick = () => { closeModal(); startScene(SCENES.length); };
   if (framed) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score, maxScore: MAX, stamp: passed }, location.origin);
@@ -1045,5 +1049,7 @@ function boot() {
 boot();
 
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('SCI01');</script>
 </body>
 </html>

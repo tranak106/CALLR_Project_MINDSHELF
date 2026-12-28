@@ -114,7 +114,7 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
   <canvas id="c" role="img" aria-label="Cut-paper animation of Marie Curie in her old laboratory"></canvas>
   <div id="cap"><div id="capText"></div><div id="vi"></div></div>
   <div id="rev" role="region" aria-label="Word review"></div>
-  <div id="start"><h1>Marie Curie and the glowing tube</h1><p>Watch the story. Hover over the gold words. Choose the right equipment.</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button id="go" type="button">Play the story</button><a id="homeStart" href="/" target="_top" class="sec">← Back to library</a></div></div>
+  <div id="start"><h1>Marie Curie and the glowing tube</h1><p data-text-id="INTRO">Watch the story. Hover over the gold words. Choose the right equipment.</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"><button id="go" type="button">Play the story</button><a id="homeStart" href="/" target="_top" class="sec">← Back to library</a></div></div>
  </div>
  <div id="panel" role="group" aria-label="Choose the right answer"></div>
  <div id="tip" role="tooltip"></div>
@@ -134,7 +134,7 @@ html,body{margin:0;background:#10252f;color:#f6ead0;font-family:system-ui,-apple
 <p class="note">Demo scene. Pronunciations are UK style and should be checked against a dictionary before real use. Facts to verify with the Nobel Prize site and the Musee Curie. Hovering a gold word pauses the story.</p>
 <div id="sr" class="sr" aria-live="polite"></div>
 </main>
-<script>
+<script type="text/plain" id="lesson-code">
 (()=>{
 'use strict';
 const TAU=Math.PI*2,PI=Math.PI,$=id=>document.getElementById(id);
@@ -250,6 +250,7 @@ electrometer:['/ɪˌlekˈtrɒmɪtə(r)/','noun','điện kế: dụng cụ đo �
 radium:['/ˈreɪdiəm/','noun','rađi: nguyên tố phóng xạ phát ra ánh sáng xanh nhạt'],
 pot:['/pɒt/','noun','nồi: vật đựng sâu dùng để đun nóng chất lỏng'],
 discover:['/dɪˈskʌvə(r)/','verb','khám phá, tìm ra điều chưa ai biết']};
+SheetText.words(D,{0:'Pronunciation',1:'PartOfSpeech',2:'Vietnamese'});
 
 /* the story */
 const BEATS=[
@@ -291,6 +292,7 @@ const BEATS=[
  {t:'She won two Nobel Prizes, one in physics and one in chemistry.',v:'Bà giành hai giải Nobel, một về vật lý và một về hóa học.'},
  {t:'*Radium* can *glow* beautifully, but its *rays|ray* are dangerous.',v:'Rađi có thể phát sáng rất đẹp, nhưng tia của nó nguy hiểm.'},
  {t:'Today, scientists work with careful protection.',v:'Ngày nay, các nhà khoa học làm việc với sự bảo hộ cẩn thận.'}]}];
+BEATS.forEach((b,i)=>{const id='S'+(i+1)+'-';SheetText.each(b.sents,id,{t:'English',v:'Vietnamese'});if(b.opts){SheetText.each(b.opts,id+'choice-',{1:'English'});SheetText.each(b.opts,id+'reply-',{3:'English',4:'Vietnamese'});}});
 const OWN={electro:0,pot:1,rig:1,vial:2};
 const WD=.36;
 let beat=0,tb=0,phase='intro',playing=false,hold=false,sentIdx=-1,tl=[],words=[],clock=0,pop={},fired={},darkA=0,tipOn=false,fbTimer=0,vnOn=false,sndOn=false,solved=[false,false,false,false];
@@ -376,6 +378,7 @@ const HARD=[
  {s:'In the dark, the little tube began to ___ with a pale light.',a:['glow'],k:'glow',vi:'Trong bóng tối, ống nhỏ bắt đầu phát ra ánh sáng nhạt.'},
  {s:'Marie and Pierre ___ two new elements in 1898.',a:['discovered'],k:'discover',vi:'Marie và Pierre đã tìm ra hai nguyên tố mới vào năm 1898.'},
  {s:'An electrometer can ___ a very small electric current.',a:['measure'],k:'measure',vi:'Điện kế có thể đo một dòng điện rất nhỏ.'}];
+SheetText.sentences(HARD,'GAP-',"s");SheetText.each(HARD,'GAP-',{vi:'Vietnamese'});
 const BANK=['laboratory','ore','dissolve','filter','radioactive','glow','discovered','measure','element','equipment','acid','rays'];
 const shuf=(a,sd)=>{const r=rng(sd),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -406,17 +409,17 @@ function head(title,sub,score){
  const sc=h('span','sc',score||'');sc.id='rvsc';hd.append(sc);REV.append(hd);return sc;
 }
 function revMenu(){
- head('Review: remember the words','Pick a level. You can do both.');
+ head('Review: remember the words',SheetText.t('REV-act-1','Pick a level. You can do both.'));
  const w=h('div','rv-lv');
- const e=h('button');e.type='button';e.className='easy';e.append(h('span','lvtag','EASY'),document.createTextNode('Match the pictures'),h('small',null,'Join 5 pictures to their English words. Tap a picture, then tap a word.'));
- const d=h('button');d.type='button';d.className='hard';d.append(h('span','lvtag','HARD'),document.createTextNode('Fill the gaps'),h('small',null,'Type the missing word in 8 new sentences. A word bank can help you.'));
+ const e=h('button');e.type='button';e.className='easy';e.append(h('span','lvtag','EASY'),document.createTextNode('Match the pictures'),h('small',null,SheetText.t('REV-act-2','Join 5 pictures to their English words. Tap a picture, then tap a word.')));
+ const d=h('button');d.type='button';d.className='hard';d.append(h('span','lvtag','HARD'),document.createTextNode('Fill the gaps'),h('small',null,SheetText.t('REV-act-3','Type the missing word in 8 new sentences. A word bank can help you.')));
  e.onclick=revEasy;d.onclick=revHard;w.append(e,d);
  const bt=h('div','btns'),st=h('button','rv-b sec','Watch the story again');st.type='button';st.onclick=()=>go(0);
  bt.append(st,homeBtn('rv-b sec'));
  REV.append(w,bt);
 }
 function revEasy(){
- const sc=head('Easy: match the pictures','Tap a picture, then its word.','Matched 0/5');
+ const sc=head(SheetText.t('REV-act-4','Easy: match the pictures'),SheetText.t('REV-act-5','Tap a picture, then its word.'),'Matched 0/5');
  let miss=0,done=0,selP=null,selW=null;const wrongSet=new Set();
  const box=h('div','mt'),pr=h('div','mt-row'),wr=h('div','mt-row'),msg=h('div','mt-msg','');msg.setAttribute('aria-live','polite');
  const order=shuf(EASY.map((x,i)=>i),7);
@@ -449,7 +452,7 @@ function revEasy(){
  box.append(pr,wr,msg);REV.append(box);
 }
 function revHard(){
- const sc=head('Hard: fill the gaps','Type the missing word.','Question 1/8');
+ const sc=head(SheetText.t('REV-act-6','Hard: fill the gaps'),SheetText.t('REV-act-7','Type the missing word.'),'Question 1/8');
  let q=0,pts=0;const missed=[];
  const box=h('div','gf');REV.append(box);
  function ask(){
@@ -460,7 +463,7 @@ function revHard(){
   const bank=h('div','gf-bank');bank.setAttribute('aria-label','Word bank');
   const used=new Set(HARD.slice(0,q).map(x=>x.a[0]));
   shuf(BANK,11).forEach(w=>{const b=h('button',used.has(w)?'used':'',w);b.type='button';b.onclick=()=>{if(!inp.disabled){inp.value=w;inp.focus()}};bank.append(b)});
-  const act=h('div','gf-act'),chk=h('button','rv-b','Check'),msg=h('div','gf-msg','Use the word bank or type your own answer.');chk.type='button';msg.setAttribute('aria-live','polite');
+  const act=h('div','gf-act'),chk=h('button','rv-b','Check'),msg=h('div','gf-msg',SheetText.t('REV-act-8','Use the word bank or type your own answer.'));chk.type='button';msg.setAttribute('aria-live','polite');
   act.append(chk,msg);box.append(s,bank,act);
   let tries=0;
   function fin(p,txt,ok){
@@ -547,6 +550,7 @@ function camStep(dt){
 }
 /* paper strips sweep across between scenes */
 let tr=null;const TR=.8,TITLES=['Scene 1 · The cold shed','Scene 2 · The big pot','Scene 3 · The glowing tube','The end','Review · Remember the words'];
+SheetText.texts(TITLES,'TITLE-');
 const ZR=rng(41),ZIG=Array.from({length:10},()=>(ZR()-.5)*30);
 function go(i){if(tr)return;tr={st:'in',t:0,to:i};$('next').disabled=true;$('panel').classList.remove('show');$('capText').textContent='';$('vi').textContent='';whoosh()}
 function drawTrans(g){
@@ -689,5 +693,7 @@ if(phase==='intro'){render(g)}
 requestAnimationFrame(frame);
 })();
 </script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('SCI04');</script>
 </body>
 </html>

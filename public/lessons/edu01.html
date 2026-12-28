@@ -296,11 +296,11 @@ setInterval(()=>{if(Cap.held||document.hidden)return;const s=Cap.spans.find(x=>!
 
 /* ================= 3D ================= */
 const PARTS={
- neocortex:{name:'Neocortex',color:'#e8a9a0',info:'The wrinkled outer layer. Much of your long-term knowledge is stored across it.',vi:'Lớp ngoài nhiều nếp gấp. Phần lớn kiến thức dài hạn được lưu ở đây.'},
- motor:{name:'Motor cortex',color:'#4d7fce',info:'A strip across the top that sends the commands for movement, including your fingers.',vi:'Dải vỏ não ở đỉnh đầu, phát lệnh cho cử động, kể cả ngón tay.'},
- hippocampus:{name:'Hippocampus',color:'#e3a23f',info:'A curved structure deep on each side. It helps form new memories of facts and events.',vi:'Cấu trúc cong nằm sâu ở mỗi bên, giúp hình thành ký ức mới về sự kiện, kiến thức.'},
- basal:{name:'Basal ganglia',color:'#8b67bd',info:'Deep cell groups near the centre. With practice they help actions become automatic.',vi:'Các nhóm tế bào sâu gần trung tâm, giúp hành động dần trở nên tự động.'},
- cerebellum:{name:'Cerebellum',color:'#27a596',info:'The finely ridged part at the back. It corrects timing and accuracy while you practise a movement.',vi:'Phần nhiều rãnh mịn ở phía sau, chỉnh nhịp và độ chính xác khi luyện động tác.'}
+ neocortex:{name:SheetText.t('S3-pic-1','Neocortex'),color:'#e8a9a0',info:'The wrinkled outer layer. Much of your long-term knowledge is stored across it.',vi:'Lớp ngoài nhiều nếp gấp. Phần lớn kiến thức dài hạn được lưu ở đây.'},
+ motor:{name:SheetText.t('S3-pic-2','Motor cortex'),color:'#4d7fce',info:'A strip across the top that sends the commands for movement, including your fingers.',vi:'Dải vỏ não ở đỉnh đầu, phát lệnh cho cử động, kể cả ngón tay.'},
+ hippocampus:{name:SheetText.t('S3-pic-3','Hippocampus'),color:'#e3a23f',info:'A curved structure deep on each side. It helps form new memories of facts and events.',vi:'Cấu trúc cong nằm sâu ở mỗi bên, giúp hình thành ký ức mới về sự kiện, kiến thức.'},
+ basal:{name:SheetText.t('S3-pic-4','Basal ganglia'),color:'#8b67bd',info:'Deep cell groups near the centre. With practice they help actions become automatic.',vi:'Các nhóm tế bào sâu gần trung tâm, giúp hành động dần trở nên tự động.'},
+ cerebellum:{name:SheetText.t('S3-pic-5','Cerebellum'),color:'#27a596',info:'The finely ridged part at the back. It corrects timing and accuracy while you practise a movement.',vi:'Phần nhiều rãnh mịn ở phía sau, chỉnh nhịp và độ chính xác khi luyện động tác.'}
 };
 for(const k in PARTS)SheetText.over(PARTS[k],'PART-'+k,{info:'English',vi:'Vietnamese'});
 const S3={ok:false,view:'lab',yaw:0,pitch:.3,dist:12,zoom:1,target:[0,0,0],goal:null,labels:true,onPick:null,sel:null,hi:[],slice:0,clock:0};
@@ -417,11 +417,11 @@ function setView(name){
 function tagSpecs(){
   const out=[];
   if(S3.view==='lab'){
-    if(split){out.push([V(-2.3,1.3,-.6),'Group A · one day'],[V(2.3,1.3,-.6),'Group B · weekly']);}
-    else out.push([V(0,1.5,-1),'38 junior surgical residents']);
-    weeks.forEach((w,i)=>out.push([w.position.clone().add(V(0,.3,.3)),'Week '+(i+1),picked.has(i)]));
+    if(split){out.push([V(-2.3,1.3,-.6),SheetText.t('S1-pic-1','Group A · one day')],[V(2.3,1.3,-.6),SheetText.t('S1-pic-2','Group B · weekly')]);}
+    else out.push([V(0,1.5,-1),SheetText.t('S1-pic-3','38 junior surgical residents')]);
+    weeks.forEach((w,i)=>out.push([w.position.clone().add(V(0,.3,.3)),(SheetText.t('S1-pic-4','Week')+' ')+(i+1),picked.has(i)]));
   }else if(S3.view==='vessel'){
-    out.push([V(-2,2,0),'Group A · one day'],[V(-2,-.2,0),'Group B · weekly']);
+    out.push([V(-2,2,0),SheetText.t('S1-pic-1','Group A · one day')],[V(-2,-.2,0),SheetText.t('S1-pic-2','Group B · weekly')]);
   }else{
     const at={neocortex:V(1.1,1.35,1.3),motor:V(.7,1.93,.28),hippocampus:V(.85,-.5,.25),basal:V(.6,.45,.6),cerebellum:V(1.0,-1.25,-1.7)};
     Object.entries(at).forEach(([k,p])=>{
@@ -538,7 +538,7 @@ const STEPS=[
  vi:'Năm 2006, một nhóm nghiên cứu đặt câu hỏi: nếu hai người học luyện tập cùng số giờ, lịch luyện tập có còn quan trọng không?',
  run(){
   const info={'The researchers':SheetText.t("S1-5",'Carol-Anne Moulton and colleagues. Their report appeared in Annals of Surgery in 2006.'),'The learners':SheetText.t("S1-6",'38 junior surgical residents, doctors early in their training.'),'The skill':SheetText.t("S1-7",'Joining two very small blood vessels, so they had to stitch an artery-like tube without leaks.')};
-  const b=el(`<h3>Meet the study</h3><div class="chips">${Object.keys(info).map(k=>`<button class="chip">${k}</button>`).join('')}</div><div class="card" hidden></div>`);
+  const b=el(`<h3>${SheetText.t('S1-act-1','Meet the study')}</h3><div class="chips">${Object.keys(info).map(k=>`<button class="chip">${k}</button>`).join('')}</div><div class="card" hidden></div>`);
   b.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sfx.pop();b.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));const d=b.querySelector('.card');d.hidden=false;d.textContent=info[c.textContent];});
  }},
 {s:0,t:'Two groups',view:'lab',req:true,
@@ -556,7 +556,7 @@ const STEPS=[
  run(done){
   setSplit(true);
   const b=el(`<div class="card"><b>${SheetText.t("S1-2","Group A")}</b><div class="chips"><span class="chip sel">Day 1 · all 4 lessons</span></div></div><div class="card"><b>${SheetText.t("S1-3","Group B")}</b><div class="chips">${[0,1,2,3].map(i=>`<button class="chip" data-i="${i}">Week ${i+1}</button>`).join('')}</div><p class="fb" role="status"></p></div>`);
-  const chips=[...b.querySelectorAll('button')],paint=()=>{chips.forEach(c=>{const on=picked.has(+c.dataset.i);c.classList.toggle('sel',on);c.textContent=`Week ${+c.dataset.i+1}${on?' · 1 lesson':''}`;});const f=b.querySelector('.fb');if(picked.size===4){f.className='fb good';f.textContent='Same number of lessons, spread over four weeks.';done();}else f.textContent=`${picked.size} of 4 lessons placed`;};
+  const chips=[...b.querySelectorAll('button')],paint=()=>{chips.forEach(c=>{const on=picked.has(+c.dataset.i);c.classList.toggle('sel',on);c.textContent=`Week ${+c.dataset.i+1}${on?' · 1 lesson':''}`;});const f=b.querySelector('.fb');if(picked.size===4){f.className='fb good';f.textContent=SheetText.t('S1-res-1','Same number of lessons, spread over four weeks.');done();}else f.textContent=`${picked.size} of 4 lessons placed`;};
   const add=i=>{if(!picked.has(i)){picked.add(i);sfx.pop();paint();}};
   chips.forEach(c=>c.onclick=()=>add(+c.dataset.i));S3.onPick=h=>{if(h.week!==undefined)add(h.week);};paint();
  }},
@@ -593,7 +593,7 @@ const STEPS=[
  vi:'Để hiểu vì sao thời gian giúp ích, hãy nhìn vào bên trong não: vỏ não mới, hồi hải mã, vỏ não vận động, hạch nền và tiểu não.',
  hint:'Drag to turn the brain. Tap a part.',
  run(done){
-  const b=el(`<div class="chips keep">${Object.entries(PARTS).map(([k,p])=>`<button class="chip" data-k="${k}"><span class="dot" style="--c:${p.color}"></span>${p.name}</button>`).join('')}</div><div class="card" role="status">Pick a part to begin.</div>`);
+  const b=el(`<div class="chips keep">${Object.entries(PARTS).map(([k,p])=>`<button class="chip" data-k="${k}"><span class="dot" style="--c:${p.color}"></span>${p.name}</button>`).join('')}</div><div class="card" role="status">${SheetText.t('S3-act-1','Pick a part to begin.')}</div>`);
   const seen=new Set(),card=b.querySelector('.card');
   const open=k=>{const p=PARTS[k];if(!p)return;sfx.pop();compact(true);S3.sel=k;if(k==='hippocampus'||k==='basal')setSlice(85);else if(k!=='cerebellum')setSlice(0);seen.add(k);
     card.innerHTML=`<b>${p.name}</b><p>${p.info}</p>${showVi?`<p class="note" lang="vi">${p.vi}</p>`:''}<p class="note">${seen.size} of 5 explored</p>`;
@@ -613,7 +613,7 @@ const STEPS=[
     card.querySelectorAll('.opt').forEach((o,k)=>o.onclick=()=>{
       if(k!==items[i][1]){sfx.bad();o.classList.add('no');fb.className='fb bad';fb.textContent=k?'Can you put it into words? Then try again.':'Is it something your body does? Try again.';return;}
       sfx.good();S3.hi=route[k];setSlice(k?70:85);fb.className='fb good';
-      fb.textContent=k?'Skill: motor cortex, basal ganglia and cerebellum work together.':'Fact or event: the hippocampus first, then the neocortex over time.';
+      fb.textContent=k?SheetText.t('S3-res-1','Skill: motor cortex, basal ganglia and cerebellum work together.'):SheetText.t('S3-res-2','Fact or event: the hippocampus first, then the neocortex over time.');
       if(++i<items.length)show();else{card.innerHTML=`<b>${SheetText.t("S3-1","Two main routes")}</b><p>${SheetText.t("S3-2","Facts and events lean on the hippocampus and neocortex. Skills lean on the motor cortex, basal ganglia and cerebellum. Real tasks, like surgery, use both.")}</p>`;done();}
     });
   };show();
@@ -624,7 +624,7 @@ const STEPS=[
  run(done){
   setSlice(80);S3.hi=['hippocampus'];
   const b=el('<button class="btn main">Learn a new word: “artery”</button><p class="fb" role="status"></p>');
-  const go=()=>{netOn=true;setStrength(.1);b.querySelector('.fb').textContent='Thin yellow links appear: a new, weak pathway.';done();};
+  const go=()=>{netOn=true;setStrength(.1);b.querySelector('.fb').textContent=SheetText.t('S2-res-1','Thin yellow links appear: a new, weak pathway.');done();};
   b.querySelector('button').onclick=e=>{sfx.pop();e.target.disabled=true;go();};
  }},
 {s:3,t:'2. Rest and sleep',view:'brain',req:true,cp:true,
@@ -632,10 +632,10 @@ const STEPS=[
  vi:'Sau đó ký ức dần chuyển vào kho lưu trữ dài hạn ở vỏ não mới, nhất là giữa các buổi học và khi ngủ. Đó là quá trình củng cố.',
  run(done){
   setSlice(80);netOn=true;setStrength(.1);S3.hi=['hippocampus'];
-  const b=el('<div class="chips"><button class="chip sel">☀ Study</button><button class="chip">☾ Sleep</button></div><p class="fb" role="status">Switch to sleep and watch the signals.</p>'),[d,n]=b.querySelectorAll('button');
+  const b=el('<div class="chips"><button class="chip sel">☀ Study</button><button class="chip">☾ Sleep</button></div><p class="fb" role="status">'+SheetText.t('S2-act-1','Switch to sleep and watch the signals.')+'</p>'),[d,n]=b.querySelectorAll('button');
   const q=document.createElement('div');$('act').appendChild(q);let asked=false;
   const set=night=>{replay=night;$('stage').classList.toggle('night',night);d.classList.toggle('sel',!night);n.classList.toggle('sel',night);S3.hi=night?['hippocampus','neocortex']:['hippocampus'];
-    if(night){sfx.night();setStrength(.55);b.querySelector('.fb').textContent='The brain replays the day. Links to the neocortex grow stronger.';
+    if(night){sfx.night();setStrength(.55);b.querySelector('.fb').textContent=SheetText.t('S2-res-2','The brain replays the day. Links to the neocortex grow stronger.');
       if(!asked){asked=true;q.appendChild(checkpoint('CP1',done));}}};
   d.onclick=()=>set(false);n.onclick=()=>set(true);
  }},
@@ -659,7 +659,7 @@ const STEPS=[
  run(done){
   setSlice(70);netOn=true;setStrength(.6);
   const C={A:'#f29bb4',B:'#7fd3c3',C:'#f4c96b'},tiles=s=>[...s].map(c=>`<span class="tile" style="background:${C[c]}">${c}</span>`).join('');
-  const b=el(`<div class="tiles">${tiles('AAABBBCCC')}</div><button class="btn">Mix the deck</button><h3>Choose 3 review days</h3><div class="days">${Array.from({length:14},(_,i)=>`<button aria-pressed="false">${i+1}</button>`).join('')}</div><svg class="curve" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="Illustration of memory over two weeks"><path fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><p class="fb" role="status">Pick days that are spread apart.</p>`);
+  const b=el(`<div class="tiles">${tiles('AAABBBCCC')}</div><button class="btn">Mix the deck</button><h3>${SheetText.t('S4-act-1','Choose 3 review days')}</h3><div class="days">${Array.from({length:14},(_,i)=>`<button aria-pressed="false">${i+1}</button>`).join('')}</div><svg class="curve" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="${SheetText.attr(SheetText.t('S4-desc-1','Illustration of memory over two weeks'))}"><path fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg><p class="fb" role="status">${SheetText.t('S4-act-2','Pick days that are spread apart.')}</p>`);
   let mixed=false,spread=false;const sel=new Set(),check=()=>{if(mixed&&spread)done();};
   b.querySelector('.btn').onclick=e=>{sfx.pop();compact(true);mixed=true;b.querySelector('.tiles').innerHTML=tiles('ABCABCABC');e.target.disabled=true;check();};
   const draw=()=>{let m=1,rate=.42,d='M0 8';for(let x=1;x<=14;x++){m*=1-rate;if(sel.has(x)){const gain=m<.75;d+=` L${x*300/14} ${80-m*72}`;m=1;rate*=gain?.55:.9;}d+=` L${x*300/14} ${80-m*72}`;}b.querySelector('path').setAttribute('d',d);};
@@ -668,7 +668,7 @@ const STEPS=[
     c.classList.toggle('sel',sel.has(day));c.setAttribute('aria-pressed',sel.has(day));draw();
     const a=[...sel].sort((x,y)=>x-y),fb=b.querySelector('.fb');spread=a.length===3&&a[1]-a[0]>=2&&a[2]-a[1]>=2;
     fb.className='fb'+(a.length===3?(spread?' good':' bad'):'');
-    fb.textContent=a.length<3?`${a.length} of 3 days chosen`:spread?'Well spaced. You get a chance to forget a little, then rebuild.':'Too close together. That is still cramming.';
+    fb.textContent=a.length<3?`${a.length} of 3 days chosen`:spread?SheetText.t('S4-res-1','Well spaced. You get a chance to forget a little, then rebuild.'):SheetText.t('S4-res-2','Too close together. That is still cramming.');
     if(spread)setStrength(1);check();
   });draw();
  }}
@@ -700,8 +700,8 @@ function startReview(){
 function findQ(){
   $('act').innerHTML='';rev.tries=0;const k=rev.find[rev.i];
   if(!S3.ok){rev.i=5;rev.r1=5;gapQ(0);return;}
-  const g=GL[PARTS[k].name.toLowerCase()];
-  const b=el(`<h3>Round 1 · ${rev.i+1} of 5</h3><div class="card"><p>Tap this part in the 3D brain:</p><b>${PARTS[k].name}</b><p class="note">${g[1]} · ${g[2]}</p></div><div class="chips">${['1','2','3','4','5'].map(n=>`<button class="chip">Highlight ${n}</button>`).join('')}</div><p class="note">The numbered buttons are a keyboard way to choose: highlight a part, then confirm.</p><button class="btn" hidden>This is it</button><p class="fb" role="status"></p>`);
+  const g=GL[{motor:'motor cortex',basal:'basal ganglia'}[k]||k];
+  const b=el(`<h3>Round 1 · ${rev.i+1} of 5</h3><div class="card"><p>${SheetText.t('REV-act-1','Tap this part in the 3D brain:')}</p><b>${PARTS[k].name}</b><p class="note">${g[1]} · ${g[2]}</p></div><div class="chips">${['1','2','3','4','5'].map(n=>`<button class="chip">Highlight ${n}</button>`).join('')}</div><p class="note">${SheetText.t('REV-act-2','The numbered buttons are a keyboard way to choose: highlight a part, then confirm.')}</p><button class="btn" hidden>This is it</button><p class="fb" role="status"></p>`);
   speak(PARTS[k].name,.85);
   const fb=b.querySelector('.fb'),ok=b.querySelector('button.btn');let kb=null;
   const answer=p=>{

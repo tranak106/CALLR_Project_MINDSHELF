@@ -264,7 +264,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.term');if(b){sh
 $('words').innerHTML=Object.values(WORDS).map(([a,b,c,d])=>`<div><b>${a}</b> <span style="color:var(--sky)">${b}</span><br>${c}<br><span style="color:var(--sky)">${d}</span></div>`).join('');
 
 /* ================= HUD ================= */
-function odo(big,sub){$('odoBig').textContent=big;$('odoSub').textContent=sub||'years ago';}
+function odo(big,sub){$('odoBig').textContent=big;$('odoSub').textContent=sub||SheetText.t('S1-pic-1','years ago');}
 
 /* ================= art (all drawn here) ================= */
 const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,R=(x,y,w,h,f,rx=0,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${e}/>`;
@@ -306,7 +306,7 @@ function discover(root,items,done,onPick){
 }
 
 /* ================= stops ================= */
-const viz=(vb,label,inner,attr='')=>`<svg class="viz" viewBox="0 0 ${vb}" role="img" aria-label="${label}" ${attr}>${inner}</svg>`;
+const viz=(vb,label,inner,attr='')=>`<svg class="viz" viewBox="0 0 ${vb}" role="img" aria-label="${SheetText.attr(label)}" ${attr}>${inner}</svg>`;
 const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" fill="${o.c||'#eef1f8'}" font-size="${o.s||13}" font-weight="${o.w||600}" text-anchor="${o.a||'middle'}">${t}</text>`;
 /* a story page: drawing on one side, words on the other */
 const page=(art,kick,title,mood,line,en,vi,extra='')=>`<div class="art">${art}</div><div class="txt"><div class="kick">${kick}</div><h2 tabindex="-1">${title}</h2>${say(mood,line)}<p>${en}</p><p class="vi" lang="vi">${vi}</p>${extra}</div>`;
@@ -347,14 +347,14 @@ const CPS={
 const STARS=Array.from({length:18},(_,i)=>C((i*97+31)%400,(i*53+17)%250,i%3?1.2:2,'#dbe6ff','class="twinkle" opacity=".7"')).join('');
 const STOPS=[
 /* ---- Scene 1 ---- */
-{scene:1,odo:['4.5 billion','years ago'],
- html:`<div class="art">${viz('400 260','A baby Earth, glowing hot, with rocks falling around it and the Sun nearby',STARS+C(352,44,30,'#ffcf5a')+C(352,44,44,'none','stroke="#ffcf5a" stroke-width="2" opacity=".35"')+at('asteroid',62,60,70)+at('asteroid',325,200,48)+`<svg x="110" y="45" width="180" height="180">${terra('baby')}</svg>`+R(182,22,36,8,'#ff9ec4',3)+R(197,30,6,18,'#eef1f8')+P('M200 4q8 10 0 17q-8-7 0-17z','#ffcf5a','class="twinkle"')+txt(200,250,'Terra, day one',{c:'#ffcf5a'}))}</div>
+{scene:1,odo:[SheetText.t('S1-pic-2','4.5 billion'),SheetText.t('S1-pic-1','years ago')],
+ html:`<div class="art">${viz('400 260',SheetText.t('S1-desc-1','A baby Earth, glowing hot, with rocks falling around it and the Sun nearby'),STARS+C(352,44,30,'#ffcf5a')+C(352,44,44,'none','stroke="#ffcf5a" stroke-width="2" opacity=".35"')+at('asteroid',62,60,70)+at('asteroid',325,200,48)+`<svg x="110" y="45" width="180" height="180">${terra('baby')}</svg>`+R(182,22,36,8,'#ff9ec4',3)+R(197,30,6,18,'#eef1f8')+P('M200 4q8 10 0 17q-8-7 0-17z','#ffcf5a','class="twinkle"')+txt(200,250,SheetText.t('S1-pic-3','Terra, day one'),{c:'#ffcf5a'}))}</div>
  <div class="txt"><div class="kick">${SheetText.t("S1-1","SCI03 · Science")}</div><h1 tabindex="-1">${SheetText.t("S1-2","How old is <em>old</em>?")}</h1>${say('baby',SheetText.t("S1-4",'Hi, I’m Terra. I was born as a ball of fire. Can you guess how long ago?'))}
  <p>${SheetText.t("S1-3","What if Earth is 4.5 billion years old? Travel sideways through three pictures that make that number feel real.")}</p>
  <p class="vi" lang="vi">${SheetText.vi("S1-3","Nếu Trái Đất 4,5 tỉ năm tuổi thì sao? Đi ngang qua ba hình ảnh giúp con số ấy dễ hình dung.")}</p></div>`},
 
-{scene:1,odo:['4.5 billion','years ago'],
- html:page(`${viz('400 230','A geologist looks through a magnifying glass at a rock full of atoms',
+{scene:1,odo:[SheetText.t('S1-pic-2','4.5 billion'),SheetText.t('S1-pic-1','years ago')],
+ html:page(`${viz('400 230',SheetText.t('S1-desc-2','A geologist looks through a magnifying glass at a rock full of atoms'),
    P('M14 190L30 70 92 22 214 12 282 52 300 150 262 200 90 212z','#3b3252')+P('M30 70l62 30 122-20 68-28M92 100l-2 112M214 80l48 120','none',L('#544872',2))+'<g data-atoms></g>'+
    C(356,82,20,'#f2c58a')+P('M334 76q4-30 44 0z','#c99a4a')+C(349,82,2.5,'#1b1030')+P('M340 210l4-84q14-22 30 0l8 84z','#3f8f7a')+P('M346 132l-26 8','none',L('#f2c58a',9))+C(302,132,21,'rgba(159,211,255,.22)','stroke="#eef1f8" stroke-width="5"')+P('M316 147l12 12','none',L('#eef1f8',7)))}
    <div class="run"><button type="button" class="chip" data-play>❚❚ Pause</button><input type="range" min="0" max="3" step="0.01" value="0" aria-label="Half-lives passed"></div>`,
@@ -370,7 +370,7 @@ const STOPS=[
   const draw=()=>{const n=Math.round(64*Math.pow(.5,t));
     atoms.forEach((a,i)=>{const on=rank[i]<n;a.setAttribute('fill',on?'#ffcf5a':'#5b86d6');a.setAttribute('r',on?8:6.5);if(!on&&rank[i]<last)a.classList.add('pop');if(on)a.classList.remove('pop');});
     last=n;r.value=t;const h=Math.floor(t+1e-6);
-    card.innerHTML=`<b>${h} half-${h===1?'life':'lives'}</b><s>${n} yellow parent atoms · ${64-n} blue daughter atoms</s>Each half-life, half of the yellow ones change.`;
+    card.innerHTML=`<b>${h} half-${h===1?'life':'lives'}</b><s>${n} ${SheetText.t('S1-res-0','yellow parent atoms')} · ${64-n} ${SheetText.t('S1-res-1','blue daughter atoms')}</s>${SheetText.t('S1-res-2','Each half-life, half of the yellow ones change.')}`;
     if(t>=2)done();};
   const stop=()=>{clearInterval(timer);timer=null;play.textContent=t>=3?'↻ Replay':'▶ Run';};
   const start=()=>{if(timer)return;if(t>=3){t=0;last=64;}play.textContent='❚❚ Pause';hold=8;
@@ -383,25 +383,25 @@ const STOPS=[
   draw();self.enter=()=>{if(!timer&&t===0)start();};
  }},
 
-{scene:1,gate:['CP1'],odo:['January 1','4.5 billion years ago'],
- html:page('<div class="cal" data-cal></div><div class="card" data-card role="status">Tap the three glowing months.</div>',
+{scene:1,gate:['CP1'],odo:['January 1',SheetText.t('S1-pic-4','4.5 billion years ago')],
+ html:page('<div class="cal" data-cal></div><div class="card" data-card role="status">'+SheetText.t('S1-act-1','Tap the three glowing months.')+'</div>',
   SheetText.t("S1-9",'Scene 1 · Picture 1: one calendar year'),SheetText.t("S1-10",'Shrinking Billions into One Year'),'calm',SheetText.t("S1-11",'Squeeze my whole life into one year. Where are you? Keep looking…'),
   words(SheetText.t("S1-12","Because billions are hard to picture, imagine Earth’s entire story {squeezed|squeeze} into one calendar year. Earth forms on January 1. {Single-celled|single} bacteria appear by March 3—and {remarkably|remarkably}, life stays single-celled all spring, summer, and autumn until November 11.")),
   SheetText.vi("S1-12",'Hãy nén toàn bộ lịch sử Trái Đất vào một năm: Trái Đất ra đời ngày 1/1, vi khuẩn đơn bào xuất hiện trước ngày 3/3, và sự sống vẫn chỉ đơn bào suốt cho đến ngày 11/11.')),
  mount(root,done){
   const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const art=['volcano','sea','microbe','microbe','microbe','microbe','microbe','microbe','microbe','microbe','trilobite','dino'];
-  const key={0:[SheetText.t("S1-13",'Earth forms'),SheetText.t("S1-14",'January 1'),SheetText.t("S1-15",'Molten rock gathers into a planet.'),['January 1','4.5 billion years ago']],
-    2:[SheetText.t("S1-16",'First bacteria'),SheetText.t("S1-17",'By March 3'),SheetText.t("S1-18",'Tiny single cells appear in the sea.'),['March 3','about 3.8 billion years ago']],
-    10:[SheetText.t("S1-19",'Still one cell each'),SheetText.t("S1-20",'Until November 11'),SheetText.t("S1-21",'Spring, summer and autumn pass with microbes only.'),['November 11','about 600 million years ago']]};
+  const key={0:[SheetText.t("S1-13",'Earth forms'),SheetText.t("S1-14",'January 1'),SheetText.t("S1-15",'Molten rock gathers into a planet.'),['January 1',SheetText.t('S1-pic-4','4.5 billion years ago')]],
+    2:[SheetText.t("S1-16",'First bacteria'),SheetText.t("S1-17",'By March 3'),SheetText.t("S1-18",'Tiny single cells appear in the sea.'),[SheetText.t('S1-res-3','March 3'),SheetText.t('S1-res-4','about 3.8 billion years ago')]],
+    10:[SheetText.t("S1-19",'Still one cell each'),SheetText.t("S1-20",'Until November 11'),SheetText.t("S1-21",'Spring, summer and autumn pass with microbes only.'),[SheetText.t('S1-res-5','November 11'),SheetText.t('S1-res-6','about 600 million years ago')]]};
   const cal=root.querySelector('[data-cal]'),card=root.querySelector('[data-card]'),seen=new Set();
   M.forEach((m,i)=>{const k=key[i],b=el(`<button type="button" class="month${k?' key':''}" ${k?'':'tabindex="-1" aria-disabled="true"'}>${ic(art[i])}<span>${m}</span></button>`);
     if(k)b.onclick=()=>{seen.add(i);b.classList.add('seen');card.innerHTML=`<b>${k[0]}</b><s>${k[1]}</s>${k[2]}`;odo(k[3][0],k[3][1]);sfx.tap();if(seen.size===3)done();};
     cal.appendChild(b);});
  }},
 /* ---- Scene 2 ---- */
-{scene:2,odo:['November 15','zoom in on the last 46 days'],
- html:page(`${viz('400 230','Sea creatures in mid-November, a dinosaur on December 10 and an asteroid on December 24','<g data-tl></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap the three events.</div>`,
+{scene:2,odo:[SheetText.t('S2-pic-2','November 15'),SheetText.t('S2-pic-3','zoom in on the last 46 days')],
+ html:page(`${viz('400 230',SheetText.t('S2-desc-1','Sea creatures in mid-November, a dinosaur on December 10 and an asteroid on December 24'),'<g data-tl></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">${SheetText.t('S2-act-1','Tap the three events.')}</div>`,
   SheetText.t("S2-1",'Scene 2 · Zoom in ×8'),SheetText.t("S2-2",'Late Arrivals on the Calendar'),'wow',SheetText.t("S2-3",'Finally, crowds! And a few very big visitors…'),
   words(SheetText.t("S2-4","Complex {multicellular life|multi} finally {bursts forth|burst} in mid-November during the {Cambrian Explosion|cambrian}. Dinosaurs do not arrive until December 10, only to be {wiped out|wipe} by an {asteroid|asteroid} two weeks later.")),
   SheetText.vi("S2-4",'Sự sống đa bào phức tạp bùng nổ vào giữa tháng 11 (kỷ Cambri). Khủng long đến ngày 10/12 mới xuất hiện, rồi bị tiểu hành tinh xóa sổ hai tuần sau.')),
@@ -411,33 +411,33 @@ const STOPS=[
     g.innerHTML=P('M0 150q50-14 100 0t100 0t100 0t100 0v80H0z','#123255')+P('M20 182h360','none',L('rgba(220,232,255,.45)',4))+
      `<g opacity="${a?1:.25}">${at('trilobite',48,116,66)}${at('microbe',96,146,30)}${at('trilobite',104,96,34)}</g>`+
      `<g opacity="${b?(c?.3:1):.25}">${at('dino',232,108,100)}</g><g opacity="${c?1:.25}">${at('asteroid',325,c?98:44,74)}</g>`+
-     [[52,'Mid-November','#9fd3ff'],[232,'December 10','#6ee7a8'],[318,'Dec 24','#ff8f9c']].map(([x,t,f])=>C(x,182,8,f)+txt(x,210,t)).join('')+C(384,182,6,'#ffcf5a')+txt(398,210,'Dec 31',{a:'end',c:'#ffcf5a'});};
+     [[52,'Mid-November','#9fd3ff'],[232,'December 10','#6ee7a8'],[318,SheetText.t('S2-pic-4','Dec 24'),'#ff8f9c']].map(([x,t,f])=>C(x,182,8,f)+txt(x,210,t)).join('')+C(384,182,6,'#ffcf5a')+txt(398,210,SheetText.t('S2-pic-5','Dec 31'),{a:'end',c:'#ffcf5a'});};
   draw();
   discover(root,[
-   {chip:'Cambrian',title:SheetText.t("S2-5",'Cambrian Explosion'),when:SheetText.t("S2-6",'Mid-November'),text:SheetText.t("S2-7",'The sea fills with complex animals.'),odo:['mid-November','about 540 million years ago']},
-   {chip:'Dinosaurs',title:SheetText.t("S2-8",'Dinosaurs arrive'),when:SheetText.t("S2-9",'December 10'),text:SheetText.t("S2-10",'Only three weeks of the year are left.'),odo:['December 10','the age of dinosaurs']},
-   {chip:'Asteroid',title:SheetText.t("S2-11",'Asteroid impact'),when:SheetText.t("S2-12",'About two weeks later'),text:SheetText.t("S2-13",'Boom. The dinosaurs vanish.'),odo:['December 24','about two weeks after Dec 10']}],done,i=>{seen.add(i);draw();if(i===2)tone(90,.5,0,.09);});
+   {chip:'Cambrian',title:SheetText.t("S2-5",'Cambrian Explosion'),when:SheetText.t("S2-6",'Mid-November'),text:SheetText.t("S2-7",'The sea fills with complex animals.'),odo:['mid-November',SheetText.t('S2-pic-6','about 540 million years ago')]},
+   {chip:'Dinosaurs',title:SheetText.t("S2-8",'Dinosaurs arrive'),when:SheetText.t("S2-9",'December 10'),text:SheetText.t("S2-10",'Only three weeks of the year are left.'),odo:['December 10',SheetText.t('S2-pic-7','the age of dinosaurs')]},
+   {chip:SheetText.t('S2-pic-8','Asteroid'),title:SheetText.t("S2-11",'Asteroid impact'),when:SheetText.t("S2-12",'About two weeks later'),text:SheetText.t("S2-13",'Boom. The dinosaurs vanish.'),odo:[SheetText.t('S2-pic-9','December 24'),'about two weeks after Dec 10']}],done,i=>{seen.add(i);draw();if(i===2)tone(90,.5,0,.09);});
  }},
-{scene:2,gate:['CP2'],odo:['23:59:45','December 31'],
+{scene:2,gate:['CP2'],odo:['23:59:45',SheetText.t('S2-pic-1','December 31')],
  html:`<div class="count"><div class="head"><div class="kick">${SheetText.t("S2-14","Scene 2 · New Year’s Eve")}</div><h2 tabindex="-1">${SheetText.t("S2-15","The last seconds")}</h2>
    <p>${SheetText.t("S2-16","On December 31, the entire Roman Empire rises and falls in under four seconds, and Columbus sets sail three seconds before midnight.")}</p>
    <p class="vi" lang="vi">${SheetText.vi("S2-16","Ngày 31/12, cả đế chế La Mã hưng thịnh rồi sụp đổ trong chưa đến 4 giây, còn Columbus giương buồm 3 giây trước nửa đêm.")}</p></div>
-  <div class="side">${say('wow',SheetText.t("S2-17",'Don’t blink. Here come your people!'))}<div class="clock" data-clock>23:59:45</div><button type="button" class="go" data-run>▶ Start the countdown</button><small>Real time. One second ≈ 144 years.</small></div>
+  <div class="side">${say('wow',SheetText.t("S2-17",'Don’t blink. Here come your people!'))}<div class="clock" data-clock>23:59:45</div><button type="button" class="go" data-run>▶ Start the countdown</button><small>${SheetText.t('S2-pic-11','Real time. One second ≈ 144 years.')}</small></div>
   <div class="board" data-board></div></div>`,
  mount(root,done){
-  const EV=[[46,'rise',SheetText.t("S2-18",'The Roman Empire rises'),'23:59:46','27 BCE'],[49,'fall',SheetText.t("S2-19",'The Roman Empire falls'),'23:59:49','476 CE'],[57,'ship',SheetText.t("S2-20",'Columbus sets sail'),'23:59:57','1492'],[60,'today',SheetText.t("S2-21",'Midnight: today'),'00:00:00','you are here']];
+  const EV=[[46,'rise',SheetText.t("S2-18",'The Roman Empire rises'),'23:59:46',SheetText.t('S2-pic-10','27 BCE')],[49,'fall',SheetText.t("S2-19",'The Roman Empire falls'),'23:59:49','476 CE'],[57,'ship',SheetText.t("S2-20",'Columbus sets sail'),'23:59:57','1492'],[60,'today',SheetText.t("S2-21",'Midnight: today'),'00:00:00','you are here']];
   const clk=root.querySelector('[data-clock]'),b=root.querySelector('[data-run]'),board=root.querySelector('[data-board]');let timer=null;
   const reset=()=>{board.innerHTML=EV.map(([,k,t])=>`<div class="ev">${ic(k,56)}<div><b>${t}</b><s>waiting…</s></div></div>`).join('');};reset();
   b.onclick=()=>{clearInterval(timer);reset();b.disabled=true;const t0=Date.now();let prev=44;
    const step=()=>{const s=Math.min(60,45+Math.floor((Date.now()-t0)/1000));if(s===prev)return;prev=s;
-    clk.textContent=s<60?'23:59:'+s:'00:00:00';odo(clk.textContent,'December 31');
+    clk.textContent=s<60?'23:59:'+s:'00:00:00';odo(clk.textContent,SheetText.t('S2-pic-1','December 31'));
     EV.forEach(([when,,,time,year],i)=>{const n=board.children[i];if(s>=when&&!n.classList.contains('on')){n.classList.add('on');n.querySelector('s').textContent=`${time} · ${year}`;tone(880,.18);}});
     if(s<60)tone(520,.04);else{clearInterval(timer);sfx.bell();b.disabled=false;b.textContent='↻ Play again';done();}};
    step();timer=setInterval(step,100);};
  }},
 /* ---- Scene 3 ---- */
-{scene:3,odo:['Mile 0','1 page = 1 year'],
- html:page(`${viz('400 300','A stack of pages growing from the ground toward the space station','<g data-book></g>')}<div class="run"><input type="range" min="0" max="145" value="0" aria-label="Climb the book, in miles"></div><p class="fb" data-fb role="status"></p>`,
+{scene:3,odo:[SheetText.t('S3-pic-2','Mile 0'),SheetText.t('S3-pic-1','1 page = 1 year')],
+ html:page(`${viz('400 300',SheetText.t('S3-desc-1','A stack of pages growing from the ground toward the space station'),'<g data-book></g>')}<div class="run"><input type="range" min="0" max="145" value="0" aria-label="Climb the book, in miles"></div><p class="fb" data-fb role="status"></p>`,
   SheetText.t("S3-1",'Scene 3 · Picture 2: one enormous book'),SheetText.t("S3-2",'A Book Stretching Toward Space'),'calm',SheetText.t("S3-3",'Write one page for each of my birthdays. Now drag the stack up!'),
   words(SheetText.t("S3-4","Try printing Earth’s history at one page per year: your book would stand 145 miles thick—more than halfway to the International Space Station. The 3.2-million-year-old {Hominid fossil|hominid} named Lucy appears near mile 144, while modern history {occupies|occupy} less than the final half-inch.")),
   SheetText.vi("S3-4",'In lịch sử Trái Đất, mỗi năm một trang: cuốn sách dày 145 dặm, hơn nửa đường tới Trạm Vũ trụ Quốc tế. Hóa thạch Lucy (3,2 triệu năm) nằm gần dặm 144; lịch sử hiện đại chiếm chưa đến nửa inch cuối.')),
@@ -446,18 +446,18 @@ const STOPS=[
   const Y=m=>278-m;
   const draw=()=>{const m=+r.value;
    let pages='';for(let k=0;k<m;k+=4)pages+=R(150+(k%12===0?-3:k%8===0?3:0),Y(k+3.2),100,3.2,k%12===0?'#ffcf5a':'#f4ead2',1);
-   g.innerHTML=STARS+R(0,278,400,22,'#1d4a3a')+P('M20 278L52 240l12 12 14-20 36 46z','#5c6f8f')+txt(70,295,'Mount Everest: 5.5 miles',{s:11,c:'#cfe0ff'})+
+   g.innerHTML=STARS+R(0,278,400,22,'#1d4a3a')+P('M20 278L52 240l12 12 14-20 36 46z','#5c6f8f')+txt(70,295,SheetText.t('S3-pic-3','Mount Everest: 5.5 miles'),{s:11,c:'#cfe0ff'})+
     [[70,170],[355,225]].map(([x,y])=>`<g opacity=".5">${C(x,y,14,'#dfe9ff')}${C(x+16,y+4,11,'#dfe9ff')}${C(x-15,y+5,10,'#dfe9ff')}</g>`).join('')+
-    R(286,24,44,8,'#9fd3ff')+R(268,18,14,20,'#6fb6ff')+R(334,18,14,20,'#6fb6ff')+txt(308,54,'ISS ~250 miles',{c:'#9fd3ff'})+pages+
-    P(`M140 ${Y(145)}h120`,'none','stroke="#ff8f9c" stroke-width="2" stroke-dasharray="4 4"')+txt(134,Y(145)+4,'145 miles',{a:'end',c:'#ff8f9c'})+
-    `<g transform="translate(286 ${Y(144)})" opacity="${m>=140?1:.25}">${P('M-24 0H-4','none',L('#ffcf5a',2))}${C(9,-8,7,'#b98a63')}${P('M9 0l-2 14 -6 12M7 14l8 12M8 4l-9 8M9 4l10 7','none',L('#b98a63',4))}${txt(30,4,'Lucy',{a:'start',c:'#ffcf5a'})}${txt(30,18,'mile 144',{a:'start',s:11})}</g>`;
-   fb.textContent=m<145?`Mile ${m} of 145. Drag to the top.`:'Today is the very top. Your history is thinner than half an inch.';
-   odo('Mile '+m,'1 page = 1 year');};
+    R(286,24,44,8,'#9fd3ff')+R(268,18,14,20,'#6fb6ff')+R(334,18,14,20,'#6fb6ff')+txt(308,54,SheetText.t('S3-pic-4','ISS ~250 miles'),{c:'#9fd3ff'})+pages+
+    P(`M140 ${Y(145)}h120`,'none','stroke="#ff8f9c" stroke-width="2" stroke-dasharray="4 4"')+txt(134,Y(145)+4,SheetText.t('S3-pic-5','145 miles'),{a:'end',c:'#ff8f9c'})+
+    `<g transform="translate(286 ${Y(144)})" opacity="${m>=140?1:.25}">${P('M-24 0H-4','none',L('#ffcf5a',2))}${C(9,-8,7,'#b98a63')}${P('M9 0l-2 14 -6 12M7 14l8 12M8 4l-9 8M9 4l10 7','none',L('#b98a63',4))}${txt(30,4,SheetText.t('S3-pic-6','Lucy'),{a:'start',c:'#ffcf5a'})}${txt(30,18,SheetText.t('S3-pic-7','mile 144'),{a:'start',s:11})}</g>`;
+   fb.textContent=m<145?`Mile ${m} of 145. Drag to the top.`:SheetText.t('S3-res-1','Today is the very top. Your history is thinner than half an inch.');
+   odo('Mile '+m,SheetText.t('S3-pic-1','1 page = 1 year'));};
   r.oninput=()=>{draw();tone(260+ +r.value*3,.05);if(+r.value>=145)done();};draw();
  }},
 /* ---- Scene 4 ---- */
-{scene:4,gate:['CP3','CP4'],odo:['Your birth','Earth forms'],
- html:page(`${viz('400 240','A path from a baby to a high school, with a bell about to ring','<g data-life></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">Tap every moment on the way to the bell.</div>`,
+{scene:4,gate:['CP3','CP4'],odo:[SheetText.t('S4-pic-6','Your birth'),'Earth forms'],
+ html:page(`${viz('400 240',SheetText.t('S4-desc-1','A path from a baby to a high school, with a bell about to ring'),'<g data-life></g>')}<div class="chips" data-chips></div><div class="card" data-card role="status">${SheetText.t('S4-act-1','Tap every moment on the way to the bell.')}</div>`,
   SheetText.t("S4-1",'Scene 4 · Picture 3: your own life'),SheetText.t("S4-2",'Your First Day of High School'),'calm',SheetText.t("S4-3",'Now pretend I’m you. My birthday is your birthday.'),
   words(SheetText.t("S4-4","Now {scale|scale} Earth’s age to your own life, from birth until the opening bell on your first day of high school. {Multicellular organisms|multi} {evolve|evolve} in seventh grade; dinosaurs appear and {vanish|vanish} in eighth grade. The last ice age ends sixteen minutes before class, and you are born just 1.3 seconds before the school bell rings.")),
   SheetText.vi("S4-4",'Co tuổi Trái Đất bằng đời bạn, từ lúc sinh đến tiếng chuông ngày đầu cấp 3: sinh vật đa bào tiến hóa khi bạn học lớp 7; khủng long đến rồi biến mất trong lớp 8; kỷ băng hà cuối kết thúc 16 phút trước giờ học; còn “bạn” ra đời 1,3 giây trước tiếng chuông.')),
@@ -467,19 +467,19 @@ const STOPS=[
   const draw=()=>{const x=cur<0?36:X[cur];
     g.innerHTML=P('M0 200h400v40H0z','#2a2140')+at('school',350,150,104)+P('M20 208H388','none','stroke="#eef1f8" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"')+
      P(`M340 40q0-22 18-22t18 22l8 12h-52z`,'#ffcf5a',cur===4?'class="ring"':'')+C(358,58,6,'#ffcf5a')+
-     at('earth',X[0],60,34)+at('microbe',X[1],60,38)+at('dino',X[2],58,48)+txt(X[0],96,'birth')+txt(X[1],96,'grade 7')+txt(X[2],96,'grade 8')+txt(268,96,'16 min')+at('sea',268,60,34)+
-     kid(x,194,cur<0?.7:.7+cur*.12)+txt(x,228,cur<0?'start':['birth','grade 7','grade 8','−16 minutes','−1.3 seconds'][cur],{c:'#ffcf5a'});};
+     at('earth',X[0],60,34)+at('microbe',X[1],60,38)+at('dino',X[2],58,48)+txt(X[0],96,SheetText.t('S4-pic-1','birth'))+txt(X[1],96,SheetText.t('S4-pic-7','grade 7'))+txt(X[2],96,SheetText.t('S4-pic-5','grade 8'))+txt(268,96,SheetText.t('S4-pic-8','16 min'))+at('sea',268,60,34)+
+     kid(x,194,cur<0?.7:.7+cur*.12)+txt(x,228,cur<0?SheetText.t('S4-pic-4','start'):[SheetText.t('S4-pic-1','birth'),SheetText.t('S4-pic-7','grade 7'),SheetText.t('S4-pic-5','grade 8'),SheetText.t('S4-pic-2','−16 minutes'),SheetText.t('S4-pic-3','−1.3 seconds')][cur],{c:'#ffcf5a'});};
   draw();
   discover(root,[
-   {chip:'Birth',title:SheetText.t("S4-5",'Earth forms'),when:SheetText.t("S4-6",'your birth'),text:SheetText.t("S4-7",'Your timeline starts here.'),odo:['Your birth','4.5 billion years ago']},
-   {chip:'Grade 7',title:SheetText.t("S4-8",'Many-celled life'),when:SheetText.t("S4-9",'seventh grade'),text:SheetText.t("S4-10",'Organisms with many cells evolve.'),odo:['Grade 7','about 600 million years ago']},
+   {chip:'Birth',title:SheetText.t("S4-5",'Earth forms'),when:SheetText.t("S4-6",'your birth'),text:SheetText.t("S4-7",'Your timeline starts here.'),odo:[SheetText.t('S4-pic-6','Your birth'),SheetText.t('S1-pic-4','4.5 billion years ago')]},
+   {chip:'Grade 7',title:SheetText.t("S4-8",'Many-celled life'),when:SheetText.t("S4-9",'seventh grade'),text:SheetText.t("S4-10",'Organisms with many cells evolve.'),odo:[SheetText.t('S4-pic-9','Grade 7'),SheetText.t('S1-res-6','about 600 million years ago')]},
    {chip:'Grade 8',title:SheetText.t("S4-11",'Dinosaurs'),when:SheetText.t("S4-12",'eighth grade'),text:SheetText.t("S4-13",'They appear and vanish.'),odo:['Grade 8','230 to 66 million years ago']},
    {chip:'−16 min',title:SheetText.t("S4-14",'Ice age ends'),when:SheetText.t("S4-15",'16 minutes before class'),text:SheetText.t("S4-16",'The last ice age is over.'),odo:['−16 minutes','about 11,700 years ago']},
    {chip:'−1.3 s',title:SheetText.t("S4-17",'You are born'),when:SheetText.t("S4-18",'1.3 seconds before the bell'),text:SheetText.t("S4-19",'Your whole real life fits here.'),odo:['−1.3 seconds','your own birth']}],
    done,i=>{cur=i;draw();if(i===4)sfx.bell();});
  }},
 /* ---- Summary ---- */
-{summary:true,odo:['4.5 billion','three ways to see it'],
+{summary:true,odo:[SheetText.t('S1-pic-2','4.5 billion'),SheetText.t('REV-pic-1','three ways to see it')],
  html:`<div class="sum"><div class="kick">${SheetText.t("SUM-1","Summary")}</div><h2 tabindex="-1">${SheetText.t("SUM-2","Three ways to picture Earth’s age")}</h2>
   <div class="trio">
    <article>${ic('calendar',72)}<div><b>${SheetText.t("SUM-3","1 · One calendar year")}</b><s>${SheetText.t("SUM-4","Time becomes dates")}</s><span>${SheetText.t("SUM-5","Jan 1 Earth · Mar 3 bacteria · Dec 10 dinosaurs · last seconds: us")}</span></div></article>

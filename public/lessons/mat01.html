@@ -144,10 +144,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
 <div id="toast" role="status"></div>
 <div id="start"><div>
   <h1>THE LANGUAGE<br>OF COMPUTERS</h1>
-  <p>A pixel interactive video. Flip transistors, type commands on a retro computer with your keyboard, and see how just 1s and 0s become numbers, letters, colour and sound. Gold words show their meaning in Vietnamese. Sound on, please.</p>
+  <p data-text-id="INTRO">A pixel interactive video. Flip transistors, type commands on a retro computer with your keyboard, and see how just 1s and 0s become numbers, letters, colour and sound. Gold words show their meaning in Vietnamese. Sound on, please.</p>
   <button class="pxb pri" id="go">▶ BOOT</button>
 </div></div>
-<script>
+<script type="text/plain" id="lesson-code">
 "use strict";
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -260,7 +260,7 @@ function drawRoom() {
   [[15, 60, 8, 15], [24, 55, 7, 20], [32, 63, 6, 12], [39, 58, 9, 17], [49, 62, 6, 13]].forEach(([x, y, w, h], i) => { R(x, y, w, h, '#241d5c'); for (let k = 0; k < 3; k++) if (((i * 7 + k * 3 + Math.floor(tm * 0.4)) % 4) < 2) R(x + 1 + (k % 2) * 3, y + 2 + k * 4, 1, 2, PAL.amber); });
   // poster: a little chip
   R(318, 22, 44, 54, '#2b2566'); R(320, 24, 40, 50, '#120f33'); R(330, 36, 20, 20, '#3a3280'); for (let i = 0; i < 5; i++) { R(327, 38 + i * 4, 3, 2, PAL.mint); R(350, 38 + i * 4, 3, 2, PAL.mint); R(332 + i * 4, 33, 2, 3, PAL.mint); R(332 + i * 4, 56, 2, 3, PAL.mint); }
-  R(336, 42, 8, 8, PAL.pink); T('CPU', 340, 64, PAL.dim, 1, 'c');
+  R(336, 42, 8, 8, PAL.pink); T(SheetText.t('S1-pic-1','CPU'), 340, 64, PAL.dim, 1, 'c');
   // shelf with plant
   R(324, 100, 56, 3, PAL.desk2); R(344, 86, 8, 14, '#8a4a30'); R(342, 85, 12, 3, '#a35a3a'); R(346, 74, 2, 12, '#3fc27a'); R(341, 76, 6, 3, '#3fc27a'); R(349, 72, 6, 3, '#3fc27a'); R(344, 70, 4, 3, '#6ee09a');
   // lamp glow on wall (right)
@@ -297,43 +297,43 @@ function drawBits() { // floating 0/1 particles rising from the screen
 }
 // ---- the picture on the screen (per mode)
 function panelGrid() {
-  T('CPU CORE', PX + 6, PY + 3, PAL.dim); const gx = PX + 6, gy = PY + 14;
+  T(SheetText.t('S1-pic-2','CPU CORE'), PX + 6, PY + 3, PAL.dim); const gx = PX + 6, gy = PY + 14;
   for (let i = 0; i < 16; i++) { const x = gx + (i % 4) * 16, y = gy + Math.floor(i / 4) * 14, on = V.cells[i]; R(x, y, 13, 11, on ? '#1a8c72' : '#15103a'); R(x + 1, y + 1, 11, 9, on ? PAL.mint : '#241d5c'); R(x + 4, y + 3, 5, 5, on ? '#c8fff0' : '#15103a'); if (on) { cx.globalAlpha = 0.15; R(x - 2, y - 2, 17, 15, PAL.mint); cx.globalAlpha = 1; } T(on ? '1' : '0', x + 3, y + 2, on ? '#06241c' : PAL.dim); }
-  const n = V.cells.reduce((a, b) => a + b, 0); T(n + ' of 16 ON', PX + 6, PY + 70, PAL.amber);
+  const n = V.cells.reduce((a, b) => a + b, 0); T(n + (' '+SheetText.t('S1-pic-3','of 16 ON')), PX + 6, PY + 70, PAL.amber);
 }
 function panelVolt() {
-  const gx = PX + 100, gy = PY + 6, gw = 122, gh = 62; T('VOLTAGE', PX + 6, PY + 3, PAL.dim);
+  const gx = PX + 100, gy = PY + 6, gw = 122, gh = 62; T(SheetText.t('S1-pic-4','VOLTAGE'), PX + 6, PY + 3, PAL.dim);
   // zones (0-5 V maps bottom..top)
   const yv = (v) => gy + gh - (v / 5) * gh; R(gx, yv(5), gw, yv(2.5) - yv(5), '#134b44'); R(gx, yv(2.5), gw, yv(0) - yv(2.5), '#16264f'); for (let x = 0; x < gw; x += 6) R(gx + x, yv(2.5), 3, 1, PAL.amber);
-  T('BIT 1', gx + 4, yv(5) + 3, PAL.mint); T('BIT 0', gx + 4, yv(0) - 12, PAL.sky); T('2.5V', gx + gw - 3, yv(2.5) - 11, PAL.amber, 1, 'r');
+  T(SheetText.t('S1-pic-5','BIT 1'), gx + 4, yv(5) + 3, PAL.mint); T(SheetText.t('S1-pic-6','BIT 0'), gx + 4, yv(0) - 12, PAL.sky); T('2.5V', gx + gw - 3, yv(2.5) - 11, PAL.amber, 1, 'r');
   const tr = V.trace; for (let i = 1; i < tr.length; i++) { const a = tr[i - 1], b = tr[i], x = gx + i * 2; const y1 = Math.round(yv(Math.max(0, Math.min(5, a)))), y2 = Math.round(yv(Math.max(0, Math.min(5, b)))); R(x, Math.min(y1, y2), 2, Math.abs(y2 - y1) + 1, tr[i] >= 2.5 ? PAL.mint : PAL.sky); }
-  const bit = V.volt >= 2.5 ? 1 : 0; R(PX + 6, PY + 20, 80, 30, '#0a0820'); T(V.volt.toFixed(1) + 'V', PX + 46, PY + 24, PAL.white, 1, 'c'); T('→ BIT', PX + 28, PY + 38, PAL.dim, 1, 'c'); T(String(bit), PX + 68, PY + 34, bit ? PAL.mint : PAL.sky, 2, 'c'); T('wobble ±' + V.noise.toFixed(1), PX + 6, PY + 56, PAL.dim);
+  const bit = V.volt >= 2.5 ? 1 : 0; R(PX + 6, PY + 20, 80, 30, '#0a0820'); T(V.volt.toFixed(1) + 'V', PX + 46, PY + 24, PAL.white, 1, 'c'); T(SheetText.t('S1-pic-7','→ BIT'), PX + 28, PY + 38, PAL.dim, 1, 'c'); T(String(bit), PX + 68, PY + 34, bit ? PAL.mint : PAL.sky, 2, 'c'); T(SheetText.t('S1-pic-8','wobble ±') + V.noise.toFixed(1), PX + 6, PY + 56, PAL.dim);
 }
 function panelBits() {
-  T('BINARY SEQUENCE', PX + 6, PY + 3, PAL.dim); const bits = (V.bits + '        ').slice(0, 8), wts = [128, 64, 32, 16, 8, 4, 2, 1];
+  T(SheetText.t('S2-pic-1','BINARY SEQUENCE'), PX + 6, PY + 3, PAL.dim); const bits = (V.bits + '        ').slice(0, 8), wts = [128, 64, 32, 16, 8, 4, 2, 1];
   for (let i = 0; i < 8; i++) { const x = PX + 6 + i * 27, b = bits[i], on = b === '1'; R(x, PY + 14, 24, 26, on ? '#1a8c72' : '#15103a'); R(x + 1, PY + 15, 22, 24, on ? '#2fd3ae' : '#241d5c'); T(b === ' ' ? '_' : b, x + 12, PY + 22, on ? '#06241c' : PAL.white, 1, 'c'); if (V.view !== 'bits') T(String(wts[i]), x + 12, PY + 43, on ? PAL.mint : '#4a3f9a', 1, 'c'); }
   const code = V.bits.length === 8 ? parseInt(V.bits, 2) : null;
   if (V.view === 'num' && code != null) { const parts = wts.filter((w, i) => V.bits[i] === '1'); T(parts.join('+') + '=' + code, PX + 114, PY + 57, PAL.sky, 1, 'c'); }
-  else if (V.view === 'txt' && code != null) { const ch = code >= 32 && code < 127 ? String.fromCharCode(code) : '?'; T('UTF-8:', PX + 80, PY + 58, PAL.dim, 1, 'c'); T(ch, PX + 150, PY + 52, PAL.pink, 2, 'c'); T('code ' + code, PX + 190, PY + 58, PAL.dim, 1, 'c'); }
-  else T(code == null ? 'type bits...' : 'what does it mean?', PX + 114, PY + 57, PAL.amber, 1, 'c');
+  else if (V.view === 'txt' && code != null) { const ch = code >= 32 && code < 127 ? String.fromCharCode(code) : '?'; T(SheetText.t('S2-pic-2','UTF-8:'), PX + 80, PY + 58, PAL.dim, 1, 'c'); T(ch, PX + 150, PY + 52, PAL.pink, 2, 'c'); T((SheetText.t('S2-pic-3','code')+' ') + code, PX + 190, PY + 58, PAL.dim, 1, 'c'); }
+  else T(code == null ? SheetText.t('S2-pic-4','type bits...') : SheetText.t('S2-pic-5','what does it mean?'), PX + 114, PY + 57, PAL.amber, 1, 'c');
 }
 const bin8 = (n) => (n >>> 0).toString(2).padStart(8, '0');
 function panelMedia() {
-  const [r, g, b] = V.rgb; T('PIXEL', PX + 6, PY + 3, PAL.dim); const sx = PX + 8, sy = PY + 14;
+  const [r, g, b] = V.rgb; T(SheetText.t('S3-pic-1','PIXEL'), PX + 6, PY + 3, PAL.dim); const sx = PX + 8, sy = PY + 14;
   R(sx - 2, sy - 2, 44, 44, '#0a0820'); R(sx, sy, 40, 40, `rgb(${r},${g},${b})`); for (let i = 1; i < 4; i++) { cx.globalAlpha = 0.25; R(sx + i * 10, sy, 1, 40, '#000'); R(sx, sy + i * 10, 40, 1, '#000'); } cx.globalAlpha = 1;
   [['R', r, '#ff6b7a'], ['G', g, '#5df29a'], ['B', b, '#62b6ff']].forEach(([n, v, c], i) => { const y = PY + 14 + i * 14; T(n, PX + 54, y, c); T(bin8(v), PX + 64, y, '#ffffff'); R(PX + 54, y + 9, 74, 2, '#0a0820'); R(PX + 54, y + 9, Math.round(74 * v / 255), 2, c); });
-  T('SOUND', PX + 140, PY + 3, PAL.dim); const wx = PX + 140, wy = PY + 12, ww = 82, wh = 40, N = V.samples; R(wx, wy, ww, wh, '#0a0820'); R(wx, wy + wh / 2, ww, 1, '#2b2566');
+  T(SheetText.t('S3-pic-2','SOUND'), PX + 140, PY + 3, PAL.dim); const wx = PX + 140, wy = PY + 12, ww = 82, wh = 40, N = V.samples; R(wx, wy, ww, wh, '#0a0820'); R(wx, wy + wh / 2, ww, 1, '#2b2566');
   for (let x = 0; x < ww; x++) { const ph = ((x / ww) * 2) % 1, q = (Math.floor(ph * N) + 0.5) / N, y = Math.round(wy + wh / 2 - Math.sin(2 * Math.PI * q) * (wh / 2 - 3)), ys = Math.round(wy + wh / 2 - Math.sin(2 * Math.PI * ph) * (wh / 2 - 3)); cx.globalAlpha = 0.25; R(wx + x, ys, 1, 1, PAL.sky); cx.globalAlpha = 1; R(wx + x, y, 1, 2, PAL.amber); if (x > 0 && x % Math.max(1, Math.round(ww / 2 / N)) === 0 && N < 30) { /* risers drawn by steps */ } }
-  T(N + ' per wave', wx + ww / 2, wy + wh + 4, PAL.amber, 1, 'c'); T('44k per sec', wx + ww / 2, wy + wh + 15, PAL.dim, 1, 'c');
+  T(N + (' '+SheetText.t('S3-pic-3','per wave')), wx + ww / 2, wy + wh + 4, PAL.amber, 1, 'c'); T(SheetText.t('S3-pic-4','44k per sec'), wx + ww / 2, wy + wh + 15, PAL.dim, 1, 'c');
 }
 function panelRle() {
-  T('30 GREEN PIXELS', PX + 6, PY + 3, PAL.dim); const c = V.comp;
+  T(SheetText.t('S4-pic-1','30 GREEN PIXELS'), PX + 6, PY + 3, PAL.dim); const c = V.comp;
   for (let i = 0; i < 30; i++) { const row = Math.floor(i / 15), col = i % 15; const x0 = PX + 8 + col * 14, y0 = PY + 14 + row * 14, tx = PX + 8 + 2, ty = PY + 14 + 7; const k = Math.min(1, Math.max(0, c * 1.3 - (i / 30) * 0.3)); const x = x0 + (tx - x0) * k, y = y0 + (ty - y0) * k; cx.globalAlpha = 1 - Math.max(0, (k - 0.6) / 0.4) * (i > 0 ? 1 : 0); R(x, y, 12, 12, '#2fd36f'); R(x, y, 12, 2, '#7dffb0'); cx.globalAlpha = 1; }
   if (c > 0.9) { R(PX + 8, PY + 14, 58, 12, '#2fd36f'); R(PX + 8, PY + 14, 58, 2, '#7dffb0'); T('30 x G', PX + 37, PY + 17, '#06241c', 1, 'c'); }
-  const rawW = 212, rleW = 24; R(PX + 8, PY + 48, rawW, 5, '#0a0820'); R(PX + 8, PY + 48, Math.round(rawW + (rleW - rawW) * c), 5, c > 0.5 ? PAL.mint : PAL.pink); T(c > 0.5 ? 'STORAGE: tiny' : 'STORAGE: big', PX + 8, PY + 58, c > 0.5 ? PAL.mint : PAL.pink);
+  const rawW = 212, rleW = 24; R(PX + 8, PY + 48, rawW, 5, '#0a0820'); R(PX + 8, PY + 48, Math.round(rawW + (rleW - rawW) * c), 5, c > 0.5 ? PAL.mint : PAL.pink); T(c > 0.5 ? SheetText.t('S4-pic-2','STORAGE: tiny') : SheetText.t('S4-pic-3','STORAGE: big'), PX + 8, PY + 58, c > 0.5 ? PAL.mint : PAL.pink);
   if (V.rle) T(V.rle, PX + PW - 8, PY + 58, PAL.amber, 1, 'r');
 }
-function panelIdle() { T('READY', PX + PW / 2, PY + 28, PAL.mint, 2, 'c'); for (let i = 0; i < 8; i++) { const on = (Math.floor(tm * 3) + i * 5) % 7 < 3; R(PX + 60 + i * 13, PY + 52, 9, 9, on ? PAL.mint : '#15103a'); } }
+function panelIdle() { T(SheetText.t('S4-pic-4','READY'), PX + PW / 2, PY + 28, PAL.mint, 2, 'c'); for (let i = 0; i < 8; i++) { const on = (Math.floor(tm * 3) + i * 5) % 7 < 3; R(PX + 60 + i * 13, PY + 52, 9, 9, on ? PAL.mint : '#15103a'); } }
 function drawScreen() {
   cx.save(); cx.beginPath(); cx.rect(PX, PY, PW, PH + 1); cx.clip();
   R(PX, PY, PW, PH, '#0a0a24'); for (let y = 0; y < PH; y += 6) { cx.globalAlpha = 0.5; R(PX, PY + y, PW, 1, '#14124a'); } cx.globalAlpha = 1;
@@ -360,6 +360,7 @@ const GL = {
   'compression': { w: 'Compression', ipa: '/kəmˈpreʃn/', pos: 'n.', en: 'The process of reducing the amount of data needed to store or transmit information.', vi: 'Nén dữ liệu, quá trình giảm dung lượng cần để lưu trữ hoặc truyền thông tin.', ex: 'Clever compression trims repetition.' },
   'run-length encoding': { w: 'Run-length encoding', ipa: '/rʌn leŋθ ɪnˈkəʊdɪŋ/', pos: 'n.', en: 'A compression method that stores repeated values as one value and the number of times it occurs.', vi: 'Mã hóa độ dài chuỗi, nén bằng cách ghi một giá trị cùng số lần nó lặp liên tiếp.', ex: 'Run-length encoding records "30 green" once instead of thirty separate pixels.' },
 };
+SheetText.words(GL,{w:'English',ipa:'Pronunciation',pos:'PartOfSpeech',en:'Meaning',vi:'Vietnamese',ex:'Example'});
 const WORDS = Object.keys(GL);
 const Run = { paused: false, held: false, timers: [], tok: 0, scene: -1, narrate: false, vi: false };
 const CANCEL = { cancel: true };
@@ -448,21 +449,21 @@ const bit = (v) => (v >= 2.5 ? 1 : 0);
 function actFlip() {
   return new Promise(res => {
     let flips = 0, fin = false; V.mode = 'grid'; V.cells.fill(0); V.idleCells = false; V.power = 1;
-    showCard(head('Interact 1 of 8', 'Flip the switches', 'Each little square is a <b>transistor</b>. Click or tap them on the screen. ON = 1, OFF = 0. Flip <b>6</b> of them.') + '<div class="bar"><i id="pb"></i></div><div class="ro"><span id="fl">0 / 6 flips</span><span>click the grid ▸</span></div>' + SKIP);
-    Act.cur = { onCanvas(p) { if (fin) return; const i = cellAt(p); if (i < 0) return; V.cells[i] ^= 1; flips++; V.glow = 1; Snd.sfx.flip(V.cells[i]); $('pb').style.width = Math.min(100, flips / 6 * 100) + '%'; $('fl').textContent = Math.min(6, flips) + ' / 6 flips'; if (flips >= 6) { fin = true; toast('Two states only: ON (1) or OFF (0).'); endAct(res, 1800); } } };
+    showCard(head('Interact 1 of 8', SheetText.t("S1-1",'Flip the switches'), SheetText.t("S1-2",'Each little square is a <b>transistor</b>. Click or tap them on the screen. ON = 1, OFF = 0. Flip <b>6</b> of them.')) + '<div class="bar"><i id="pb"></i></div><div class="ro"><span id="fl">0 / 6 flips</span><span>click the grid ▸</span></div>' + SKIP);
+    Act.cur = { onCanvas(p) { if (fin) return; const i = cellAt(p); if (i < 0) return; V.cells[i] ^= 1; flips++; V.glow = 1; Snd.sfx.flip(V.cells[i]); $('pb').style.width = Math.min(100, flips / 6 * 100) + '%'; $('fl').textContent = Math.min(6, flips) + ' / 6 flips'; if (flips >= 6) { fin = true; toast(SheetText.t('S1-res-1','Two states only: ON (1) or OFF (0).')); endAct(res, 1800); } } };
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
 }
 function actVolt() {
   return new Promise(res => {
     const got = {}; let fin = false; V.mode = 'volt'; V.trace = []; V.volt = 2.5; V.noise = 0.4;
-    showCard(termCard('Interact 2 of 8', 'Test the voltage', 'Type <b>volt 4.4</b> and press Enter. Then try a low voltage. The line wobbles, but does the bit change?', ['volt 4.4', 'volt 0.8', 'noise 1.2'], [['hi', 'Read a HIGH voltage (2.5–5 V)'], ['lo', 'Read a LOW voltage (0–2.5 V)']]));
+    showCard(termCard('Interact 2 of 8', SheetText.t("S1-3",'Test the voltage'), SheetText.t("S1-4",'Type <b>volt 4.4</b> and press Enter. Then try a low voltage. The line wobbles, but does the bit change?'), ['volt 4.4', 'volt 0.8', 'noise 1.2'], [['hi', SheetText.t('S1-act-1','Read a HIGH voltage (2.5–5 V)')], ['lo', SheetText.t('S1-act-2','Read a LOW voltage (0–2.5 V)')]]));
     termBegin((c) => {
       let m = /^volt (\d+(?:\.\d+)?)$/.exec(c);
       if (m) { const v = parseFloat(m[1]); if (v > 5) { tPrint('range is 0 to 5 volts', 'bad'); return; } V.volt = v; V.trace = []; tPrint(v.toFixed(1) + 'V  wobble ±' + V.noise.toFixed(1) + '  =>  BIT ' + bit(v), 'ok'); ck(v >= 2.5 ? 'hi' : 'lo'); got[v >= 2.5 ? 'hi' : 'lo'] = 1; Snd.sfx.blip(300 + v * 120); }
       else if ((m = /^noise (\d+(?:\.\d+)?)$/.exec(c))) { V.noise = Math.min(2, parseFloat(m[1])); tPrint('wobble set to ±' + V.noise.toFixed(1) + ' V', 'ok'); }
       else tPrint('unknown. try: volt 4.4', 'bad');
-      if (got.hi && got.lo && !fin) { fin = true; toast('Small wobbles never flip the bit. Two states = reliable.', 3200); endAct(res, 2800); }
+      if (got.hi && got.lo && !fin) { fin = true; toast(SheetText.t('S1-res-2','Small wobbles never flip the bit. Two states = reliable.'), 3200); endAct(res, 2800); }
     }, 'volt 4.4  ·  volt 0.8', 'volt <0-5>   noise <0-2>'); bindCmd(); Act.cur = {};
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
@@ -470,13 +471,13 @@ function actVolt() {
 function actBits() {
   return new Promise(res => {
     const f = {}; let fin = false; V.mode = 'bits'; V.bits = ''; V.view = 'bits';
-    showCard(termCard('Interact 3 of 8', 'Load a binary sequence', 'Type <b>bits 01010100</b>. Then ask the computer to read it as a number, and as text.', ['bits 01010100', 'as number', 'as text'], [['load', 'Load 01010100'], ['num', 'Run  as number'], ['txt', 'Run  as text']]));
-    const done = () => { if (f.load && f.num && f.txt && !fin) { fin = true; toast('Same bits. Different rulebook. Different meaning!', 3200); endAct(res, 2800); } };
+    showCard(termCard('Interact 3 of 8', SheetText.t("S2-1",'Load a binary sequence'), SheetText.t("S2-2",'Type <b>bits 01010100</b>. Then ask the computer to read it as a number, and as text.'), ['bits 01010100', 'as number', 'as text'], [['load', SheetText.t('S2-act-1','Load 01010100')], ['num', SheetText.t('S2-act-2','Run  as number')], ['txt', SheetText.t('S2-act-3','Run  as text')]]));
+    const done = () => { if (f.load && f.num && f.txt && !fin) { fin = true; toast(SheetText.t('S2-res-4','Same bits. Different rulebook. Different meaning!'), 3200); endAct(res, 2800); } };
     termBegin((c) => {
       let m = /^bits ([01]{8})$/.exec(c);
-      if (m) { V.bits = m[1]; V.view = 'bits'; tPrint('binary sequence loaded: ' + m[1], 'ok'); Snd.sfx.blip(700); if (m[1] === '01010100') { f.load = 1; ck('load'); } }
-      else if (/^(as )?(number|num|base-?2)$/.test(c)) { if (V.bits.length < 8) { tPrint('load bits first: bits 01010100', 'bad'); return; } V.view = 'num'; const code = parseInt(V.bits, 2); tPrint('base-2 rulebook: ' + code, 'ok'); f.num = 1; ck('num'); Snd.sfx.blip(520); }
-      else if (/^(as )?(text|utf-?8|letter)$/.test(c)) { if (V.bits.length < 8) { tPrint('load bits first: bits 01010100', 'bad'); return; } V.view = 'txt'; const code = parseInt(V.bits, 2); tPrint('UTF-8 rulebook: ' + (code >= 32 && code < 127 ? '"' + String.fromCharCode(code) + '"' : '(not a printable letter)'), 'ok'); f.txt = 1; ck('txt'); Snd.sfx.blip(880); }
+      if (m) { V.bits = m[1]; V.view = 'bits'; tPrint((SheetText.t('S2-res-1','binary sequence loaded:')+' ') + m[1], 'ok'); Snd.sfx.blip(700); if (m[1] === '01010100') { f.load = 1; ck('load'); } }
+      else if (/^(as )?(number|num|base-?2)$/.test(c)) { if (V.bits.length < 8) { tPrint('load bits first: bits 01010100', 'bad'); return; } V.view = 'num'; const code = parseInt(V.bits, 2); tPrint((SheetText.t('S2-res-2','base-2 rulebook:')+' ') + code, 'ok'); f.num = 1; ck('num'); Snd.sfx.blip(520); }
+      else if (/^(as )?(text|utf-?8|letter)$/.test(c)) { if (V.bits.length < 8) { tPrint('load bits first: bits 01010100', 'bad'); return; } V.view = 'txt'; const code = parseInt(V.bits, 2); tPrint((SheetText.t('S2-res-3','UTF-8 rulebook:')+' ') + (code >= 32 && code < 127 ? '"' + String.fromCharCode(code) + '"' : '(not a printable letter)'), 'ok'); f.txt = 1; ck('txt'); Snd.sfx.blip(880); }
       else tPrint('unknown. try: bits 01010100', 'bad');
       done();
     }, 'bits 01010100', 'bits <8 digits>   as number   as text'); bindCmd(); Act.cur = {};
@@ -486,13 +487,13 @@ function actBits() {
 function actRgb() {
   return new Promise(res => {
     const f = {}; let fin = false; V.mode = 'media'; V.rgb = [30, 30, 60];
-    showCard(termCard('Interact 4 of 8', 'Mix a colour pixel', 'A pixel is three numbers (0–255): red, green, blue. Type <b>rgb 255 128 32</b>, then try your own colour.', ['rgb 255 128 32', 'rgb 40 200 255', 'rgb 255 60 160'], [['a', 'Mix  rgb 255 128 32'], ['b', 'Mix a second colour']]));
+    showCard(termCard('Interact 4 of 8', SheetText.t("S3-1",'Mix a colour pixel'), SheetText.t("S3-2",'A pixel is three numbers (0–255): red, green, blue. Type <b>rgb 255 128 32</b>, then try your own colour.'), ['rgb 255 128 32', 'rgb 40 200 255', 'rgb 255 60 160'], [['a', SheetText.t('S3-act-1','Mix  rgb 255 128 32')], ['b', SheetText.t('S3-act-2','Mix a second colour')]]));
     termBegin((c) => {
       const m = /^rgb (\d+) (\d+) (\d+)$/.exec(c); if (!m) { tPrint('unknown. try: rgb 255 128 32', 'bad'); return; }
       const v = [+m[1], +m[2], +m[3]]; if (v.some(x => x > 255)) { tPrint('each number is 0 to 255', 'bad'); return; }
       V.rgb = v; tPrint('R ' + bin8(v[0]) + '  G ' + bin8(v[1]), 'ok'); tPrint('B ' + bin8(v[2]) + '  = 24 bits', 'ok'); Snd.sfx.blip(500 + v[1]);
       if (v[0] === 255 && v[1] === 128 && v[2] === 32) { f.a = 1; ck('a'); } else if (f.a) { f.b = 1; ck('b'); } else f.other = 1; if (f.a && f.other && !f.b) { f.b = 1; ck('b'); }
-      if (f.a && f.b && !fin) { fin = true; toast('One pixel = three binary numbers.', 3000); endAct(res, 2600); }
+      if (f.a && f.b && !fin) { fin = true; toast(SheetText.t('S3-res-2','One pixel = three binary numbers.'), 3000); endAct(res, 2600); }
     }, 'rgb 255 128 32', 'rgb <r> <g> <b>   (0-255)'); bindCmd(); Act.cur = {};
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
@@ -500,13 +501,13 @@ function actRgb() {
 function actSamples() {
   return new Promise(res => {
     const f = {}; let fin = false; V.mode = 'media'; V.samples = 4;
-    showCard(termCard('Interact 5 of 8', 'Take sound snapshots', 'Type <b>samples 4</b> and listen. Then <b>samples 32</b>. Same note, more snapshots per wave.', ['samples 4', 'samples 32', 'samples 64'], [['lo', 'Hear a few snapshots (≤ 6)'], ['hi', 'Hear many snapshots (≥ 24)']]));
+    showCard(termCard('Interact 5 of 8', SheetText.t("S3-3",'Take sound snapshots'), SheetText.t("S3-4",'Type <b>samples 4</b> and listen. Then <b>samples 32</b>. Same note, more snapshots per wave.'), ['samples 4', 'samples 32', 'samples 64'], [['lo', SheetText.t('S3-act-3','Hear a few snapshots (≤ 6)')], ['hi', SheetText.t('S3-act-4','Hear many snapshots (≥ 24)')]]));
     termBegin((c) => {
       const m = /^samples (\d+)$/.exec(c); if (!m) { tPrint('unknown. try: samples 32', 'bad'); return; }
       const n = +m[1]; if (n < 2 || n > 64) { tPrint('choose 2 to 64', 'bad'); return; }
-      V.samples = n; Snd.unlock(); Snd.playSamples(n); Snd.setDuck(0.2); setTimeout(() => Snd.setDuck(1), 1100); tPrint(n + ' snapshots per wave', 'ok'); tPrint(n < 8 ? 'rough, buzzy sound' : n < 24 ? 'getting smoother' : 'smooth, clean sound', 'dim');
+      V.samples = n; Snd.unlock(); Snd.playSamples(n); Snd.setDuck(0.2); setTimeout(() => Snd.setDuck(1), 1100); tPrint(n + (' '+SheetText.t('S3-res-1','snapshots per wave')), 'ok'); tPrint(n < 8 ? SheetText.t('S3-res-3','rough, buzzy sound') : n < 24 ? SheetText.t('S3-res-4','getting smoother') : SheetText.t('S3-res-5','smooth, clean sound'), 'dim');
       if (n <= 6) { f.lo = 1; ck('lo'); } if (n >= 24) { f.hi = 1; ck('hi'); }
-      if (f.lo && f.hi && !fin) { fin = true; toast('More snapshots = a smoother wave.', 3000); endAct(res, 2800); }
+      if (f.lo && f.hi && !fin) { fin = true; toast(SheetText.t('S3-res-6','More snapshots = a smoother wave.'), 3000); endAct(res, 2800); }
     }, 'samples 4  ·  samples 32', 'samples <2-64>'); bindCmd(); Act.cur = {};
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
@@ -515,14 +516,14 @@ function rleOf(s) { let o = '', i = 0; while (i < s.length) { let j = i; while (
 function actRle() {
   return new Promise(res => {
     const f = {}; let fin = false; V.mode = 'rle'; V.comp = 0; V.compT = 0; V.rle = '';
-    showCard(termCard('Interact 6 of 8', 'Compress the pixels', 'Type <b>compress</b> to squeeze 30 green pixels. Then run <b>rle aaaabbbccd</b> to encode your own string.', ['compress', 'rle aaaabbbccd', 'raw'], [['c', 'Run  compress'], ['r', 'Encode a string with  rle']]));
+    showCard(termCard('Interact 6 of 8', SheetText.t("S4-1",'Compress the pixels'), SheetText.t("S4-2",'Type <b>compress</b> to squeeze 30 green pixels. Then run <b>rle aaaabbbccd</b> to encode your own string.'), ['compress', 'rle aaaabbbccd', 'raw'], [['c', SheetText.t('S4-act-1','Run  compress')], ['r', SheetText.t('S4-act-2','Encode a string with  rle')]]));
     termBegin((c) => {
       let m;
-      if (c === 'compress') { V.compT = 1; Snd.sfx.merge(); tPrint('30 pixels  =>  [30 x GREEN]', 'ok'); tPrint('still only 1s and 0s', 'dim'); f.c = 1; ck('c'); }
+      if (c === 'compress') { V.compT = 1; Snd.sfx.merge(); tPrint('30 pixels  =>  [30 x GREEN]', 'ok'); tPrint(SheetText.t('S4-res-1','still only 1s and 0s'), 'dim'); f.c = 1; ck('c'); }
       else if (c === 'raw') { V.compT = 0; tPrint('back to 30 separate pixels', 'dim'); }
       else if ((m = /^rle ([a-z]{1,24})$/.exec(c))) { const o = rleOf(m[1]); V.rle = o; tPrint(m[1].toUpperCase() + '  =>  ' + o, 'ok'); tPrint(m[1].length + ' letters  =>  ' + o.length + ' symbols', 'dim'); Snd.sfx.blip(660); if (/\d*[2-9]|1\d/.test(o.replace(/1[A-Z]/g, ''))) { f.r = 1; ck('r'); } else tPrint('try a string with repeats: aaabb', 'dim'); }
       else tPrint('unknown. try: compress', 'bad');
-      if (f.c && f.r && !fin) { fin = true; toast('Repeats become a count. No detail is lost.', 3200); endAct(res, 2800); }
+      if (f.c && f.r && !fin) { fin = true; toast(SheetText.t('S4-res-2','Repeats become a count. No detail is lost.'), 3200); endAct(res, 2800); }
     }, 'compress  ·  rle aaaabbbccd', 'compress   raw   rle <letters>'); bindCmd(); Act.cur = {};
     skipBtn(() => { if (!fin) { fin = true; endAct(res, 0); } });
   });
@@ -546,41 +547,42 @@ async function transition(no, title) { $('wipeNo').textContent = no; $('wipeT').
 const SCENES = [
   { title: 'Why computers love two choices', mood: 0, async run(S) {
       V.power = 0; await S(sleep(0.5)); V.power = 1; V.flash = 1; Snd.sfx.power(); V.mode = 'grid'; V.idleCells = true; await S(sleep(0.9));
-      await S(say('Inside your device, millions of microscopic switches called {transistors|transistor} flip between high voltage and low voltage.', 'Bên trong thiết bị, hàng triệu công tắc siêu nhỏ gọi là bóng bán dẫn đóng ngắt giữa điện áp cao và thấp.'));
-      await S(say('High is about five volts. Low is zero volts. We write them as 1 and 0.', 'Cao là khoảng năm vôn. Thấp là không vôn. Ta viết chúng là 1 và 0.'));
+      await S(say(SheetText.t("S1-5",'Inside your device, millions of microscopic switches called {transistors|transistor} flip between high voltage and low voltage.'), SheetText.vi("S1-5",'Bên trong thiết bị, hàng triệu công tắc siêu nhỏ gọi là bóng bán dẫn đóng ngắt giữa điện áp cao và thấp.')));
+      await S(say(SheetText.t("S1-6",'High is about five volts. Low is zero volts. We write them as 1 and 0.'), SheetText.vi("S1-6",'Cao là khoảng năm vôn. Thấp là không vôn. Ta viết chúng là 1 và 0.')));
       await S(actFlip()); hideCap();
-      await S(say('But real electricity wobbles a little. So what happens to the data?', 'Nhưng điện thật luôn dao động nhẹ. Vậy dữ liệu sẽ ra sao?'));
+      await S(say(SheetText.t("S1-7",'But real electricity wobbles a little. So what happens to the data?'), SheetText.vi("S1-7",'Nhưng điện thật luôn dao động nhẹ. Vậy dữ liệu sẽ ra sao?')));
       await S(actVolt()); hideCap();
-      await S(say('With only two states, far apart, small noise never turns a 0 into a 1. The data stays rock-solid.', 'Chỉ có hai trạng thái cách xa nhau, nên nhiễu nhỏ không bao giờ biến 0 thành 1. Dữ liệu luôn vững chắc.'));
-      await S(mcq('Checkpoint 1 of 4', 'Why do modern computers rely on two voltage states (1 and 0) rather than many voltage levels?', ['Electricity can only travel at 0 volts', 'Two clearly separated states remain reliable even when voltages fluctuate slightly', 'Human eyes can only read two digits at a time', 'Transistors cannot switch faster than once per second'], 1, 'Two states far apart survive small electrical wobbles.'));
+      await S(say(SheetText.t("S1-8",'With only two states, far apart, small noise never turns a 0 into a 1. The data stays rock-solid.'), SheetText.vi("S1-8",'Chỉ có hai trạng thái cách xa nhau, nên nhiễu nhỏ không bao giờ biến 0 thành 1. Dữ liệu luôn vững chắc.')));
+      await S(mcq('Checkpoint 1 of 4', ...SheetText.cp('CP1','Why do modern computers rely on two voltage states (1 and 0) rather than many voltage levels?', ['Electricity can only travel at 0 volts', 'Two clearly separated states remain reliable even when voltages fluctuate slightly', 'Human eyes can only read two digits at a time', 'Transistors cannot switch faster than once per second'], 1, 'Two states far apart survive small electrical wobbles.')));
     } },
   { title: 'One string, many meanings', mood: 0, async run(S) {
       V.mode = 'bits'; V.bits = '01010100'; V.view = 'bits'; await S(sleep(0.8));
-      await S(say('A {binary sequence} is a row of 0s and 1s. On its own, it has no fixed meaning.', 'Chuỗi nhị phân là một dãy 0 và 1. Tự nó không có ý nghĩa cố định.'));
-      await S(say('Rules supply the meaning. Let’s load the string 01010100 into the computer and ask it two different questions.', 'Quy tắc mới tạo ra ý nghĩa. Hãy nạp chuỗi 01010100 và hỏi máy hai câu khác nhau.'));
+      await S(say(SheetText.t("S2-3",'A {binary sequence} is a row of 0s and 1s. On its own, it has no fixed meaning.'), SheetText.vi("S2-3",'Chuỗi nhị phân là một dãy 0 và 1. Tự nó không có ý nghĩa cố định.')));
+      await S(say(SheetText.t("S2-4",'Rules supply the meaning. Let’s load the string 01010100 into the computer and ask it two different questions.'), SheetText.vi("S2-4",'Quy tắc mới tạo ra ý nghĩa. Hãy nạp chuỗi 01010100 và hỏi máy hai câu khác nhau.')));
       await S(actBits()); hideCap(); V.mode = 'bits'; V.bits = '01010100'; V.view = 'num';
-      await S(say('Using {base-2} place values, powers of 2 instead of 10, it equals 84.', 'Dùng giá trị hàng cơ số 2, tức lũy thừa của 2 thay vì 10, nó bằng 84.')); V.view = 'txt';
-      await S(say('Under {UTF-8|utf-8}, that identical string is the capital letter T.', 'Theo UTF-8, chính chuỗi đó lại là chữ cái T viết hoa.'));
-      await S(mcq('Checkpoint 2 of 4', 'How does a computer tell whether 01010100 means the number 84 or the letter T?', ['Letters use 2s while numbers use 1s and 0s', 'Software applies context rules, such as base-2 math versus UTF-8 text encoding', 'The processor guesses randomly and asks the user', 'Capital letters always require sixteen digits'], 1, 'The bits are the same. The rulebook decides.'));
+      await S(say(SheetText.t("S2-5",'Using {base-2} place values, powers of 2 instead of 10, it equals 84.'), SheetText.vi("S2-5",'Dùng giá trị hàng cơ số 2, tức lũy thừa của 2 thay vì 10, nó bằng 84.'))); V.view = 'txt';
+      await S(say(SheetText.t("S2-6",'Under {UTF-8|utf-8}, that identical string is the capital letter T.'), SheetText.vi("S2-6",'Theo UTF-8, chính chuỗi đó lại là chữ cái T viết hoa.')));
+      await S(mcq('Checkpoint 2 of 4', ...SheetText.cp('CP2','How does a computer tell whether 01010100 means the number 84 or the letter T?', ['Letters use 2s while numbers use 1s and 0s', 'Software applies context rules, such as base-2 math versus UTF-8 text encoding', 'The processor guesses randomly and asks the user', 'Capital letters always require sixteen digits'], 1, 'The bits are the same. The rulebook decides.')));
     } },
   { title: 'Turning bits into colour and sound', mood: 1, async run(S) {
       V.mode = 'media'; V.rgb = [30, 30, 60]; V.samples = 32; await S(sleep(0.8));
-      await S(say('Each colour {pixel} on your screen uses three binary numbers: how bright red, green and blue are.', 'Mỗi điểm ảnh màu trên màn hình dùng ba số nhị phân: độ sáng của đỏ, lục và lam.'));
+      await S(say(SheetText.t("S3-5",'Each colour {pixel} on your screen uses three binary numbers: how bright red, green and blue are.'), SheetText.vi("S3-5",'Mỗi điểm ảnh màu trên màn hình dùng ba số nhị phân: độ sáng của đỏ, lục và lam.')));
       await S(actRgb()); hideCap();
-      await S(say('For sound, the computer takes up to 44,000 amplitude snapshots every second, each stored as a binary number.', 'Với âm thanh, máy ghi tới 44.000 “ảnh chụp” biên độ mỗi giây, mỗi ảnh lưu thành một số nhị phân.'));
+      await S(say(SheetText.t("S3-6",'For sound, the computer takes up to 44,000 amplitude snapshots every second, each stored as a binary number.'), SheetText.vi("S3-6",'Với âm thanh, máy ghi tới 44.000 “ảnh chụp” biên độ mỗi giây, mỗi ảnh lưu thành một số nhị phân.')));
       await S(actSamples()); V.samples = 32; hideCap();
-      await S(say('More snapshots make a smoother wave, so the music is recreated cleanly.', 'Càng nhiều ảnh chụp thì sóng càng mượt, nhạc được tái tạo càng sạch.'));
+      await S(say(SheetText.t("S3-7",'More snapshots make a smoother wave, so the music is recreated cleanly.'), SheetText.vi("S3-7",'Càng nhiều ảnh chụp thì sóng càng mượt, nhạc được tái tạo càng sạch.')));
     } },
   { title: 'Shrinking billions of bits', mood: 1, async run(S) {
       V.mode = 'rle'; V.comp = 0; V.compT = 0; await S(sleep(0.8));
-      await S(say('Video and audio create billions of bits. So clever {compression} trims repetition.', 'Video và âm thanh tạo ra hàng tỷ bit, nên nén dữ liệu khéo léo sẽ cắt bớt phần lặp.'));
-      await S(say('If thirty green pixels sit side by side, {run-length encoding} records “30 green” once, instead of thirty separate pixels.', 'Nếu ba mươi điểm ảnh xanh nằm cạnh nhau, mã hóa độ dài chuỗi chỉ ghi “30 xanh” một lần thay vì ba mươi điểm riêng lẻ.'));
+      await S(say(SheetText.t("S4-3",'Video and audio create billions of bits. So clever {compression} trims repetition.'), SheetText.vi("S4-3",'Video và âm thanh tạo ra hàng tỷ bit, nên nén dữ liệu khéo léo sẽ cắt bớt phần lặp.')));
+      await S(say(SheetText.t("S4-4",'If thirty green pixels sit side by side, {run-length encoding} records “30 green” once, instead of thirty separate pixels.'), SheetText.vi("S4-4",'Nếu ba mươi điểm ảnh xanh nằm cạnh nhau, mã hóa độ dài chuỗi chỉ ghi “30 xanh” một lần thay vì ba mươi điểm riêng lẻ.')));
       await S(actRle()); hideCap();
-      await S(say('It is all still 1s and 0s, and no detail is lost.', 'Tất cả vẫn là 1 và 0, và không mất chi tiết nào.'));
-      await S(mcq('Checkpoint 3 of 4', 'How does run-length encoding reduce file sizes?', ['By deleting all green pixels from photos', 'By lowering audio snapshots to two per minute', 'By grouping repeated identical values, like thirty adjacent green pixels, into one compact count', 'By replacing binary code with decimal digits inside transistors'], 2, 'Repeats are stored once, together with a count.'));
-      await S(mcq('Checkpoint 4 of 4', 'Why are just two numbers, 1 and 0, enough to run everything on your screen?', ['Screens only display two colors and two musical notes', 'Billions of reliable on/off switches can encode numbers, text, colors and sound when paired with clear rulebooks', 'Binary automatically converts itself into spoken English without software', 'Quantum circuits already power every smartphone'], 1, 'Reliable switches plus clear rules can encode almost anything.'));
+      await S(say(SheetText.t("S4-5",'It is all still 1s and 0s, and no detail is lost.'), SheetText.vi("S4-5",'Tất cả vẫn là 1 và 0, và không mất chi tiết nào.')));
+      await S(mcq('Checkpoint 3 of 4', ...SheetText.cp('CP3','How does run-length encoding reduce file sizes?', ['By deleting all green pixels from photos', 'By lowering audio snapshots to two per minute', 'By grouping repeated identical values, like thirty adjacent green pixels, into one compact count', 'By replacing binary code with decimal digits inside transistors'], 2, 'Repeats are stored once, together with a count.')));
+      await S(mcq('Checkpoint 4 of 4', ...SheetText.cp('CP4','Why are just two numbers, 1 and 0, enough to run everything on your screen?', ['Screens only display two colors and two musical notes', 'Billions of reliable on/off switches can encode numbers, text, colors and sound when paired with clear rulebooks', 'Binary automatically converts itself into spoken English without software', 'Quantum circuits already power every smartphone'], 1, 'Reliable switches plus clear rules can encode almost anything.')));
     } },
 ];
+SheetText.each(SCENES,'TITLE-',{title:'English'});
 
 // ---- review
 const DEFS = { 'transistor': ['grid'], 'binary sequence': ['bits', '11010010', 'bits'], 'base-2': ['bits', '01010100', 'num'], 'utf-8': ['bits', '01010100', 'txt'], 'pixel': ['media'], 'compression': ['rle'], 'run-length encoding': ['rle'] };
@@ -593,6 +595,7 @@ const SENT = [
   ['___ reduces the amount of data needed to store or send a file.', 'compression', ['compression']],
   ['___ stores thirty green pixels as just “30 green”.', 'run-length encoding', ['runlengthencoding', 'rle']],
 ];
+SheetText.sentences(SENT,'GAP-',0);
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 function clip(w) {
   const d = DEFS[w]; Object.assign(V, { mode: d[0], comp: 0, compT: 0, rle: '', idleCells: false, view: 'bits', bits: '' });
@@ -600,7 +603,7 @@ function clip(w) {
 }
 async function review(S) {
   hideCap(); const order = WORDS.slice().sort(() => Math.random() - 0.5); let r1 = 0;
-  modal('<div class="kicker">Review · Round 1</div><h2>Which word is it?</h2><p>The screen shows a picture, and the card shows a meaning. Pick the matching word.</p><button class="pxb pri" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
+  modal('<div class="kicker">Review · Round 1</div><h2>'+SheetText.t('REV-act-1','Which word is it?')+'</h2><p>'+SheetText.t('REV-act-2','The screen shows a picture, and the card shows a meaning. Pick the matching word.')+'</p><button class="pxb pri" id="rgo">Start</button>'); await S(new Promise(r => $('rgo').onclick = r)); closeModal();
   for (const w of order) {
     clip(w); let tries = 0; const opts = [w].concat(WORDS.filter(x => x !== w).sort(() => Math.random() - 0.5).slice(0, 3)).sort(() => Math.random() - 0.5); let tt = 0;
     showCard('<div class="step">Review · Round 1 · ' + (order.indexOf(w) + 1) + ' / ' + order.length + '</div><h3>Which word?</h3><div class="def">' + esc(GL[w].en) + '</div><button class="skip" id="rhint" style="align-self:flex-start;background:none;border:0;color:var(--dim);text-decoration:underline">Hint (tiếng Việt)</button><div class="seg" id="ropt" style="flex-direction:column">' + opts.map(o => '<button data-w="' + o + '">' + GL[o].w + '</button>').join('') + '</div><div class="fb" id="msg"></div>');
@@ -614,7 +617,7 @@ async function review(S) {
     const [s, ans, acc] = SENT[i], key = ans.toLowerCase(), g = GL[key];
     const pat = (n) => ans.split('').map((c, k) => (k < n || !/[a-z0-9]/i.test(c)) ? c : '_').join(' ');
     const bank = WORDS.slice().sort(() => Math.random() - 0.5).map(w => '<button type="button" data-w="' + esc(GL[w].w) + '">' + GL[w].w + '</button>').join('');
-    const sh = modal('<div class="kicker">Review · Round 2 · type it · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>Type the missing word</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="def" id="h1">🇻🇳 Gợi ý: ' + esc(g.vi.split(',')[0]) + '</div><div class="def" id="h2" style="font-family:\'VT323\',monospace;font-size:22px;letter-spacing:2px;color:var(--amber)">' + pat(0) + '</div><div class="chips2" id="bank" aria-label="Word bank">' + bank + '</div><div class="typein"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="type or tap a word above"><button class="pxb" id="chk">Check</button></div><div class="fb" id="fb"></div><button class="skip" id="hint" style="align-self:flex-start;background:none;border:0;color:var(--dim);text-decoration:underline">Hint: show a letter</button>');
+    const sh = modal('<div class="kicker">Review · Round 2 · type it · ' + (i + 1) + ' / ' + SENT.length + '</div><h2>'+SheetText.t('REV-act-3','Type the missing word')+'</h2><p class="sent">' + s.replace('___', '<span class="gap" id="gap">&nbsp;</span>') + '</p><div class="def" id="h1">🇻🇳 Gợi ý: ' + esc(g.vi.split(',')[0]) + '</div><div class="def" id="h2" style="font-family:\'VT323\',monospace;font-size:22px;letter-spacing:2px;color:var(--amber)">' + pat(0) + '</div><div class="chips2" id="bank" aria-label="Word bank">' + bank + '</div><div class="typein"><input id="ans" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="type or tap a word above"><button class="pxb" id="chk">Check</button></div><div class="fb" id="fb"></div><button class="skip" id="hint" style="align-self:flex-start;background:none;border:0;color:var(--dim);text-decoration:underline">Hint: show a letter</button>');
     let tries = 0, shown = 0; const inp = $('ans'); if (!matchMedia('(pointer:coarse)').matches) inp.focus();
     const more = () => { shown = Math.min(ans.length, shown + (shown === 0 ? 1 : 2)); $('h2').textContent = pat(shown); };
     $('hint').onclick = more;
@@ -626,7 +629,7 @@ async function review(S) {
   // review-only score out of 20: round 1 is worth 4, round 2 is worth 16; checkpoints do not count
   const pts = (r1 * 4) / order.length + (ok2 * 16) / SENT.length, shownPts = Math.floor(pts * 10 + 1e-9) / 10, stamp = pts >= 14 - 1e-9;
   const pct = pts / 20, stars = pct >= 0.85 ? 3 : pct >= 0.6 ? 2 : 1; Snd.sfx.star(); V.flash = 1;
-  modal('<div class="kicker">Level complete</div><h2>You speak a little binary now!</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center">Review score: ' + shownPts + ' / 20<br>' + (stamp ? '🏅 Stamp earned!' : 'You need 14 / 20 for a stamp.') + '</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="pxb" id="again">↻ Play again</button>' + (window.parent !== window ? ' <a class="pxb" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
+  modal('<div class="kicker">Level complete</div><h2>'+SheetText.t('REV-res-1','You speak a little binary now!')+'</h2><div class="stars">' + '★'.repeat(stars) + '<span style="opacity:.25">' + '★'.repeat(3 - stars) + '</span></div><p style="text-align:center">Review score: ' + shownPts + ' / 20<br>' + (stamp ? '🏅 Stamp earned!' : 'You need 14 / 20 for a stamp.') + '</p><div class="wl">' + WORDS.map(w => '<span>' + GL[w].w + ' · ' + GL[w].vi.split(',')[0] + '</span>').join('') + '</div><div style="display:flex;justify-content:center"><button class="pxb" id="again">↻ Play again</button>' + (window.parent !== window ? ' <a class="pxb" href="/" target="_top" style="text-decoration:none">Back to library</a>' : '') + '</div>');
   $('again').onclick = () => { Score.ok = 0; Score.total = 0; closeModal(); startScene(0); };
   try { if (window.parent !== window) window.parent.postMessage({ type: 'CALLR_LESSON_COMPLETED', passageCode: PASSAGE, score: pts, maxScore: 20 }, location.origin); } catch (e) {}
 }
@@ -665,4 +668,6 @@ function boot() {
   const sc = Q.get('scene'); if (sc !== null) { $('start').hidden = true; startScene(+sc); }
 }
 boot();
-</script></body></html>
+</script>
+<script src="sheet-text.js"></script>
+<script>SheetText.start('MAT01');</script></body></html>

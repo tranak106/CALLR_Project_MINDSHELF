@@ -14,7 +14,7 @@ html,body{height:100%;margin:0;overflow:hidden;font-family:var(--ui);color:var(-
 button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
 #top{height:56px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;color:var(--paper)}
-#where{font:700 clamp(18px,2.4vw,26px) var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#where{font:700 clamp(14px,1.75vw,19px) var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #ctl{display:flex;gap:6px;align-items:center;flex-shrink:0}
 .tb{border:1px solid #f4ecda55;background:#0004;color:var(--paper);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13.5px;text-decoration:none}
 .tb[aria-pressed=false]{opacity:.5}
@@ -26,16 +26,16 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
 #left{border-radius:9px 0 0 9px;box-shadow:inset -22px 0 26px -18px #0006;display:flex;flex-direction:column}
 #right{border-radius:0 9px 9px 0;box-shadow:inset 22px 0 26px -18px #0006;display:flex;flex-direction:column;gap:10px}
 #ribbon{position:absolute;left:calc(50% + 14px);top:0;width:14px;height:64px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:3;pointer-events:none}
-.kick{font:700 19px var(--hand);color:var(--red)}
-h2{font:700 clamp(24px,3.2vw,38px)/1.05 var(--hand);margin:2px 0 10px}
+.kick{font:700 14px var(--hand);color:var(--red)}
+h2{font:700 clamp(18px,2.3vw,27px)/1.25 var(--hand);margin:2px 0 10px}
 #cap{min-height:0;overflow:auto;flex:1}
 #capEn{font:400 clamp(15px,1.55vw,19px)/1.75 var(--serif)}
-#capVi{margin-top:10px;font:500 19px/1.3 var(--hand);color:var(--blue)}
+#capVi{margin-top:10px;font:500 15px/1.6 var(--hand);color:var(--blue)}
 .w{opacity:.07;transition:opacity .25s}.w.on{opacity:1}
 .g{color:var(--gold);font-weight:600;background:linear-gradient(transparent 60%,#f6d36a88 60%);cursor:help}
 #tip{position:fixed;z-index:40;width:min(290px,86vw);background:#fff3a8;padding:11px 14px;box-shadow:0 12px 30px #0007;transform:rotate(-1deg)}
-#tip b{font:700 26px var(--hand)}#tip i{display:block;font:400 12.5px var(--serif);color:#6a5200;font-style:italic}#tip p{margin:5px 0 0;font-size:13.5px;line-height:1.35}
-.num{font:700 19px var(--hand);color:var(--blue)}
+#tip b{font:700 19px var(--hand)}#tip i{display:block;font:400 12.5px var(--serif);color:#6a5200;font-style:italic}#tip p{margin:5px 0 0;font-size:13.5px;line-height:1.35}
+.num{font:700 14px var(--hand);color:var(--blue)}
 .say{font-size:14.5px;line-height:1.45;margin:0}
 .ink{border:1.8px solid var(--ink);background:#fffaf0;border-radius:14px 10px 15px 9px;padding:9px 15px;font-weight:600;font-size:14.5px;box-shadow:2px 3px 0 #0003}
 .ink:hover{background:#fdf0c4}.ink:disabled{opacity:.45;cursor:default}
@@ -51,9 +51,9 @@ svg text{font-family:var(--serif);fill:var(--ink)}
 .draw{stroke-dasharray:600;animation:draw 1.2s ease both}@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
 .pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.6)}}
 .reels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.reels div{background:#fffdf6;border:1.8px solid var(--ink);border-radius:8px;padding:12px 4px;text-align:center;font:700 clamp(18px,2vw,23px) var(--hand);min-height:56px}
+.reels div{background:#fffdf6;border:1.8px solid var(--ink);border-radius:8px;padding:12px 4px;text-align:center;font:700 clamp(13px,1.45vw,17px) var(--hand);min-height:56px}
 .spin{animation:spin .16s linear 5}@keyframes spin{50%{transform:translateY(8px);opacity:.3}}
-.nest{border:2px solid var(--ink);border-radius:12px;padding:9px 12px;font:700 21px var(--hand);background:#fffdf6}
+.nest{border:2px solid var(--ink);border-radius:12px;padding:9px 12px;font:700 15.5px var(--hand);background:#fffdf6}
 .nest .nest{margin-top:6px;background:#eaf1f8}.nest .nest .nest{background:#fdf0c4}
 .flip{perspective:900px}.flip>div{position:relative;transform-style:preserve-3d;transition:transform .9s;min-height:190px}
 .flip.on>div{transform:rotateY(180deg)}
@@ -64,7 +64,7 @@ svg text{font-family:var(--serif);fill:var(--ink)}
 .finds button:nth-child(even){transform:rotate(1.4deg)}
 .finds button.ok{background:#cfe6b4}.finds svg{max-height:17vh}
 #log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:flex-start}
-#log div{font:700 22px/30px var(--hand);color:var(--blue)}#log div::before{content:"✓ ";color:#3f7a2e}
+#log div{font:700 16px/30px var(--hand);color:var(--blue)}#log div::before{content:"✓ ";color:#3f7a2e}
 .live{margin:auto;width:100%;padding:12px}.live svg{max-height:62vh;overflow:hidden}
 .live *{transform-box:fill-box;transform-origin:center}
 .bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
@@ -92,7 +92,7 @@ body.paused .live *{animation-play-state:paused!important}
 .sheet h3{margin:0;font:600 clamp(16px,2.4vw,19px)/1.45 var(--serif)}.sheet p{margin:0;line-height:1.45}
 .opts{display:grid;gap:8px}.opts .ink{text-align:left}
 .gap{display:inline-block;min-width:110px;border-bottom:2.5px solid var(--red);text-align:center}
-.stamp{align-self:center;width:170px;height:170px;border-radius:50%;border:6px double var(--red);color:var(--red);display:grid;place-content:center;text-align:center;font:700 30px/1 var(--hand);transform:rotate(-13deg);animation:stamp .55s cubic-bezier(.5,0,.8,1) both;mix-blend-mode:multiply}
+.stamp{align-self:center;width:170px;height:170px;border-radius:50%;border:6px double var(--red);color:var(--red);display:grid;place-content:center;text-align:center;font:700 21px/1.2 var(--hand);transform:rotate(-13deg);animation:stamp .55s cubic-bezier(.5,0,.8,1) both;mix-blend-mode:multiply}
 @keyframes stamp{from{transform:scale(2.8) rotate(12deg);opacity:0}}
 .stars{font-size:32px;color:#b07d1a;text-align:center;letter-spacing:6px}
 #start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 45% 35%,#6a4c35,var(--desk) 60%,#1d140e);perspective:1800px;transition:opacity .5s .6s}
@@ -102,21 +102,21 @@ body.paused .live *{animation-play-state:paused!important}
 #cover::before{content:"";position:absolute;right:30px;top:-2px;bottom:-2px;width:16px;background:#3a3430;box-shadow:0 0 6px #0008}
 #cover::after{content:"";position:absolute;left:52px;bottom:-34px;width:15px;height:40px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
 .label{background:var(--paper);color:var(--ink);padding:14px 16px;border-radius:4px;transform:rotate(-1.5deg);z-index:1}
-.label h1{margin:0;font:700 clamp(20px,3.4vw,27px)/1.15 var(--hand)}
+.label h1{margin:0;font:700 clamp(16px,2.5vw,20px)/1.35 var(--hand)}
 #cover .tb{z-index:1}#go{background:var(--paper);color:var(--ink);position:relative;z-index:1}
 @media (max-width:760px){
  #book{grid-template-columns:1fr;grid-template-rows:minmax(0,45%) minmax(0,55%);padding:6px;height:calc(100dvh - 100px);top:92px}
- #top{height:92px;flex-wrap:wrap;gap:4px}#where{width:100%;font-size:19px}
+ #top{height:92px;flex-wrap:wrap;gap:4px}#where{width:100%;font-size:13.5px}
  #left{border-radius:9px 9px 0 0;box-shadow:inset 0 -16px 20px -16px #0006;padding:12px 16px}#right{border-radius:0 0 9px 9px;box-shadow:inset 0 16px 20px -16px #0006;padding:16px}
- #ribbon,#leaf{display:none}h2{font-size:23px}#dots button{width:13px}.tb{padding:6px 10px}
+ #ribbon,#leaf{display:none}h2{font-size:17.5px}#dots button{width:13px}.tb{padding:6px 10px}
  svg{max-height:22vh}.live{padding:6px}.live svg{max-height:34vh}.finds svg{max-height:9vh}
 }
 @media (max-width:760px){
  body.acting #book{grid-template-rows:minmax(0,27%) minmax(0,73%)}body.acting #left h2{display:none}
  body.rev #book{grid-template-rows:minmax(0,1fr)}body.rev #left{display:none}body.rev #right{border-radius:9px;box-shadow:none}
- #right{gap:7px;padding:12px 14px}#right h2{font-size:21px;margin:0}.say{font-size:13.5px}.ink{padding:7px 12px;font-size:13.5px}
- .flip>div{min-height:130px}.face svg{height:110px}.reels div{min-height:46px;padding:7px 3px}.nest{padding:6px 10px;font-size:18px}
- .stamp{width:120px;height:120px;font-size:22px}.stars{font-size:24px}
+ #right{gap:7px;padding:12px 14px}#right h2{font-size:16px;margin:0}.say{font-size:13.5px}.ink{padding:7px 12px;font-size:13.5px}
+ .flip>div{min-height:130px}.face svg{height:110px}.reels div{min-height:46px;padding:7px 3px}.nest{padding:6px 10px;font-size:13.5px}
+ .stamp{width:120px;height:120px;font-size:15px}.stars{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -149,9 +149,9 @@ body.paused .live *{animation-play-state:paused!important}
   <button class="tb" id="go" disabled>Loading</button>
   <a class="tb" href="/" target="_top">Back to library</a>
 </div></div>
+<script src="sheet-text.js"></script>
 <script>
 "use strict";
-const SHEET_ID='1eVBGI3t1gC_7geR-IVIpLgpieZ1lA89dL5bBL6NuRYo';
 const Q=new URLSearchParams(location.search);
 const PASSAGE=(Q.get('passage')||'EDU02').toUpperCase();
 let LEARNER=Q.get('learnerId')||Q.get('userid')||'';
@@ -161,52 +161,17 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 let W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
 
-/* ================= DATA: everything the learner reads comes from MASTER_SHEET ================= */
-let seq=0;
-function readTab(tab,mustHave){
-  return new Promise((res,rej)=>{
-    const fn='__gs'+(seq++),s=document.createElement('script');
-    const done=()=>{clearTimeout(t);delete window[fn];s.remove();};
-    const t=setTimeout(()=>{done();rej(new Error(tab+': timed out'));},15000);
-    window[fn]=r=>{done();
-      if(!r||r.status==='error')return rej(new Error(tab+': the sheet refused the request'));
-      const head=r.table.cols.map(c=>String(c.label||'').trim());
-      if(!head.includes(mustHave))return rej(new Error(tab+': column "'+mustHave+'" not found'));
-      res(r.table.rows.map(row=>Object.fromEntries(head.map((h,i)=>{const c=row.c[i];return[h.split(' (')[0],c&&c.v!=null?String(c.v):''];}))));
-    };
-    s.onerror=()=>{done();rej(new Error(tab+': could not connect'));};
-    s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${fn}&headers=1&sheet=${encodeURIComponent(tab)}`;
-    document.head.appendChild(s);
-  });
-}
+/* ================= DATA: everything the learner reads comes from MASTER_SHEET, tab LessonText (see sheet-text.js) ================= */
 const D={scenes:[],cps:[],words:[],title:''};
 function formOf(word){ // matches the word and its regular endings
   const w=word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp('\\b('+(w.endsWith('e')?w.slice(0,-1)+'(?:e|es|ed|ing)':w.endsWith('y')?w.slice(0,-1)+'(?:y|ies|ied|ying)':w+'(?:s|es|ed|ing)?')+')\\b','i');
 }
 async function loadData(){
-  const [learn,cps,und,voc]=await Promise.all([
-    readTab('Learn','Text (English)'),readTab('Checkpoints','CheckpointID'),
-    readTab('Understand','Concept'),readTab('Vocab','Word')]);
-  const mine=r=>r.PassageCode.trim().toUpperCase()===PASSAGE;
-  const row=learn.find(mine);if(!row)throw new Error('No '+PASSAGE+' row in the Learn tab');
-  D.title=row.Heading;
-  const text=row.Text.replace(/\*/g,''), re=/(?:^|\n)\s*Scene\s+(\d+)\s*:\s*([^\n]*)\n/gi, hits=[...text.matchAll(re)];
-  D.scenes=hits.map((m,i)=>({title:m[2].trim(),text:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length).trim()}));
-  if(D.scenes.length<4)throw new Error('The Learn tab needs four "Scene n: Title" blocks');
-  // full Vietnamese translation: the Learn tab's "Vietnamese text" column (same "Scene n:" blocks) if filled in, else vietnamese.json
-  const viCell=(row['Vietnamese text']||'').replace(/\*/g,'').split(/(?:^|\n)\s*Scene\s+\d+\s*:[^\n]*\n/i).slice(1).map(t=>t.trim());
-  const viFile=viCell.length>=D.scenes.length?[]:await fetch('vietnamese.json').then(r=>r.ok?r.json():{}).then(j=>j[PASSAGE]||[]).catch(()=>[]);
-  D.scenes.forEach((s,i)=>s.vi=(viCell.length>=D.scenes.length?viCell:viFile)[i]||'');
-  D.cps=cps.filter(r=>mine(r)&&!/^(n|no|false)$/i.test(r.Active)).sort((a,b)=>a.CheckpointOrder-b.CheckpointOrder).map(r=>({
-    after:Number((r.AfterSceneID.match(/-S(\d+)\s*$/i)||[])[1])||4,
-    q:r.Question,opts:r.Options.split('|').map(o=>o.trim().replace(/^[A-D]\.\s*/,'')),
-    ans:'ABCD'.indexOf(r.AnswerKey.trim().toUpperCase()),why:r.Explanation})).filter(c=>c.ans>=0&&c.q);
-  const W=new Map();
-  voc.filter(mine).forEach(r=>W.set(r.Word.toLowerCase(),{w:r.Word,ipa:r.IPA,pos:r.PartOfSpeech,vi:r['Vietnamese meaning'],ex:r['Example sentence']}));
-  und.filter(mine).forEach(r=>{const w=r.Concept.replace(/\s*\(.*\)\s*$/,''),k=w.toLowerCase();
-    W.set(k,Object.assign({w,pos:(r.Concept.match(/\((.*)\)/)||[])[1]||''},W.get(k),{def:r.Definition,vi:r['Vietnamese explanation'],ex:(W.get(k)||{}).ex||r.Example.replace(/^"|"$/g,'')}));});
-  D.words=[...W.values()];
+  Object.assign(D,await SheetText.lesson(PASSAGE));
+  SheetText.texts(SCENE_LABEL,'PIC-');
+  SheetText.each(SC,'TIME-',{when:'English'});
+  Object.values(FIND).forEach(f=>SheetText.over(f,'SKETCH-'+f[0],{1:'English'}));
 }
 
 
@@ -311,7 +276,7 @@ document.addEventListener('focusin',e=>{if(e.target.classList.contains('g'))open
 
 
 /* ================= DRAWINGS ================= */
-const svg=(vb,body,label)=>`<svg viewBox="${vb}" role="img" aria-label="${label}">${body}</svg>`;
+const svg=(vb,body,label)=>`<svg viewBox="${vb}" role="img" aria-label="${SheetText.attr(label)}">${body}</svg>`;
 const ART={
   tree:'<path class="pen draw" d="M100 30L55 85M100 30l45 55M55 95l-25 45M55 95l25 45"/><circle class="pen" cx="100" cy="24" r="11"/><circle class="pen" cx="55" cy="90" r="9"/><circle class="pen" cx="145" cy="90" r="9"/><circle class="pen" cx="30" cy="148" r="8"/><circle class="pen" cx="80" cy="148" r="8"/>',
   boxes:'<rect class="pen draw" x="20" y="20" width="160" height="130" rx="10"/><rect class="pen draw" x="45" y="45" width="110" height="80" rx="8"/><rect class="pen draw" x="70" y="68" width="60" height="34" rx="6"/>',
@@ -322,14 +287,15 @@ const ART={
 
 /* ================= MOVING SCENES (play while the left page is read) ================= */
 const bubble=(x,y,w,text,d)=>`<g class="bub" style="animation-delay:${d}s"><path class="pen" fill="#fffaf0" style="fill:#fffaf0" d="M${x} ${y}h${w}q12 0 12 12v18q0 12-12 12H${x+34}l-14 14 2-14H${x}q-12 0-12-12v-18q0-12 12-12z"/><text x="${x+w/2}" y="${y+27}" text-anchor="middle" font-size="15">${text}</text></g>`;
-const SCENE=[
+/* Built when a scene opens, once the words in the pictures are read from the Sheet. */
+const SCENE=()=>[
  /* a child invents sentences while a linguist leans in */
  `<g class="bob"><circle class="pen" cx="95" cy="196" r="30" style="fill:#fdf0c4"/><path class="pen" d="M80 172q10-18 24-4M55 285c0-78 80-78 80 0"/><circle cx="85" cy="192" r="3.5"/><circle cx="106" cy="192" r="3.5"/><ellipse class="talk" cx="96" cy="210" rx="9" ry="7" fill="#b23a30"/></g>
  <g class="lean"><circle class="pen" cx="278" cy="150" r="26" style="fill:#eaf1f8"/><path class="pen" d="M240 285c0-118 78-118 78 0"/><circle class="pen" cx="268" cy="148" r="7"/><circle class="pen" cx="288" cy="148" r="7"/><path class="pen" d="M275 148h6"/><rect class="pen" x="222" y="205" width="40" height="52" rx="4" style="fill:#fffaf0"/><path class="pen write" d="M230 220h24M230 232h24M230 244h16"/></g>
- ${bubble(30,104,112,'a flying soup!',0)}${bubble(130,44,120,'moon socks?',1.4)}${bubble(210,8,118,'my cat sings!',2.8)}`,
+ ${bubble(30,104,112,SheetText.t('S1-pic-1','a flying soup!'),0)}${bubble(130,44,120,SheetText.t('S1-pic-2','moon socks?'),1.4)}${bubble(210,8,118,SheetText.t('S1-pic-3','my cat sings!'),2.8)}`,
  /* the globe turns and the same rain is said in three ways */
  `<circle class="pen" cx="180" cy="160" r="72" style="fill:#dcebf5"/><g transform="translate(180 160)">${[0,1,2].map(k=>`<ellipse class="pen mer" rx="72" ry="72" style="animation-delay:${-k*2}s"/>`).join('')}</g><path class="pen" d="M108 160h144M118 124h124M118 196h124"/>
- ${bubble(14,30,112,'It is raining',0)}${bubble(236,44,86,'Llueve',1.4)}${bubble(226,226,100,'Đang mưa',2.8)}
+ ${bubble(14,30,112,SheetText.t('S2-pic-1','It is raining'),0)}${bubble(236,44,86,SheetText.t('S2-pic-2','Llueve'),1.4)}${bubble(226,226,100,SheetText.t('S2-pic-3','Đang mưa'),2.8)}
  <g transform="translate(18 216)"><path class="pen" d="M20 30q-18 0-16-16t20-12q6-14 24-8t14 18q14 2 10 12t-18 6z" style="fill:#fffaf0"/>${[0,1,2,3].map(k=>`<path class="pen drop" d="M${14+k*15} 40l-3 10" style="stroke:#2d5a8c;animation-delay:${k*.23}s"/>`).join('')}</g>`,
  /* boxes inside boxes, above an Amazonian river */
  `<g transform="translate(180 108)">${[0,1,2,3,4].map(k=>`<rect class="pen zoom" x="-130" y="-86" width="260" height="172" rx="22" style="animation-delay:${-k*1.2}s"/>`).join('')}</g>
@@ -341,7 +307,7 @@ const SCENE=[
  <g class="brainfade"><path class="pen" style="fill:#fbe3dc" d="M172 66c-62-22-122 20-104 74-40 24-18 90 32 86 10 50 86 54 100 10 54 28 112-14 90-60 40-36 6-92-40-86-10-36-54-46-78-24z"/>
  ${['M112 118h62v54h66','M176 118v-34','M132 172v42h64','M240 172v-46h-30','M112 118v54H86'].map((d,k)=>`<path class="pen" d="${d}"/><path class="pen spark" style="animation-delay:${k*.3}s" d="${d}"/>`).join('')}
  ${[[112,118],[174,172],[240,126],[196,214],[176,84],[86,172]].map(([x,y],k)=>`<circle class="node" cx="${x}" cy="${y}" r="7" fill="#b23a30" style="animation-delay:${k*.3}s"/>`).join('')}</g>
- ${['hello','xin chào','hola'].map((w,k)=>`<text class="rise" x="${70+k*110}" y="286" text-anchor="middle" font-size="19" style="animation-delay:${k*1.3}s">${w}</text>`).join('')}`
+ ${[SheetText.t('S4-pic-1','hello'),SheetText.t('S4-pic-2','xin chào'),SheetText.t('S4-pic-3','hola')].map((w,k)=>`<text class="rise" x="${70+k*110}" y="286" text-anchor="middle" font-size="19" style="animation-delay:${k*1.3}s">${w}</text>`).join('')}`
 ];
 const SCENE_LABEL=['A child speaking new sentences while a linguist takes notes','A turning globe with rain described in English, Spanish and Vietnamese','Boxes nested inside boxes above a river with a canoe','An empty slate giving way to a wired brain'];
 
@@ -354,39 +320,39 @@ function act(n,title,text,body,setup){
     r.querySelector('.skip').onclick=()=>done(0);setup(r,done);
   });
 }
-const actSentences=()=>act(1,'The sentence machine','Spin three times. Each time, check: have you ever heard this sentence before? Do you still understand it?',
-  '<div class="reels"><div>Who?</div><div>Did what?</div><div>To what?</div></div><div class="row"><button class="ink main spinner">Spin</button><span class="num">0 / 3 new sentences</span></div><p class="say fb" role="status"></p>',(r,done)=>{
-  const S=shuffle(['A purple giraffe','Three sleepy owls','The tiny robot','My grandmother’s bicycle','An invisible cat']),V=shuffle(['borrowed','painted','invented','interviewed','folded']),O=shuffle(['my homework','a silent song','the clouds','a square egg','yesterday’s rain']);
+const actSentences=()=>act(1,SheetText.t('S1-act-1','The sentence machine'),SheetText.t('S1-act-2','Spin three times. Each time, check: have you ever heard this sentence before? Do you still understand it?'),
+  '<div class="reels"><div>'+SheetText.t('S1-act-3','Who?')+'</div><div>'+SheetText.t('S1-act-4','Did what?')+'</div><div>'+SheetText.t('S1-act-5','To what?')+'</div></div><div class="row"><button class="ink main spinner">Spin</button><span class="num">0 / 3 new sentences</span></div><p class="say fb" role="status"></p>',(r,done)=>{
+  const S=shuffle([SheetText.t('S1-act-6','A purple giraffe'),SheetText.t('S1-act-7','Three sleepy owls'),SheetText.t('S1-act-8','The tiny robot'),SheetText.t('S1-act-9','My grandmother’s bicycle'),SheetText.t('S1-act-10','An invisible cat')]),V=shuffle(['borrowed','painted','invented','interviewed','folded']),O=shuffle([SheetText.t('S1-act-11','my homework'),SheetText.t('S1-act-12','a silent song'),SheetText.t('S1-act-13','the clouds'),SheetText.t('S1-act-14','a square egg'),SheetText.t('S1-act-15','yesterday’s rain')]);
   let n=0;const reels=[...r.querySelectorAll('.reels div')];
   r.querySelector('.spinner').onclick=e=>{if(n>=3)return;e.target.disabled=true;reels.forEach(x=>{x.classList.remove('spin');void x.offsetWidth;x.classList.add('spin');Snd.tap();});
-    setTimeout(()=>{[S,V,O].forEach((a,i)=>reels[i].textContent=a[n]);const line=`${S[n]} ${V[n]} ${O[n]}.`;n++;r.querySelector('.row .num').textContent=n+' / 3 new sentences';r.querySelector('.fb').textContent='“'+line+'” — new, and still grammatical.';if(aloud)Voice.speak(line);
+    setTimeout(()=>{[S,V,O].forEach((a,i)=>reels[i].textContent=a[n]);const line=`${S[n]} ${V[n]} ${O[n]}.`;n++;r.querySelector('.row .num').textContent=n+' / 3 new sentences';r.querySelector('.fb').textContent='“'+line+'” — '+SheetText.t('S1-res-1','new, and still grammatical.');if(aloud)Voice.speak(line);
       e.target.disabled=n>=3;if(n===3){Snd.good();done(2600);}},800);};
 });
-const actTree=()=>act(2,'Grow a syntax tree','First hang each part on its branch. Then flip the switch to see how languages differ.',
+const actTree=()=>act(2,SheetText.t('S2-act-1','Grow a syntax tree'),SheetText.t('S2-act-2','First hang each part on its branch. Then flip the switch to see how languages differ.'),
   '<div class="scrap tree"></div><div class="row parts"></div><p class="say fb" role="status"></p>',(r,done)=>{
   const t=r.querySelector('.tree'),parts=r.querySelector('.parts'),fb=r.querySelector('.fb');let subj=false,verb=false,lang=0;
-  const L=[['English','It','is raining.','The subject must be said aloud.'],['Spanish','(silent)','Llueve.','The subject stays silent.'],['Vietnamese','(silent)','Đang mưa.','The subject stays silent.']];
-  const draw=()=>{const l=L[lang];t.innerHTML=svg('0 0 420 190',`<path class="pen" d="M210 46L105 105M210 46l105 59"/><text x="210" y="34" text-anchor="middle" font-size="24">Sentence</text>
+  const L=[[SheetText.t('S2-pic-4','English'),SheetText.t('S2-pic-5','It'),SheetText.t('S2-pic-6','is raining.'),SheetText.t('S2-res-1','The subject must be said aloud.')],[SheetText.t('S2-pic-7','Spanish'),SheetText.t('S2-pic-8','(silent)'),SheetText.t('S2-pic-9','Llueve.'),SheetText.t('S2-res-2','The subject stays silent.')],[SheetText.t('S2-pic-10','Vietnamese'),SheetText.t('S2-pic-8','(silent)'),SheetText.t('S2-pic-11','Đang mưa.'),SheetText.t('S2-res-2','The subject stays silent.')]];
+  const draw=()=>{const l=L[lang];t.innerHTML=svg('0 0 420 190',`<path class="pen" d="M210 46L105 105M210 46l105 59"/><text x="210" y="34" text-anchor="middle" font-size="24">${SheetText.t('S2-pic-12','Sentence')}</text>
     <rect class="pen" x="30" y="108" width="150" height="54" rx="10" ${subj&&l[1]==='(silent)'?'stroke-dasharray="7 6"':''}/><rect class="pen" x="240" y="108" width="150" height="54" rx="10"/>
-    <text x="105" y="142" text-anchor="middle" font-size="22">${subj?l[1]:'subject ?'}</text><text x="315" y="142" text-anchor="middle" font-size="22">${verb?l[2]:'verb ?'}</text>
-    <text x="210" y="186" text-anchor="middle" font-size="15">${l[0]}</text>`,'Syntax tree with a subject branch and a verb branch');};
+    <text x="105" y="142" text-anchor="middle" font-size="22">${subj?l[1]:SheetText.t('S2-pic-13','subject ?')}</text><text x="315" y="142" text-anchor="middle" font-size="22">${verb?l[2]:SheetText.t('S2-pic-14','verb ?')}</text>
+    <text x="210" y="186" text-anchor="middle" font-size="15">${l[0]}</text>`,SheetText.t('S2-desc-1','Syntax tree with a subject branch and a verb branch'));};
   draw();
   const place=()=>{if(subj&&verb){fb.textContent=L[lang][3];parts.innerHTML='';L.forEach((x,i)=>{const b=document.createElement('button');b.className='ink';b.textContent=x[0];b.onclick=()=>{lang=i;seen.add(i);draw();fb.textContent=x[3];Snd.tap();if(seen.size===3){Snd.good();done(2600);}};parts.appendChild(b);});}};
   const seen=new Set([0]);
   [['is raining',()=>verb=true],['It',()=>subj=true]].forEach(([word,set])=>{const b=document.createElement('button');b.className='ink';b.textContent=word;b.onclick=()=>{set();b.remove();draw();Snd.tap();place();};parts.appendChild(b);});
 });
-const actNest=()=>act(3,'A story inside a story','Wrap the sentence in another one, then another. After three layers, open the Pirahã page.',
+const actNest=()=>act(3,SheetText.t('S3-act-1','A story inside a story'),SheetText.t('S3-act-2','Wrap the sentence in another one, then another. After three layers, open the Pirahã page.'),
   '<div class="stack"></div><div class="row"><button class="ink main wrap">Add a layer</button><button class="ink piraha" hidden>Open the Pirahã page</button></div>',(r,done)=>{
-  const L=['Maya thinks that','Leo said that','Ana heard that'];let n=0;const stack=r.querySelector('.stack'),wrap=r.querySelector('.wrap'),p=r.querySelector('.piraha');
-  const draw=()=>{let h='<div class="nest pop">it rained.</div>';for(let i=0;i<n;i++)h=`<div class="nest">${L[i]} …${h}</div>`;stack.innerHTML=h;};draw();
+  const L=[SheetText.t('S3-pic-1','Maya thinks that'),SheetText.t('S3-pic-2','Leo said that'),SheetText.t('S3-pic-3','Ana heard that')];let n=0;const stack=r.querySelector('.stack'),wrap=r.querySelector('.wrap'),p=r.querySelector('.piraha');
+  const draw=()=>{let h='<div class="nest pop">'+SheetText.t('S3-pic-4','it rained.')+'</div>';for(let i=0;i<n;i++)h=`<div class="nest">${L[i]} …${h}</div>`;stack.innerHTML=h;};draw();
   wrap.onclick=()=>{n++;draw();Snd.tap();if(n===3){wrap.hidden=true;p.hidden=false;Snd.good();}};
-  p.onclick=()=>{p.disabled=true;Snd.page();stack.innerHTML=['It rained.','Maya saw that.','Leo heard Maya.'].map((s,i)=>`<div class="scrap pop" style="margin-top:14px;animation-delay:${i*.25}s;font:700 22px var(--hand)">${s}</div>`).join('')+'<p class="say" style="margin-top:8px">Side by side, with nothing nested inside anything.</p>';done(3200);};
+  p.onclick=()=>{p.disabled=true;Snd.page();stack.innerHTML=[SheetText.t('S3-pic-5','It rained.'),SheetText.t('S3-pic-6','Maya saw that.'),SheetText.t('S3-pic-7','Leo heard Maya.')].map((s,i)=>`<div class="scrap pop" style="margin-top:14px;animation-delay:${i*.25}s;font:700 16px var(--hand)">${s}</div>`).join('')+'<p class="say" style="margin-top:8px">'+SheetText.t('S3-res-1','Side by side, with nothing nested inside anything.')+'</p>';done(3200);};
 });
-const actSlate=()=>act(4,'Is the mind a blank slate?','Turn the slate over. Then pin new languages in the notebook.',
-  `<div class="flip"><div><div class="face a"><span style="font:700 24px var(--hand);color:#eee">a blank slate?</span></div><div class="face b">${svg('0 0 200 160',ART.brain,'A brain with built-in connections')}</div></div></div><div class="row"><button class="ink main turnb">Turn it over</button></div><div class="row pins"></div>`,(r,done)=>{
+const actSlate=()=>act(4,SheetText.t('S4-act-1','Is the mind a blank slate?'),SheetText.t('S4-act-2','Turn the slate over. Then pin new languages in the notebook.'),
+  `<div class="flip"><div><div class="face a"><span style="font:700 17.5px var(--hand);color:#eee">${SheetText.t('S4-pic-4','a blank slate?')}</span></div><div class="face b">${svg('0 0 200 160',ART.brain,SheetText.t('S4-desc-1','A brain with built-in connections'))}</div></div></div><div class="row"><button class="ink main turnb">Turn it over</button></div><div class="row pins"></div>`,(r,done)=>{
   const b=r.querySelector('.turnb'),pins=r.querySelector('.pins');let n=0;
   b.onclick=()=>{r.querySelector('.flip').classList.add('on');b.hidden=true;Snd.page();
-    ['Pirahã','Vietnamese','Spanish','English'].forEach(l=>{const x=document.createElement('button');x.className='ink pop';x.textContent='📌 '+l;x.onclick=()=>{x.disabled=true;x.classList.add('ok');Snd.tap();if(++n===4){Snd.good();done(1500);}};pins.appendChild(x);});};
+    [SheetText.t('S4-pic-5','Pirahã'),SheetText.t('S2-pic-10','Vietnamese'),SheetText.t('S2-pic-7','Spanish'),SheetText.t('S2-pic-4','English')].forEach(l=>{const x=document.createElement('button');x.className='ink pop';x.textContent='📌 '+l;x.onclick=()=>{x.disabled=true;x.classList.add('ok');Snd.tap();if(++n===4){Snd.good();done(1500);}};pins.appendChild(x);});};
 });
 
 /* ================= CHECKPOINTS + SCENES ================= */
@@ -417,7 +383,7 @@ async function play(i){
   if(i>=4)return review();
   const sc=SC[i],data=D.scenes[i];
   $('kick').textContent=`Scene ${i+1} of 4 · ${sc.when}`;$('title').textContent=data.title;$('where').textContent=data.title;
-  right().innerHTML=`<div class="scrap live">${svg('0 0 360 300',SCENE[i],SCENE_LABEL[i])}</div>`;
+  right().innerHTML=`<div class="scrap live">${svg('0 0 360 300',SCENE()[i],SCENE_LABEL[i])}</div>`;
   await wait(500);if(!alive())return;
   await say(data.text,data.vi);if(!alive())return;
   await sc.act();if(!alive())return;
@@ -451,7 +417,7 @@ function gapQ(rev,gaps,i){
   if(i>=gaps.length)return finish(rev);
   const{w,m}=gaps[i],tok=run;let tries=0;
   const others=shuffle(D.words.filter(x=>x!==w&&x.ex!==w.ex)).slice(0,3),ex=w.ex;
-  right().innerHTML='<div class="scrap" style="margin:auto;font:700 26px var(--hand)">Round 2 is on the card.</div>';
+  right().innerHTML='<div class="scrap" style="margin:auto;font:700 19px var(--hand)">Round 2 is on the card.</div>';
   const b=modal(`<div class="kick">Round 2 · Fill the gap · ${i+1} of ${gaps.length}</div><h3>${esc(ex.slice(0,m.index))}<span class="gap">&nbsp;</span>${esc(ex.slice(m.index+m[0].length))}</h3>${showVi?`<p>${esc(w.vi)}</p>`:''}<div class="row chips"></div><p class="fb" role="status"></p>`);
   shuffle([w,...others]).forEach(o=>{const x=document.createElement('button');x.className='ink';x.textContent=o.w.toLowerCase();x.onclick=()=>{
     if(o===w){Snd.good();if(!tries)rev.r2++;collect(o);b.querySelector('.gap').textContent=m[0];b.querySelectorAll('button').forEach(y=>y.disabled=true);x.classList.add('ok');setTimeout(()=>tok===run&&gapQ(rev,gaps,i+1),1100);}

@@ -96,9 +96,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
   <button class="btn main" id="go" disabled>Loading</button>
   <a class="btn" href="/" target="_top">Back to library</a>
 </div></div>
+<script src="sheet-text.js"></script>
 <script>
 "use strict";
-const SHEET_ID='1eVBGI3t1gC_7geR-IVIpLgpieZ1lA89dL5bBL6NuRYo';
 const Q=new URLSearchParams(location.search);
 const PASSAGE=(Q.get('passage')||'HIS01').toUpperCase();
 let LEARNER=Q.get('learnerId')||Q.get('userid')||'';
@@ -107,52 +107,15 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 
-/* ================= DATA: everything the learner reads comes from MASTER_SHEET ================= */
-let seq=0;
-function readTab(tab,mustHave){
-  return new Promise((res,rej)=>{
-    const fn='__gs'+(seq++),s=document.createElement('script');
-    const done=()=>{clearTimeout(t);delete window[fn];s.remove();};
-    const t=setTimeout(()=>{done();rej(new Error(tab+': timed out'));},15000);
-    window[fn]=r=>{done();
-      if(!r||r.status==='error')return rej(new Error(tab+': the sheet refused the request'));
-      const head=r.table.cols.map(c=>String(c.label||'').trim());
-      if(!head.includes(mustHave))return rej(new Error(tab+': column "'+mustHave+'" not found'));
-      res(r.table.rows.map(row=>Object.fromEntries(head.map((h,i)=>{const c=row.c[i];return[h.split(' (')[0],c&&c.v!=null?String(c.v):''];}))));
-    };
-    s.onerror=()=>{done();rej(new Error(tab+': could not connect'));};
-    s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${fn}&headers=1&sheet=${encodeURIComponent(tab)}`;
-    document.head.appendChild(s);
-  });
-}
+/* ================= DATA: everything the learner reads comes from MASTER_SHEET, tab LessonText (see sheet-text.js) ================= */
 const D={scenes:[],cps:[],words:[],title:''};
 function formOf(word){ // matches the word and its regular endings
   const w=word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp('\\b('+(w.endsWith('e')?w.slice(0,-1)+'(?:e|es|ed|ing)':w.endsWith('y')?w.slice(0,-1)+'(?:y|ies|ied|ying)':w+'(?:s|es|ed|ing)?')+')\\b','i');
 }
 async function loadData(){
-  const [learn,cps,und,voc]=await Promise.all([
-    readTab('Learn','Text (English)'),readTab('Checkpoints','CheckpointID'),
-    readTab('Understand','Concept'),readTab('Vocab','Word')]);
-  const mine=r=>r.PassageCode.trim().toUpperCase()===PASSAGE;
-  const row=learn.find(mine);if(!row)throw new Error('No '+PASSAGE+' row in the Learn tab');
-  D.title=row.Heading;
-  const text=row.Text, re=/(?:^|\n)\s*Scene\s+(\d+)\s*:\s*([^\n]*)\n/gi, hits=[...text.matchAll(re)];
-  D.scenes=hits.map((m,i)=>({title:m[2].trim(),text:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:text.length).trim()}));
-  if(D.scenes.length<4)throw new Error('The Learn tab needs four "Scene n: Title" blocks');
-  // full Vietnamese translation: the Learn tab's "Vietnamese text" column (same "Scene n:" blocks) if filled in, else vietnamese.json
-  const viCell=(row['Vietnamese text']||'').replace(/\*/g,'').split(/(?:^|\n)\s*Scene\s+\d+\s*:[^\n]*\n/i).slice(1).map(t=>t.trim());
-  const viFile=viCell.length>=D.scenes.length?[]:await fetch('vietnamese.json').then(r=>r.ok?r.json():{}).then(j=>j[PASSAGE]||[]).catch(()=>[]);
-  D.scenes.forEach((s,i)=>s.vi=(viCell.length>=D.scenes.length?viCell:viFile)[i]||'');
-  D.cps=cps.filter(r=>mine(r)&&!/^(n|no|false)$/i.test(r.Active)).sort((a,b)=>a.CheckpointOrder-b.CheckpointOrder).map(r=>({
-    after:Number((r.AfterSceneID.match(/-S(\d+)\s*$/i)||[])[1])||4,
-    q:r.Question,opts:r.Options.split('|').map(o=>o.trim().replace(/^[A-D]\.\s*/,'')),
-    ans:'ABCD'.indexOf(r.AnswerKey.trim().toUpperCase()),why:r.Explanation})).filter(c=>c.ans>=0&&c.q);
-  const W=new Map();
-  voc.filter(mine).forEach(r=>W.set(r.Word.toLowerCase(),{w:r.Word,ipa:r.IPA,pos:r.PartOfSpeech,vi:r['Vietnamese meaning'],ex:r['Example sentence']}));
-  und.filter(mine).forEach(r=>{const w=r.Concept.replace(/\s*\(.*\)\s*$/,''),k=w.toLowerCase();
-    W.set(k,Object.assign({w,pos:(r.Concept.match(/\((.*)\)/)||[])[1]||''},W.get(k),{def:r.Definition,vi:r['Vietnamese explanation'],ex:(W.get(k)||{}).ex||r.Example.replace(/^"|"$/g,'')}));});
-  D.words=[...W.values()];
+  Object.assign(D,await SheetText.lesson(PASSAGE));
+  SheetText.each(SC,'TIME-',{place:'English'});
 }
 
 /* ================= MUSIC + SOUND (synthesised, original war march in D minor) ================= */
@@ -263,8 +226,8 @@ function drawMap(){
   }
   N.forEach((_,i)=>{const[x,y]=mp(i);disc(x,y,3.5,'#efe5d0');});
   const fs=Math.max(11,b.w*.033);
-  [['VIETNAM',.79,.42],['LAOS',.17,.2],['CAMBODIA',.29,.8],['TRUONG SON',.73,.2]].forEach(([t,x,y])=>label(t,...P(x,y),fs,'rgba(239,229,208,.8)'));
-  label('schematic · not to scale',...P(.5,1.035),10,'rgba(179,169,143,.8)');
+  [[SheetText.t('S1-pic-1','VIETNAM'),.79,.42],[SheetText.t('S1-pic-2','LAOS'),.17,.2],[SheetText.t('S1-pic-3','CAMBODIA'),.29,.8],[SheetText.t('S1-pic-4','TRUONG SON'),.73,.2]].forEach(([t,x,y])=>label(t,...P(x,y),fs,'rgba(239,229,208,.8)'));
+  label(SheetText.t('S1-pic-5','schematic · not to scale'),...P(.5,1.035),10,'rgba(179,169,143,.8)');
 }
 
 /* --- layered side view --- */
@@ -425,34 +388,34 @@ function act(n,title,text,body,setup){
     setup(c,done);
   });
 }
-const actCut=()=>act(1,'Try to close the road','Tap a track on the map to bomb it. Cut three and watch what the supplies do.','<div class="meter">Tracks cut: <span class="n">0</span> / 3 · <span class="o">supplies moving</span></div><button class="btn hit">Strike a track</button>',(c,done)=>{
+const actCut=()=>act(1,SheetText.t('S1-act-1','Try to close the road'),SheetText.t('S1-act-2','Tap a track on the map to bomb it. Cut three and watch what the supplies do.'),'<div class="meter">'+SheetText.t('S1-act-3','Tracks cut:')+' <span class="n">0</span> / 3 · <span class="o">'+SheetText.t('S1-res-1','supplies moving')+'</span></div><button class="btn hit">Strike a track</button>',(c,done)=>{
   S.grow=E.length;
   const cut=k=>{if(k<0||S.cuts.has(k)||S.cuts.size>=3)return;S.cuts.add(k);if(pathThrough().length<2){S.cuts.delete(k);return;}Snd.boom();
-    c.querySelector('.n').textContent=S.cuts.size;c.querySelector('.o').textContent='supplies found a detour';
+    c.querySelector('.n').textContent=S.cuts.size;c.querySelector('.o').textContent=SheetText.t('S1-res-2','supplies found a detour');
     if(S.cuts.size===3){Snd.good();done(1800);}};
   c.querySelector('.hit').onclick=()=>{const r=pathThrough(),i=1+(Math.random()*(r.length-1)|0);const k=E.findIndex(([a,b])=>a===r[i-1]&&b===r[i]);cut(k);if(!S.cuts.has(k))cut(shuffle(E.map((_,j)=>j)).find(j=>!S.cuts.has(j)));};
   cv.onpointerdown=e=>{let best=-1,d=22;E.forEach(([a,b],k)=>{const A=mp(a),B=mp(b),vx=B[0]-A[0],vy=B[1]-A[1],t=Math.max(0,Math.min(1,((e.clientX-A[0])*vx+(e.clientY-A[1])*vy)/(vx*vx+vy*vy))),h=Math.hypot(e.clientX-A[0]-vx*t,e.clientY-A[1]-vy*t);if(h<d){d=h;best=k;}});cut(best);};
 });
-const actSigns=()=>act(2,'Read the hidden signs','The trail forks. Which way would you turn? Look for the sign a marcher could read.','<div class="meter">Turns found: <span class="n">0</span> / 3</div><div class="row fork"></div><p class="fb" role="status"></p>',(c,done)=>{
-  let n=0;const signs=['🪨 A smooth, untouched path','🌸 A bush in flower'];
-  const next=()=>{const f=c.querySelector('.fork');f.innerHTML='';shuffle(['🌿 A broken branch',signs[n%2]]).forEach(t=>{const b=document.createElement('button');b.className='btn';b.textContent=t;
-    b.onclick=()=>{if(t.includes('broken')){Snd.good();S.walk=true;S.speed=190;n++;c.querySelector('.n').textContent=n;c.querySelector('.fb').textContent='This way. The column moves on.';f.innerHTML='';
+const actSigns=()=>act(2,SheetText.t('S2-act-1','Read the hidden signs'),SheetText.t('S2-act-2','The trail forks. Which way would you turn? Look for the sign a marcher could read.'),'<div class="meter">'+SheetText.t('S2-act-3','Turns found:')+' <span class="n">0</span> / 3</div><div class="row fork"></div><p class="fb" role="status"></p>',(c,done)=>{
+  let n=0;const marked=SheetText.t('S2-pic-3','🌿 A broken branch'),signs=[SheetText.t('S2-pic-1','🪨 A smooth, untouched path'),SheetText.t('S2-pic-2','🌸 A bush in flower')];
+  const next=()=>{const f=c.querySelector('.fork');f.innerHTML='';shuffle([marked,signs[n%2]]).forEach(t=>{const b=document.createElement('button');b.className='btn';b.textContent=t;
+    b.onclick=()=>{if(t===marked){Snd.good();S.walk=true;S.speed=190;n++;c.querySelector('.n').textContent=n;c.querySelector('.fb').textContent=SheetText.t('S2-res-1','This way. The column moves on.');f.innerHTML='';
         for(let i=0;i<5;i++)setTimeout(Snd.step,i*260);setTimeout(()=>{S.speed=60;n<3?next():done(300);},1400);}
       else{Snd.bad();c.querySelector('.fb').textContent='No mark here. Read the caption again.';}};
     f.appendChild(b);});};
   next();
 });
-const actNight=()=>act(3,'Choose when to drive','Slide the clock. Find a time when the convoy can move without being seen.','<input type="range" min="0" max="24" step="1" value="12" aria-label="Hour of day"><div class="meter"><span class="h">12:00</span> · <span class="o">easy to see from the air</span></div><button class="btn main" disabled>Start the engines</button>',(c,done)=>{
+const actNight=()=>act(3,SheetText.t('S3-act-2','Choose when to drive'),SheetText.t('S3-act-3','Slide the clock. Find a time when the convoy can move without being seen.'),'<input type="range" min="0" max="24" step="1" value="12" aria-label="'+SheetText.attr(SheetText.t('S3-act-1','Hour of day'))+'"><div class="meter"><span class="h">12:00</span> · <span class="o">'+SheetText.t('S3-res-1','easy to see from the air')+'</span></div><button class="btn main" disabled>Start the engines</button>',(c,done)=>{
   const r=c.querySelector('input'),go=c.querySelector('.btn');S.nightTo=0;S.speed=30;S.walk=true;
   r.oninput=()=>{const h=+r.value,n=Math.max(0,Math.min(1,(Math.abs(h-12)-4)/4));S.nightTo=n;c.querySelector('.h').textContent=String(h%24).padStart(2,'0')+':00';
-    c.querySelector('.o').textContent=n>.7?'dark enough':n>0?'half light':'easy to see from the air';go.disabled=n<=.7;};
+    c.querySelector('.o').textContent=n>.7?SheetText.t('S3-res-2','dark enough'):n>0?SheetText.t('S3-res-3','half light'):SheetText.t('S3-res-1','easy to see from the air');go.disabled=n<=.7;};
   go.onclick=()=>{S.speed=320;Snd.truck();Snd.good();done(2600);};
 });
-const actRepair=()=>act(4,'Keep the trail open','A bomb has torn up the road. First bridge the gap. Then turn the next raid into building material.','<div class="meter"><span class="n">0</span> / 3 pieces laid</div><button class="btn lay">Lay a wooden door</button><button class="btn lure" hidden>Lure aircraft to the rocks</button>',(c,done)=>{
+const actRepair=()=>act(4,SheetText.t('S4-act-1','Keep the trail open'),SheetText.t('S4-act-2','A bomb has torn up the road. First bridge the gap. Then turn the next raid into building material.'),'<div class="meter"><span class="n">0</span> / 3 pieces laid</div><button class="btn lay">Lay a wooden door</button><button class="btn lure" hidden>Lure aircraft to the rocks</button>',(c,done)=>{
   S.planks=0;S.gravel=0;const lay=c.querySelector('.lay'),lure=c.querySelector('.lure');
   lay.onclick=()=>{S.planks++;Snd.tap();c.querySelector('.n').textContent=S.planks;lay.textContent=['Lay a wooden bed','Lay another door'][S.planks-1]||'';
     if(S.planks>=3){Snd.good();lay.hidden=true;lure.hidden=false;}};
-  lure.onclick=()=>{lure.disabled=true;S.boom.push(S.t,S.t+.35);setTimeout(Snd.boom,500);setTimeout(()=>{S.gravel=1;Snd.good();c.querySelector('.meter').textContent='Broken rock → gravel for the road';done(1900);},1200);};
+  lure.onclick=()=>{lure.disabled=true;S.boom.push(S.t,S.t+.35);setTimeout(Snd.boom,500);setTimeout(()=>{S.gravel=1;Snd.good();c.querySelector('.meter').textContent=SheetText.t('S4-res-1','Broken rock → gravel for the road');done(1900);},1200);};
 });
 
 /* ================= CHECKPOINTS + SCENES ================= */
@@ -519,7 +482,7 @@ function findQ(rev,targets,i,then){
   };
   cv.onpointerdown=e=>{const h=[...S.hits].reverse().find(([,x,y,rx,ry])=>Math.abs(e.clientX-x)<rx&&Math.abs(e.clientY-y)<ry);if(h)answer(h[0]);};
   // keyboard and screen-reader route: numbered places in the picture
-  S.hits.forEach((h,n)=>{const b=document.createElement('button');b.className='btn icon';b.textContent=n+1;b.setAttribute('aria-label',['Top of the trees','Vehicles','Person on the platform','Hole in the ground','Sack and grains'][n]);b.onclick=()=>answer(h[0]);
+  S.hits.forEach((h,n)=>{const b=document.createElement('button');b.className='btn icon';b.textContent=n+1;b.setAttribute('aria-label',[SheetText.t('REV-desc-1','Top of the trees'),SheetText.t('REV-desc-2','Vehicles'),SheetText.t('REV-desc-3','Person on the platform'),SheetText.t('REV-desc-4','Hole in the ground'),SheetText.t('REV-desc-5','Sack and grains')][n]);b.onclick=()=>answer(h[0]);
     b.onfocus=b.onpointerenter=()=>S.focus=h;b.onblur=b.onpointerleave=()=>S.focus=null;c.querySelector('.pick').appendChild(b);});
 }
 function gapQ(rev,gaps,i){
